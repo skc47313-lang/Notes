@@ -1,10 +1,10 @@
 /* Notes Bazar service worker – app shell + offline support */
-const VER = 'v55';
+const VER = 'v56';
 const SHELL = 'nb-shell-' + VER;      // index.html, manifest, icons
 const STATIC = 'nb-static-' + VER;    // font-awesome, firebase sdk, fonts
 const DATA = 'nb-data-' + VER;        // lists + opened files (so they open offline)
 const FILE_LIMIT = 25;                // max opened files kept offline
-const SHELL_FILES = ['./', './index.html', './manifest.json', './style.css', './extras.css', './app.js', './extras.js', './community.js', './community.css', './bseb-chapters.js', './admin.css', './admin.js', './layouts.css', './layouts.js', './dash2.css', './dash2.js', './planner.css', './planner.js', './drive.js', './sources.js', './yt.js', './fx.js', './fx.css', './motion.js', './motion.css', './fx2.js', './plus.js', './plus.css', './fx2.css', './questions.json', './icon-192.png', './icon-512.png'];
+const SHELL_FILES = ['./', './index.html', './manifest.json', './style.css', './extras.css', './app.js', './extras.js', './community.js', './community.css', './bseb-chapters.js', './admin.css', './admin.js', './layouts.css', './layouts.js', './dash2.css', './dash2.js', './planner.css', './planner.js', './drive.js', './sources.js', './yt.js', './privacy.html', './terms.html', './fx.js', './fx.css', './motion.js', './motion.css', './fx2.js', './plus.js', './plus.css', './fx2.css', './questions.json', './icon-192.png', './icon-512.png'];
 const STATIC_HOSTS = ['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com'];
 
 self.addEventListener('install', e => {
@@ -46,7 +46,8 @@ self.addEventListener('fetch', e => {
 
   // 1) the page itself
   if (req.mode === 'navigate' && url.origin === location.origin) {
-    e.respondWith(networkFirst(req, SHELL, 3500, './index.html').catch(() => caches.match('./index.html')));
+    const isApp = /\/(index\.html)?$/.test(url.pathname);   // only the app itself is stored as index.html (privacy.html / terms.html keep their own cache entry)
+    e.respondWith(networkFirst(req, SHELL, 3500, isApp ? './index.html' : undefined).catch(() => caches.match(isApp ? './index.html' : req).then(r => r || caches.match('./index.html'))));
     return;
   }
   // 2a) own code (css/js): network-first so a new deploy is picked up immediately

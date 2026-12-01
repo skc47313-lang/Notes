@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://skc47313-lang.github.io/Notes/sitemap.xml
