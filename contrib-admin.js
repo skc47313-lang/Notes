@@ -1,0 +1,268 @@
+/* Notes Bazar - admin pages: Folder Management + Contributor Management.
+ * Every change goes through a Cloud Function that re-checks the admin claim on the server;
+ * this file only shows data and sends requests. It uses the existing admin look (a-card, a-btn ...). */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var TN = { note: 'Notes', book: 'Books', pyq: 'PYQ' };
+
+  function call(name, data) { return window.NBSEC.authCall(name, data); }
+  function msg(t) { try { if (window.showToast) return window.showToast(t); } catch (e) {} alert(t); }
+  function fail(e) { msg((e && e.message) || 'Something went wrong.'); }
+  function get(path, q) {
+    return window.NBA.token().then(function (tok) {
+      if (!tok) throw new Error('Please log in again.');
+      return fetch(window.NBA.dburl + '/' + path + '.json?auth=' + encodeURIComponent(tok) + (q || '')).then(function (r) {
+        if (!r.ok) throw new Error('Could not read ' + path + ' (rules not updated yet?).');
+        return r.json();
+      });
+    });
+  }
+  function when(t) { try { return new Date(t).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+
+  /* =========================================================== FOLDER MANAGEMENT */
+  var F = { type: 'note', folders: null, sel: {}, busy: false };
+
+  function items() { var c = window.NBA.ctx(); return (c && c.items) || []; }
+  function folderList() {
+    var o = F.folders || {};
+    return Object.keys(o).map(function (id) { var f = o[id]; f.id = id; return f; })
+      .filter(function (f) { return f.type === F.type; })
+      .sort(function (a, b) { return (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(b.name); });
+  }
+  function countIn(id) { return items().filter(function (i) { return i.folderId === id; }).length; }
+
+  function folderRender(el) {
+    el = el || $('adminPanel-folders'); if (!el) return;
+    if (F.folders === null) {
+      el.innerHTML = '<div class="a-empty"><i class="fa-solid fa-spinner fa-spin"></i>Loading folders…</div>';
+      get('notes_bazar_folders').then(function (v) { F.folders = v || {}; folderRender(el); }, function (e) { F.folders = {}; fail(e); folderRender(el); });
+      return;
+    }
+    var fl = folderList(), its = items().filter(function (i) { return i.type === F.type && !i.private; });
+    var tabs = ['note', 'book', 'pyq'].map(function (t) { return '<button type="button" class="a-btn' + (t === F.type ? ' pri' : '') + '" data-ft="' + t + '">' + TN[t] + '</button>'; }).join(' ');
+    var fh = fl.length ? fl.map(function (f) {
+      var n = countIn(f.id);
+      return '<div class="a-row nbf-drop" data-fid="' + esc(f.id) + '" style="align-items:center;gap:12px">' +
+        '<div style="width:54px;height:54px;border-radius:12px;background:var(--a-hover);overflow:hidden;flex:none;display:grid;place-items:center">' + (f.thumb ? '<img alt="" src="' + esc(f.thumb) + '" style="width:100%;height:100%;object-fit:cover">' : '<i class="fa-solid fa-folder" style="font-size:22px;color:var(--a-soft)"></i>') + '</div>' +
+        '<div class="tx" style="flex:1;min-width:0"><b>' + esc(f.name) + '</b><span>' + n + ' item' + (n === 1 ? '' : 's') + ' · order ' + (f.order || 0) + ' · ' +
+        (f.published ? (n ? 'Published (students can see it)' : 'Published but empty – hidden from students') : 'Draft – hidden from students') + '</span></div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">' +
+        '<button class="a-btn" data-act="pub" data-id="' + esc(f.id) + '">' + (f.published ? 'Unpublish' : 'Publish') + '</button>' +
+        '<button class="a-btn" data-act="edit" data-id="' + esc(f.id) + '"><i class="fa-solid fa-pen"></i></button>' +
+        '<button class="a-btn" data-act="del" data-id="' + esc(f.id) + '"><i class="fa-solid fa-trash-can"></i></button></div></div>';
+    }).join('') : '<div class="a-empty"><i class="fa-solid fa-folder-open"></i>No ' + TN[F.type] + ' folders yet. Create one.</div>';
+    var nsel = Object.keys(F.sel).length;
+    var opts = '<option value="">Move to…</option><option value="__root">Main list (no folder)</option>' + fl.map(function (f) { return '<option value="' + esc(f.id) + '">' + esc(f.name) + '</option>'; }).join('');
+    var ih = its.length ? its.slice(0, 400).map(function (i) {
+      var fo = i.folderId && F.folders[i.folderId];
+      return '<div class="a-row nbf-item" draggable="true" data-iid="' + esc(i.id) + '" style="align-items:center;gap:10px">' +
+        '<input type="checkbox" data-sel="' + esc(i.id) + '"' + (F.sel[i.id] ? ' checked' : '') + ' aria-label="Select">' +
+        '<div class="tx" style="flex:1;min-width:0"><b>' + esc(i.title) + '</b><span>' + esc(i.className || '') + (i.subject ? ' · ' + esc(i.subject) : '') + ' · ' + (fo ? '<i class="fa-solid fa-folder"></i> ' + esc(fo.name) : 'Main list') + '</span></div>' +
+        '<select class="a-btn" data-mv="' + esc(i.id) + '" aria-label="Move to Folder" style="max-width:150px">' + opts.replace('>Move to…', '>Move to Folder') + '</select></div>';
+    }).join('') : '<div class="a-empty"><i class="fa-solid fa-file-lines"></i>No ' + TN[F.type] + ' uploaded yet.</div>';
+    el.innerHTML = '<section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-folder-tree"></i> Folders</h3><div style="display:flex;gap:6px;flex-wrap:wrap">' + tabs + '</div></div>' +
+      '<div style="padding:8px 14px"><button class="a-btn pri" data-act="new"><i class="fa-solid fa-plus"></i> New folder</button></div>' + fh + '</section>' +
+      '<section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-file-lines"></i> ' + TN[F.type] + ' items</h3>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;color:var(--a-mute)">' + nsel + ' selected</span><select class="a-btn" id="nbfBulk">' + opts + '</select><button class="a-btn" data-act="bulk"' + (nsel ? '' : ' disabled') + '>Move</button></div></div>' +
+      '<p style="padding:0 14px;font-size:12px;color:var(--a-mute);margin:0 0 6px">Drag an item onto a folder, use the “Move to Folder” box, or tick several and use Move. Items in the main list stay as before.</p>' + ih + '</section>';
+    wireFolders(el);
+  }
+
+  function reloadFolders(el) { F.folders = null; F.sel = {}; folderRender(el); }
+  function doMove(ids, to, el) {
+    if (!ids.length) return;
+    call('nbItemsMove', { ids: ids, folderId: to === '__root' ? null : to }).then(function (r) {
+      msg(r.moved + ' item(s) moved.'); (window.NBA.refresh() || Promise.resolve()).then(function () { reloadFolders(el); }, function () { reloadFolders(el); });
+    }, fail);
+  }
+  function readFile(file) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var im = new Image();
+        im.onload = function () { var c = document.createElement('canvas'), s = Math.min(1, 240 / Math.max(im.width, im.height)); c.width = Math.max(1, Math.round(im.width * s)); c.height = Math.max(1, Math.round(im.height * s)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', 0.7)); };
+        im.onerror = function () { rej(new Error('Image not readable')); }; im.src = fr.result;
+      };
+      fr.onerror = function () { rej(new Error('Image not readable')); }; fr.readAsDataURL(file);
+    });
+  }
+  function folderForm(f, el) {
+    var old = $('nbfForm'); if (old) old.remove();
+    var w = document.createElement('div'); w.id = 'nbfForm';
+    w.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:grid;place-items:center;padding:16px';
+    w.innerHTML = '<div class="a-card" style="width:min(440px,100%);max-height:92vh;overflow:auto;padding:16px">' +
+      '<h3 style="margin:0 0 10px">' + (f ? 'Edit folder' : 'New ' + TN[F.type] + ' folder') + '</h3>' +
+      '<label style="font-size:12px">Name</label><input id="nbfName" maxlength="80" style="width:100%;margin:4px 0 10px;padding:9px;border-radius:10px;border:1px solid var(--a-line);background:var(--a-card);color:var(--a-text)" value="' + esc(f ? f.name : '') + '">' +
+      '<label style="font-size:12px">Thumbnail (optional)</label><div style="display:flex;gap:8px;align-items:center;margin:4px 0 10px"><img id="nbfThumbPrev" alt="" style="width:54px;height:54px;border-radius:10px;object-fit:cover;background:var(--a-hover)' + (f && f.thumb ? '' : ';display:none') + '" ' + (f && f.thumb ? 'src="' + esc(f.thumb) + '"' : '') + '><input id="nbfThumb" type="file" accept="image/*"><button type="button" class="a-btn" id="nbfThumbClr">Remove</button></div>' +
+      '<label style="font-size:12px">Order (small number shows first)</label><input id="nbfOrder" type="number" min="0" max="9999" style="width:100%;margin:4px 0 10px;padding:9px;border-radius:10px;border:1px solid var(--a-line);background:var(--a-card);color:var(--a-text)" value="' + (f ? f.order || 0 : 0) + '">' +
+      '<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:14px"><input type="checkbox" id="nbfPub"' + (f && f.published ? ' checked' : '') + '> Publish (students see it once it has at least one item)</label>' +
+      '<div style="display:flex;gap:8px;justify-content:flex-end"><button class="a-btn" id="nbfCancel">Cancel</button><button class="a-btn pri" id="nbfSave">Save</button></div></div>';
+    document.body.appendChild(w);
+    var thumb = f ? f.thumb || '' : '';
+    $('nbfCancel').onclick = function () { w.remove(); };
+    $('nbfThumbClr').onclick = function () { thumb = ''; $('nbfThumbPrev').style.display = 'none'; };
+    $('nbfThumb').onchange = function (e) { var fl = e.target.files && e.target.files[0]; if (!fl) return; readFile(fl).then(function (d) { thumb = d; var p = $('nbfThumbPrev'); p.src = d; p.style.display = ''; }, fail); };
+    $('nbfSave').onclick = function () {
+      var name = $('nbfName').value.trim(); if (!name) { msg('Enter a folder name.'); return; }
+      $('nbfSave').disabled = true;
+      call('nbFolderSave', { id: f ? f.id : undefined, name: name, type: F.type, thumb: thumb, order: parseInt($('nbfOrder').value, 10) || 0, published: $('nbfPub').checked }).then(function () { w.remove(); window.NBA.refresh && window.NBA.refresh(); reloadFolders(el); }, function (e) { $('nbfSave').disabled = false; fail(e); });
+    };
+  }
+  function delFlow(f, el) {
+    var n = countIn(f.id), others = folderList().filter(function (x) { return x.id !== f.id; });
+    if (!n) { if (confirm('Delete the empty folder "' + f.name + '"?')) call('nbFolderDelete', { id: f.id, mode: 'root' }).then(function () { reloadFolders(el); }, fail); return; }
+    var m = 'Folder "' + f.name + '" has ' + n + ' item(s).\n\nOK = move them to the MAIN LIST and delete the folder.\nCancel = choose another folder instead.';
+    if (confirm(m)) { call('nbFolderDelete', { id: f.id, mode: 'root' }).then(function () { window.NBA.refresh && window.NBA.refresh(); reloadFolders(el); }, fail); return; }
+    if (!others.length) { msg('No other folder to move to. Nothing was deleted.'); return; }
+    var pick = prompt('Move the items to which folder? Type the number:\n' + others.map(function (o, i) { return (i + 1) + '. ' + o.name; }).join('\n'));
+    var o = others[(parseInt(pick, 10) || 0) - 1]; if (!o) { msg('Cancelled. Nothing was deleted.'); return; }
+    call('nbFolderDelete', { id: f.id, mode: 'move', toFolder: o.id }).then(function () { window.NBA.refresh && window.NBA.refresh(); reloadFolders(el); }, fail);
+  }
+  function wireFolders(el) {
+    if (el.__nbfWired) return; el.__nbfWired = true;
+    el.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-ft],[data-act]'); if (!t) return;
+      if (t.dataset.ft) { F.type = t.dataset.ft; F.sel = {}; folderRender(el); return; }
+      var a = t.dataset.act, id = t.dataset.id, f = id && F.folders[id]; if (f) f.id = id;
+      if (a === 'new') folderForm(null, el);
+      else if (a === 'edit' && f) folderForm(f, el);
+      else if (a === 'del' && f) delFlow(f, el);
+      else if (a === 'pub' && f) call('nbFolderSave', { id: id, name: f.name, type: f.type, thumb: f.thumb || '', order: f.order || 0, published: !f.published }).then(function () { reloadFolders(el); }, fail);
+      else if (a === 'bulk') { var to = $('nbfBulk').value; if (!to) { msg('Choose where to move.'); return; } doMove(Object.keys(F.sel), to, el); }
+    });
+    el.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.dataset && t.dataset.sel) { if (t.checked) F.sel[t.dataset.sel] = 1; else delete F.sel[t.dataset.sel]; folderRender(el); return; }
+      if (t.dataset && t.dataset.mv && t.value) doMove([t.dataset.mv], t.value, el);
+    });
+    var drag = null;
+    el.addEventListener('dragstart', function (e) { var r = e.target.closest && e.target.closest('.nbf-item'); if (r) { drag = r.dataset.iid; try { e.dataTransfer.setData('text/plain', drag); } catch (x) {} } });
+    el.addEventListener('dragover', function (e) { if (drag && e.target.closest('.nbf-drop')) e.preventDefault(); });
+    el.addEventListener('drop', function (e) { var d = e.target.closest('.nbf-drop'); if (!drag || !d) return; e.preventDefault(); var ids = F.sel[drag] ? Object.keys(F.sel) : [drag]; drag = null; doMove(ids, d.dataset.fid, el); });
+  }
+
+  /* ===== Settings page: "Account zaroori" switch (strict mode) ===== */
+  function strictCard() {
+    var host = $('adminPanel-settings'); if (!host || $('nbStrictCard') || !window.NBA || !window.NBA.token) return;
+    var c = document.createElement('section'); c.id = 'nbStrictCard'; c.className = 'a-card';
+    c.innerHTML = '<div class="a-ch"><h3><i class="fa-solid fa-user-lock"></i> Account required</h3></div><div class="a-row" style="align-items:center;gap:12px"><div class="tx" style="flex:1"><b>Bina login/create account kuch kaam na kare</b><span id="nbStrictTxt">Loading…</span></div><label style="display:inline-flex;align-items:center;gap:8px;font-weight:700"><input type="checkbox" id="nbStrictSw" disabled> <span id="nbStrictLbl">…</span></label></div>';
+    host.insertBefore(c, host.firstChild);
+    var sw = $('nbStrictSw');
+    var show = function (on) { sw.checked = on; sw.disabled = false; $('nbStrictLbl').textContent = on ? 'ON' : 'OFF'; $('nbStrictTxt').textContent = on ? 'ON: kisi bhi cheez par click karte hi Create Account / Login khulega.' : 'OFF: bina account ke bhi site use ho sakti hai (login menu har baar site kholne par phir bhi aayega).'; };
+    fetch(window.NBA.dburl + '/notes_bazar_cfg/strict.json').then(function (r) { return r.json(); }).then(function (v) { show(v !== false); }, function () { show(true); });
+    sw.onchange = function () {
+      var on = sw.checked; sw.disabled = true;
+      window.NBA.token().then(function (t) { return fetch(window.NBA.dburl + '/notes_bazar_cfg/strict.json?auth=' + encodeURIComponent(t), { method: 'PUT', body: JSON.stringify(on) }); })
+        .then(function (r) { if (!r.ok) throw new Error('Not saved (rules not updated yet?)'); show(on); msg(on ? 'Account zaroori: ON' : 'Account zaroori: OFF (guests allowed)'); }, function (e) { show(!on); fail(e); })
+        .catch(function (e) { show(!on); fail(e); });
+    };
+  }
+  setInterval(strictCard, 1200);
+
+  window.NBFolders = { adminRender: folderRender, reset: function () { F.folders = null; } };
+
+  /* ======================================================= CONTRIBUTOR MANAGEMENT */
+  var C = { tab: 'auth', q: '', users: [], next: null, loaded: false, loading: false, stats: {}, filter: 'pending', subs: null, revs: null, audit: null, open: {} };
+
+  function contribRender(el) {
+    el = el || $('adminPanel-contrib'); if (!el) return;
+    var tabs = '<div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap"><button class="a-btn' + (C.tab === 'auth' ? ' pri' : '') + '" data-ct="auth"><i class="fa-solid fa-user-check"></i> Authorize Students</button><button class="a-btn' + (C.tab === 'appr' ? ' pri' : '') + '" data-ct="appr"><i class="fa-solid fa-clipboard-check"></i> Notes Approval</button></div>';
+    el.innerHTML = tabs + '<div id="nbcBody"></div>';
+    wireContrib(el);
+    if (C.tab === 'auth') authBody(); else apprBody();
+  }
+
+  function loadUsers(reset) {
+    if (C.loading) return; C.loading = true;
+    if (reset) { C.users = []; C.next = null; }
+    call('nbStudentList', { q: C.q, pageToken: C.next || undefined }).then(function (r) {
+      C.loading = false; C.loaded = true; C.users = C.users.concat(r.users || []); C.next = r.next || null; authBody();
+    }, function (e) { C.loading = false; C.loaded = true; fail(e); authBody(); });
+  }
+  function authBody() {
+    var b = $('nbcBody'); if (!b) return;
+    if (!C.loaded) { b.innerHTML = '<div class="a-empty"><i class="fa-solid fa-spinner fa-spin"></i>Loading students…</div>'; loadUsers(true); return; }
+    var rows = C.users.length ? C.users.map(function (u) {
+      var s = C.stats[u.uid];
+      return '<div class="a-row" style="align-items:center;gap:10px;flex-wrap:wrap"><div class="tx" style="flex:1;min-width:160px"><b>' + esc(u.name) + '</b><span>@' + esc(u.userId) + ' · ' + esc(u.uid.slice(0, 8)) + '…' + (u.contributor ? ' · <b style="color:#059669">Contributor</b>' : '') + '</span>' +
+        (s ? '<span>Uploads: ' + s.total + ' · pending ' + s.pending + ' · approved ' + s.approved + ' · rejected ' + s.rejected + '</span>' : '') + '</div>' +
+        '<button class="a-btn" data-st="' + esc(u.uid) + '">Stats</button>' +
+        '<button class="a-btn' + (u.contributor ? '' : ' pri') + '" data-set="' + esc(u.uid) + '" data-on="' + (u.contributor ? '0' : '1') + '">' + (u.contributor ? 'Deauthorize' : 'Authorize') + '</button></div>';
+    }).join('') : '<div class="a-empty"><i class="fa-solid fa-user-slash"></i>No students found.</div>';
+    b.innerHTML = '<section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-user-check"></i> Authorize Students</h3></div>' +
+      '<form id="nbcSearch" style="display:flex;gap:8px;padding:8px 14px"><input id="nbcQ" placeholder="Search User ID, name or UID" value="' + esc(C.q) + '" style="flex:1;padding:9px;border-radius:10px;border:1px solid var(--a-line);background:var(--a-card);color:var(--a-text)"><button class="a-btn pri" type="submit">Search</button></form>' +
+      '<p style="padding:0 14px;font-size:12px;color:var(--a-mute);margin:0 0 6px">Only authorized students see “Upload Notes”. A student gets the new access the next time they log in (or within an hour).</p>' + rows +
+      (C.next ? '<div style="padding:10px 14px"><button class="a-btn" id="nbcMore">Load more</button></div>' : '') + '</section>';
+  }
+
+  function loadSubs() {
+    return Promise.all([get('notes_bazar_submissions'), get('notes_bazar_revisions'), get('notes_bazar_audit', '&orderBy=%22%24key%22&limitToLast=400')]).then(function (v) { C.subs = v[0] || {}; C.revs = v[1] || {}; C.audit = v[2] || {}; });
+  }
+  function apprBody() {
+    var b = $('nbcBody'); if (!b) return;
+    if (C.subs === null) { b.innerHTML = '<div class="a-empty"><i class="fa-solid fa-spinner fa-spin"></i>Loading uploads…</div>'; loadSubs().then(apprBody, function (e) { C.subs = {}; C.revs = {}; C.audit = {}; fail(e); apprBody(); }); return; }
+    var all = Object.keys(C.subs).map(function (k) { var s = C.subs[k]; s.id = k; return s; }).sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+    var cnt = { pending: 0, approved: 0, rejected: 0 }; all.forEach(function (s) { if (cnt[s.status] !== undefined) cnt[s.status]++; });
+    var revIds = Object.keys(C.revs).filter(function (k) { return C.revs[k] && C.revs[k].status === 'pending' && C.subs[k]; });
+    var seg = ['pending', 'approved', 'rejected'].map(function (s) { return '<button class="a-btn' + (C.filter === s ? ' pri' : '') + '" data-cf="' + s + '">' + s.charAt(0).toUpperCase() + s.slice(1) + ' (' + cnt[s] + ')</button>'; }).join(' ') + ' <button class="a-btn' + (C.filter === 'edits' ? ' pri' : '') + '" data-cf="edits">Edit requests (' + revIds.length + ')</button>';
+    var list = '';
+    if (C.filter === 'edits') {
+      list = revIds.length ? revIds.map(function (k) { return card(Object.assign({ id: k }, C.revs[k], { uname: C.subs[k].uname, _rev: true }), C.subs[k]); }).join('') : '<div class="a-empty"><i class="fa-solid fa-pen"></i>No edit requests.</div>';
+    } else {
+      var f = all.filter(function (s) { return s.status === C.filter; });
+      list = f.length ? f.map(function (s) { return card(s); }).join('') : '<div class="a-empty"><i class="fa-solid fa-inbox"></i>Nothing here.</div>';
+    }
+    b.innerHTML = '<section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-clipboard-check"></i> Notes Approval</h3><button class="a-btn" id="nbcReload"><i class="fa-solid fa-rotate"></i></button></div><div style="padding:8px 14px;display:flex;gap:6px;flex-wrap:wrap">' + seg + '</div>' + list + '</section>';
+  }
+  function card(s, orig) {
+    var hist = Object.keys(C.audit || {}).map(function (k) { return C.audit[k]; }).filter(function (a) { return a && a.target === s.id; }).sort(function (a, b) { return a.t - b.t; });
+    var open = C.open[s.id];
+    var link = s.fileLink ? '<a href="' + esc(s.fileLink) + '" target="_blank" rel="noopener noreferrer">Open link</a>' : '<button class="a-btn" data-view="' + esc(s.id) + '">View file</button>';
+    var acts = '';
+    if (s._rev) acts = '<button class="a-btn pri" data-ra="' + esc(s.id) + '">Approve edit</button><button class="a-btn" data-rr="' + esc(s.id) + '">Reject edit</button>';
+    else if (s.status === 'pending') acts = '<button class="a-btn pri" data-ap="' + esc(s.id) + '">Approve</button><button class="a-btn" data-rj="' + esc(s.id) + '">Reject</button>';
+    else if (s.status === 'rejected') acts = '<button class="a-btn pri" data-ap="' + esc(s.id) + '">Approve anyway</button>';
+    acts += '<button class="a-btn" data-dl="' + esc(s.id) + '"><i class="fa-solid fa-trash-can"></i></button>';
+    return '<div class="a-row" style="flex-direction:column;align-items:stretch;gap:6px"><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div class="tx" style="flex:1;min-width:180px"><b>' + esc(s.title) + (s._rev ? ' <small>(edit)</small>' : '') + '</b><span>' + (TN[s.type] || '') + ' · ' + esc(s.className || '') + ' · ' + esc(s.subject || '') + ' · by @' + esc(s.uname || '?') + ' · ' + when(s.createdAt) + '</span>' +
+      (s.description ? '<span>' + esc(s.description) + '</span>' : '') + (s.status === 'rejected' && s.reason ? '<span style="color:#dc2626">Reason: ' + esc(s.reason) + '</span>' : '') + '</div>' + '<div style="display:flex;gap:6px;flex-wrap:wrap">' + link + acts + '</div></div>' +
+      '<button class="a-btn" style="align-self:flex-start;font-size:11px" data-hist="' + esc(s.id) + '">History (' + hist.length + ')</button>' +
+      (open ? '<div style="font-size:12px;color:var(--a-mute)">' + (hist.length ? hist.map(function (h) { return '<div>' + when(h.t) + ' – ' + esc(h.action) + (h.reason ? ': ' + esc(h.reason) : '') + '</div>'; }).join('') : 'No history yet.') + '</div>' : '') + '</div>';
+  }
+  function after(p) { p.then(function () { C.subs = null; contribRender(); window.NBA.refresh && window.NBA.refresh(); }, fail); }
+  function viewFile(id) {
+    get('notes_bazar_subfiles/' + id).then(function (d) {
+      if (!d) { msg('No file stored.'); return; }
+      var raw = String(d), mime = /^data:/.test(raw) ? raw.slice(5, raw.indexOf(';')) : 'application/pdf', b64 = raw.replace(/^data:[^,]*,/, '');
+      var bin = atob(b64), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      var url = URL.createObjectURL(new Blob([u8], { type: mime }));
+      window.nbCenterView ? window.nbCenterView(url, 'Submitted file', /^image\//.test(mime) ? 'img' : 'pdf') : window.open(url, '_blank');
+    }, fail);
+  }
+  function wireContrib(el) {
+    if (el.__nbcWired) return; el.__nbcWired = true;
+    el.addEventListener('submit', function (e) { if (e.target.id === 'nbcSearch') { e.preventDefault(); C.q = $('nbcQ').value.trim(); C.loaded = false; authBody(); } });
+    el.addEventListener('click', function (e) {
+      var t = e.target.closest('button'); if (!t) return; var d = t.dataset;
+      if (d.ct) { C.tab = d.ct; contribRender(); return; }
+      if (t.id === 'nbcMore') { loadUsers(false); return; }
+      if (t.id === 'nbcReload') { C.subs = null; apprBody(); return; }
+      if (d.cf) { C.filter = d.cf; apprBody(); return; }
+      if (d.hist) { C.open[d.hist] = !C.open[d.hist]; apprBody(); return; }
+      if (d.st) { call('nbStudentStats', { uid: d.st }).then(function (r) { C.stats[d.st] = r; authBody(); }, fail); return; }
+      if (d.set) {
+        var u = C.users.filter(function (x) { return x.uid === d.set; })[0], on = d.on === '1';
+        if (!confirm((on ? 'Give' : 'Remove') + ' upload access ' + (on ? 'to ' : 'from ') + (u ? u.name + ' (@' + u.userId + ')' : 'this student') + '?')) return;
+        call('nbSetContributor', { uid: d.set, on: on }).then(function () { if (u) u.contributor = on; authBody(); msg(on ? 'Authorized.' : 'Access removed.'); }, fail); return;
+      }
+      if (d.view) { viewFile(d.view); return; }
+      if (d.ap) { if (confirm('Approve and publish this upload on the site?')) after(call('nbSubApprove', { sid: d.ap })); return; }
+      if (d.rj) { var r = prompt('Reason for rejection (the student will see this):'); if (r && r.trim()) after(call('nbSubReject', { sid: d.rj, reason: r.trim() })); return; }
+      if (d.ra) { if (confirm('Apply this edit to the live note?')) after(call('nbRevApprove', { sid: d.ra })); return; }
+      if (d.rr) { var r2 = prompt('Reason for rejecting the edit:'); if (r2 && r2.trim()) after(call('nbRevReject', { sid: d.rr, reason: r2.trim() })); return; }
+      if (d.dl) { if (confirm('Delete this upload permanently? If it is published, it is removed from the site too.')) after(call('nbSubDelete', { sid: d.dl })); }
+    });
+  }
+  window.NBContrib = { adminRender: contribRender };
+})();
