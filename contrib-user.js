@@ -127,6 +127,6 @@
       pm.insertBefore(q, pm.firstChild);
     }
   }
-  addEntries(); setInterval(addEntries, 3000);
+  addEntries(); setInterval(function () { if (!document.hidden) addEntries(); }, 4000);
   /* when the account logs out the next page load simply does not load this file */
 })();

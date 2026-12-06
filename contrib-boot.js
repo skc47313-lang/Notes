@@ -14,6 +14,6 @@
       }
     }).catch(function () {});
   }
-  setInterval(check, 4000);
+  setInterval(function () { if (!document.hidden) check(); }, 5000);
   window.addEventListener('load', function () { setTimeout(check, 1500); });
 })();

@@ -76,7 +76,7 @@
       });
     }, function (e) {
       if (e && e.code) throw e;
-      throw mkErr('auth/network-request-failed', 'No connection.');
+      throw mkErr('auth/network-request-failed', 'Cannot reach the server functions. Check your internet, or deploy the Cloud Functions first.');
     });
   }
 

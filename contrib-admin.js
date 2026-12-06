@@ -99,7 +99,7 @@
       '<label style="font-size:12px">Order (small number shows first)</label><input id="nbfOrder" type="number" min="0" max="9999" style="width:100%;margin:4px 0 10px;padding:9px;border-radius:10px;border:1px solid var(--a-line);background:var(--a-card);color:var(--a-text)" value="' + (f ? f.order || 0 : 0) + '">' +
       '<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:14px"><input type="checkbox" id="nbfPub"' + (f && f.published ? ' checked' : '') + '> Publish (students see it once it has at least one item)</label>' +
       '<div style="display:flex;gap:8px;justify-content:flex-end"><button class="a-btn" id="nbfCancel">Cancel</button><button class="a-btn pri" id="nbfSave">Save</button></div></div>';
-    document.body.appendChild(w);
+    ($('adminDashboardModal') || document.body).appendChild(w);
     var thumb = f ? f.thumb || '' : '';
     $('nbfCancel').onclick = function () { w.remove(); };
     $('nbfThumbClr').onclick = function () { thumb = ''; $('nbfThumbPrev').style.display = 'none'; };
@@ -159,7 +159,7 @@
         .catch(function (e) { show(!on); fail(e); });
     };
   }
-  setInterval(strictCard, 1200);
+  setInterval(function () { if (!document.hidden) strictCard(); }, 2000);
 
   window.NBFolders = { adminRender: folderRender, reset: function () { F.folders = null; } };
 
@@ -175,11 +175,11 @@
   }
 
   function loadUsers(reset) {
-    if (C.loading) return; C.loading = true;
+    if (C.loading) return; C.loading = true; C.err = '';
     if (reset) { C.users = []; C.next = null; }
     call('nbStudentList', { q: C.q, pageToken: C.next || undefined }).then(function (r) {
       C.loading = false; C.loaded = true; C.users = C.users.concat(r.users || []); C.next = r.next || null; authBody();
-    }, function (e) { C.loading = false; C.loaded = true; fail(e); authBody(); });
+    }, function (e) { C.loading = false; C.loaded = true; C.err = (e && e.message) || 'Could not load students.'; authBody(); });
   }
   function authBody() {
     var b = $('nbcBody'); if (!b) return;
@@ -190,7 +190,7 @@
         (s ? '<span>Uploads: ' + s.total + ' · pending ' + s.pending + ' · approved ' + s.approved + ' · rejected ' + s.rejected + '</span>' : '') + '</div>' +
         '<button class="a-btn" data-st="' + esc(u.uid) + '">Stats</button>' +
         '<button class="a-btn' + (u.contributor ? '' : ' pri') + '" data-set="' + esc(u.uid) + '" data-on="' + (u.contributor ? '0' : '1') + '">' + (u.contributor ? 'Deauthorize' : 'Authorize') + '</button></div>';
-    }).join('') : '<div class="a-empty"><i class="fa-solid fa-user-slash"></i>No students found.</div>';
+    }).join('') : (C.err ? '<div class="a-empty" style="color:#b45309"><i class="fa-solid fa-triangle-exclamation"></i>' + esc(C.err) + '<br><small>If you have not deployed the Cloud Functions yet, do that first (see the guide, step 4). Then reload this page.</small></div>' : '<div class="a-empty"><i class="fa-solid fa-user-slash"></i>No students found.</div>');
     b.innerHTML = '<section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-user-check"></i> Authorize Students</h3></div>' +
       '<form id="nbcSearch" style="display:flex;gap:8px;padding:8px 14px"><input id="nbcQ" placeholder="Search User ID, name or UID" value="' + esc(C.q) + '" style="flex:1;padding:9px;border-radius:10px;border:1px solid var(--a-line);background:var(--a-card);color:var(--a-text)"><button class="a-btn pri" type="submit">Search</button></form>' +
       '<p style="padding:0 14px;font-size:12px;color:var(--a-mute);margin:0 0 6px">Only authorized students see “Upload Notes”. A student gets the new access the next time they log in (or within an hour).</p>' + rows +
