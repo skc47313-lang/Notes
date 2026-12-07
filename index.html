@@ -110,7 +110,7 @@
                 var low = (nv.deviceMemory && nv.deviceMemory <= 3) || (nv.hardwareConcurrency && nv.hardwareConcurrency <= 2) || (nv.connection && nv.connection.saveData) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
                 if (an === '0') de.classList.add('no-anim');
                 else if (an === '1') de.classList.add('force-anim');
-                else if (low || localStorage.getItem('nb_autolite') === '1') de.classList.add('lite');
+                else if (low || localStorage.getItem('nb_autolite') === '1' || (window.matchMedia && matchMedia('(max-width:768px)').matches)) de.classList.add('lite');
                 if (localStorage.getItem('nb_rgb') === '0') de.classList.add('no-rgb');
                 if (localStorage.getItem('nb_nebula') === '1') { de.classList.add('nebula', 'dark'); }
                 if (localStorage.getItem('nb_scrollfx') === '1') { de.classList.add('scrollfx'); de.classList.remove('lite'); }
@@ -225,12 +225,13 @@
     <link rel="stylesheet" href="community.css?v=20261103d">
     <link rel="stylesheet" href="dash2.css?v=20261104b">
     <link rel="stylesheet" href="planner.css?v=20261104e">
+    <link rel="stylesheet" href="classic.css?v=20261208a">
 </head>
 <body class="max-w-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-300 relative overflow-x-hidden">
 <noscript><div style="max-width:760px;margin:24px auto;padding:16px;font-family:system-ui,sans-serif;line-height:1.6"><h1>Notes Bazar &ndash; Class 1-12 Notes, Books &amp; PYQ</h1><p>Notes Bazar is a free student study hub with Class 1&ndash;12 notes, reference books and previous year questions (PYQ) in Science, Math, Hindi, English, SST and Maithili, plus tests, quizzes and an AI study helper. Please turn on JavaScript to use the site.</p><p><a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms &amp; Conditions</a></p></div></noscript>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="nbLogo" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="nbg" x1="6" y1="2" x2="58" y2="62" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
+    <linearGradient id="nbg" x1="6" y1="2" x2="58" y2="62" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#4f46e5"/></linearGradient>
     <linearGradient id="nbp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e0e7ff"/></linearGradient>
   </defs>
   <rect width="64" height="64" rx="16" fill="url(#nbg)"/>
@@ -242,15 +243,13 @@
   <path d="M47 14.2v8" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round"/><circle cx="47" cy="24" r="1.7" fill="#fde68a"/>
 </symbol></svg>
     <!-- Intro splash: logo pops, then the name slides out of it, then Home is shown -->
-    <div id="splash" class="nbs" aria-hidden="true" onclick="skipSplash()">
-        <span class="nbs-bg"></span>
-        <div class="nbs-stage">
-            <div class="nbs-mark"><span class="nbs-ring"></span><span class="nbs-ring r2"></span><svg class="nbs-logo" width="88" height="88" viewBox="0 0 64 64"><use href="#nbLogo"/></svg></div>
-            <div class="nbs-name"><span class="nbs-w"><span>Notes</span></span><span class="nbs-w"><span>Bazar</span></span></div>
-            <p class="nbs-tag">Student Study Hub</p>
-            <div class="nbs-chips"><b>Notes</b><b>Books</b><b>PYQ</b></div>
+    <div id="splash" aria-hidden="true" onclick="skipSplash()">
+        <div class="sx-wrap">
+            <svg class="sx-logo" width="84" height="84" viewBox="0 0 64 64"><use href="#nbLogo"/></svg>
+            <div class="sx-name">Notes Bazar</div>
+            <div class="sx-tag">Study Smart, Score High</div>
+            <div class="sx-bar"><i></i></div>
         </div>
-        <div class="nbs-bar"><i></i></div>
     </div>
 
 
@@ -266,7 +265,7 @@
                 <button type="button" class="nbh-ib" onclick="openModal('mobileMenuModal')" title="Menu" aria-label="Open menu"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
                 <button type="button" class="nbh-brand" onclick="switchView('home')" aria-label="Notes Bazar home">
                     <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><use href="#nbLogo"/></svg>
-                    <span class="nbh-bn"><b class="dynamic-text">Notes Bazar</b><small>Student Marketplace</small></span>
+                    <span class="nbh-bn"><b class="dynamic-text">Notes Bazar</b><small>Study Smart, Score High</small></span>
                 </button>
             </div>
 
@@ -358,7 +357,7 @@
             <div class="hs-track" id="hsTrack">
                 <article class="hs-slide hs-s1 dynamic-bg" aria-roledescription="slide" aria-label="1 of 3">
                     <i class="fa-solid fa-graduation-cap hs-deco" aria-hidden="true"></i>
-                    <span class="hs-badge">Welcome to Notes Bazar 🌟</span>
+                    <span class="hs-badge">Welcome to Notes Bazar</span>
                     <h2 class="hs-h">Your Ultimate Student Study Hub</h2>
                     <p class="hs-p">Free notes, books and PYQs for Class 1-12, all in one place.</p>
                     <div class="hs-btns">
@@ -375,7 +374,7 @@
                 </article>
                 <article class="hs-slide hs-s3" aria-roledescription="slide" aria-label="3 of 3">
                     <i class="fa-solid fa-fire hs-deco" aria-hidden="true"></i>
-                    <span class="hs-badge">Keep the streak alive 🔥</span>
+                    <span class="hs-badge">Keep the streak alive</span>
                     <h2 class="hs-h">Consistency beats last-minute cramming.</h2>
                     <p class="hs-p">Open Notes Bazar daily and watch your progress grow.</p>
                     <div class="hs-btns"><button type="button" onclick="NB.openQuiz()" class="hs-b1">Take a quick test</button></div>
@@ -444,64 +443,54 @@
 
         <div id="homeQuickSection">
             <h3 class="text-xl font-bold text-slate-800 dark:text-slate-100 mb-6 inline-flex items-center bg-white/80 dark:bg-slate-900/80 px-4 py-2 rounded-2xl shadow-sm"><i class="fa-solid fa-compass dynamic-text mr-2"></i> Quick Options</h3>
-            <div class="qo-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                <div onclick="switchView('notes')" class="qo-card bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md cursor-pointer hover-rgb-glow transition flex items-center space-x-4">
-                    <div class="dynamic-bg text-white p-4 rounded-2xl text-xl shadow"><i class="fa-solid fa-book"></i></div>
-                    <div><h4 class="font-bold text-base text-slate-800 dark:text-slate-100">Notes</h4><p class="text-xs text-slate-500 mt-1">Class notes & study PDFs</p></div>
+            <div class="qo-grid">
+                <div onclick="switchView('notes')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">
+                    <div class="qo-ico"><i class="fa-solid fa-book"></i></div>
+                    <div class="qo-tx"><h4>Notes</h4><p>Class notes &amp; study PDFs</p></div>
+                    <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
-                <div onclick="switchView('books')" class="qo-card bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md cursor-pointer hover-rgb-glow transition flex items-center space-x-4">
-                    <div class="bg-emerald-500 text-white p-4 rounded-2xl text-xl shadow"><i class="fa-solid fa-book-bookmark"></i></div>
-                    <div><h4 class="font-bold text-base text-slate-800 dark:text-slate-100">Books</h4><p class="text-xs text-slate-500 mt-1">Reference books & guides</p></div>
+                <div onclick="switchView('books')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">
+                    <div class="qo-ico"><i class="fa-solid fa-book-bookmark"></i></div>
+                    <div class="qo-tx"><h4>Books</h4><p>Reference books &amp; guides</p></div>
+                    <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
-                <div onclick="switchView('pyq')" class="qo-card bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md cursor-pointer hover-rgb-glow transition flex items-center space-x-4">
-                    <div class="bg-amber-500 text-white p-4 rounded-2xl text-xl shadow"><i class="fa-solid fa-file-lines"></i></div>
-                    <div><h4 class="font-bold text-base text-slate-800 dark:text-slate-100">PYQ</h4><p class="text-xs text-slate-500 mt-1">Previous year questions</p></div>
+                <div onclick="switchView('pyq')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">
+                    <div class="qo-ico"><i class="fa-solid fa-file-lines"></i></div>
+                    <div class="qo-tx"><h4>PYQ</h4><p>Previous year questions</p></div>
+                    <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
-                <div onclick="NB.openCalc()" class="qo-card bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md cursor-pointer hover-rgb-glow transition flex items-center space-x-4">
-                    <div class="bg-sky-500 text-white p-4 rounded-2xl text-xl shadow"><i class="fa-solid fa-calculator"></i></div>
-                    <div><h4 class="font-bold text-base text-slate-800 dark:text-slate-100">Scientific Calculator</h4><p class="text-xs text-slate-500 mt-1">Trigonometry, logs, dates &amp; more</p></div>
+                <div onclick="NB.openQuiz()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">
+                    <div class="qo-ico"><i class="fa-solid fa-list-check"></i></div>
+                    <div class="qo-tx"><h4>Tests &amp; Quiz</h4><p>MCQ practice and timed mock tests</p></div>
+                    <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
-                <div onclick="openDownloads()" class="qo-card bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md cursor-pointer hover-rgb-glow transition flex items-center space-x-4">
-                    <div class="bg-emerald-500 text-white p-4 rounded-2xl text-xl shadow"><i class="fa-solid fa-circle-down"></i></div>
-                    <div><h4 class="font-bold text-base text-slate-800 dark:text-slate-100">My Downloads</h4><p class="text-xs text-slate-500 mt-1">Offline library &amp; download history</p></div>
+                <div onclick="NB.openCalc()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">
+                    <div class="qo-ico"><i class="fa-solid fa-calculator"></i></div>
+                    <div class="qo-tx"><h4>Scientific Calculator</h4><p>Trigonometry, logs, dates &amp; more</p></div>
+                    <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
-                <div onclick="NB.openQuiz()" class="qo-card bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md cursor-pointer hover-rgb-glow transition flex items-center space-x-4">
-                    <div class="bg-orange-500 text-white p-4 rounded-2xl text-xl shadow"><i class="fa-solid fa-list-check"></i></div>
-                    <div><h4 class="font-bold text-base text-slate-800 dark:text-slate-100">Tests &amp; Quiz</h4><p class="text-xs text-slate-500 mt-1">MCQ practice and timed mock tests</p></div>
+                <div onclick="openDownloads()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">
+                    <div class="qo-ico"><i class="fa-solid fa-circle-down"></i></div>
+                    <div class="qo-tx"><h4>My Downloads</h4><p>Offline library &amp; download history</p></div>
+                    <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
-                <div onclick="NB.openTodo()" class="qo-card bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md cursor-pointer hover-rgb-glow transition flex items-center space-x-4">
-                    <div class="text-white p-4 rounded-2xl text-xl shadow" style="background:#d946ef"><i class="fa-solid fa-clipboard-check"></i></div>
-                    <div><h4 class="font-bold text-base text-slate-800 dark:text-slate-100">To-Do List</h4><p class="text-xs text-slate-500 mt-1">Daily study targets &amp; reminders</p></div>
+                <div onclick="NB.openTodo()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">
+                    <div class="qo-ico"><i class="fa-solid fa-clipboard-check"></i></div>
+                    <div class="qo-tx"><h4>To-Do List</h4><p>Daily study targets &amp; reminders</p></div>
+                    <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
-                <div onclick="NB.openPdfMaker()" class="qo-card bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md cursor-pointer hover-rgb-glow transition flex items-center space-x-4">
-                    <div class="text-white p-4 rounded-2xl text-xl shadow" style="background:linear-gradient(135deg,#0ea5e9,#6366f1)"><i class="fa-solid fa-file-pdf"></i></div>
-                    <div><h4 class="font-bold text-base text-slate-800 dark:text-slate-100">AI PDF Maker</h4><p class="text-xs text-slate-500 mt-1">Question paper &amp; colourful notes</p></div>
+                <div onclick="NB.openPdfMaker()" class="qo-card qo-wide" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">
+                    <div class="qo-ico"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                    <div class="qo-tx"><h4>AI Questions Maker</h4><p>Generate practice questions instantly</p></div>
+                    <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
-                <div class="qo-extra" id="qoExtra"><div class="qo-extra-in">
-                <div onclick="NB.openExam()" class="qo-card bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md cursor-pointer hover-rgb-glow transition flex items-center space-x-4">
-                    <div class="bg-violet-500 text-white p-4 rounded-2xl text-xl shadow"><i class="fa-solid fa-hourglass-half"></i></div>
-                    <div><h4 class="font-bold text-base text-slate-800 dark:text-slate-100">Exam Countdown</h4><p class="text-xs text-slate-500 mt-1">Count the days to your exam</p></div>
-                </div>
-                <div onclick="openModal('aiModal')" class="qo-card bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md cursor-pointer hover-rgb-glow transition flex items-center space-x-4">
-                    <div class="bg-purple-500 text-white p-4 rounded-2xl text-xl shadow"><i class="fa-solid fa-robot"></i></div>
-                    <div><h4 class="font-bold text-base text-slate-800 dark:text-slate-100">Help & AI</h4><p class="text-xs text-slate-500 mt-1">24/7 AI chatbot assistant</p></div>
-                </div>
-<div onclick="openModal('supportModal')" class="qo-card bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md cursor-pointer hover-rgb-glow transition flex items-center space-x-4">
-                    <div class="bg-blue-500 text-white p-4 rounded-2xl text-xl shadow"><i class="fa-solid fa-headset"></i></div>
-                    <div><h4 class="font-bold text-base text-slate-800 dark:text-slate-100">Support</h4><p class="text-xs text-slate-500 mt-1">Customer support center</p></div>
-                </div>
-                <div onclick="openModal('complainModal')" class="qo-card bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md cursor-pointer hover-rgb-glow transition flex items-center space-x-4">
-                    <div class="bg-rose-500 text-white p-4 rounded-2xl text-xl shadow"><i class="fa-solid fa-circle-exclamation"></i></div>
-                    <div><h4 class="font-bold text-base text-slate-800 dark:text-slate-100">Complain</h4><p class="text-xs text-slate-500 mt-1">Report issues & feedback</p></div>
-                </div>
-                <div onclick="openModal('wishModal')" class="qo-card bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md cursor-pointer hover-rgb-glow transition flex items-center space-x-4">
-                    <div class="bg-teal-500 text-white p-4 rounded-2xl text-xl shadow"><i class="fa-solid fa-lightbulb"></i></div>
-                    <div><h4 class="font-bold text-base text-slate-800 dark:text-slate-100">What if you want?</h4><p class="text-xs text-slate-500 mt-1">Tell us what you need</p></div>
-                </div>
-                <a href="https://www.instagram.com/_shailesh_136/" target="_blank" rel="noopener" class="qo-card bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md cursor-pointer hover-rgb-glow transition flex items-center space-x-4">
-                    <div class="bg-pink-500 text-white p-4 rounded-2xl text-xl shadow"><i class="fa-brands fa-instagram"></i></div>
-                    <div><h4 class="font-bold text-base text-slate-800 dark:text-slate-100">Contact Us</h4><p class="text-xs text-slate-500 mt-1">Message us on Instagram</p></div>
-                </a>
+<div class="qo-extra" id="qoExtra"><div class="qo-extra-in">
+<div onclick="NB.openExam()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"><div class="qo-ico"><i class="fa-solid fa-hourglass-half"></i></div><div class="qo-tx"><h4>Exam Countdown</h4><p>Count the days to your exam</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
+<div onclick="openModal('aiModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"><div class="qo-ico"><i class="fa-solid fa-robot"></i></div><div class="qo-tx"><h4>Help & AI</h4><p>24/7 AI chatbot assistant</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
+<div onclick="openModal('supportModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"><div class="qo-ico"><i class="fa-solid fa-headset"></i></div><div class="qo-tx"><h4>Support</h4><p>Customer support center</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
+<div onclick="openModal('complainModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"><div class="qo-ico"><i class="fa-solid fa-circle-exclamation"></i></div><div class="qo-tx"><h4>Complain</h4><p>Report issues & feedback</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
+<div onclick="openModal('wishModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"><div class="qo-ico"><i class="fa-solid fa-lightbulb"></i></div><div class="qo-tx"><h4>What if you want?</h4><p>Tell us what you need</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
+<a href="https://www.instagram.com/_shailesh_136/" target="_blank" rel="noopener" class="qo-card"><div class="qo-ico"><i class="fa-brands fa-instagram"></i></div><div class="qo-tx"><h4>Contact Us</h4><p>Message us on Instagram</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></a>
 </div></div>
                 <button type="button" id="qoMoreBtn" class="qo-more" aria-expanded="false" aria-controls="qoExtra" onclick="NB.toggleQuickHelp()">
                     <span class="qo-more-t">See more</span><i class="fa-solid fa-chevron-down qo-more-ar" aria-hidden="true"></i>
@@ -682,7 +671,7 @@
                     <div class="nbm-sub">
                 <button type="button" class="nbm-i" style="--nbm-ic:#0ea5e9" onclick="NB.openCalc()"><i class="fa-solid fa-calculator"></i><span>Calculator</span></button>
                 <button type="button" class="nbm-i" style="--nbm-ic:#f59e0b" onclick="NB.openQuiz()"><i class="fa-solid fa-list-check"></i><span>Tests &amp; Quiz</span></button>
-                <button type="button" class="nbm-i" style="--nbm-ic:#0ea5e9" onclick="NB.openPdfMaker()"><i class="fa-solid fa-file-pdf"></i><span>AI PDF Maker (Paper &amp; Notes)</span></button>
+                <button type="button" class="nbm-i" style="--nbm-ic:#0ea5e9" onclick="NB.openPdfMaker()"><i class="fa-solid fa-file-pdf"></i><span>AI Questions Maker</span></button>
                 <button type="button" class="nbm-i" style="--nbm-ic:#6366f1" onclick="NB.openTestHistory()"><i class="fa-solid fa-chart-line"></i><span>Test History &amp; Progress</span></button>
                 <button type="button" class="nbm-i" style="--nbm-ic:#8b5cf6" onclick="NB.openExam()"><i class="fa-solid fa-hourglass-half"></i><span>Exam countdown</span></button>
                 <button type="button" class="nbm-i" style="--nbm-ic:#d946ef" onclick="NB.openTodo()"><i class="fa-solid fa-clipboard-check"></i><span>To-Do List</span></button>
@@ -694,7 +683,7 @@
                 <details class="nbm-det nbm-grp">
                     <summary><i class="fa-solid fa-life-ring"></i><span>Help &amp; community</span></summary>
                     <div class="nbm-sub">
-                <button type="button" class="nbm-i" style="--nbm-ic:#a855f7" onclick="closeModal('mobileMenuModal');openModal('aiModal')"><i class="fa-solid fa-robot"></i><span>Help &amp; AI</span></button>
+                <button type="button" class="nbm-i" style="--nbm-ic:#8b5cf6" onclick="closeModal('mobileMenuModal');openModal('aiModal')"><i class="fa-solid fa-robot"></i><span>Help &amp; AI</span></button>
                 <button type="button" class="nbm-i" style="--nbm-ic:#3b82f6" onclick="closeModal('mobileMenuModal');openModal('supportModal')"><i class="fa-solid fa-headset"></i><span>Support</span></button>
                 <button type="button" class="nbm-i" style="--nbm-ic:#f43f5e" onclick="closeModal('mobileMenuModal');openModal('complainModal')"><i class="fa-solid fa-circle-exclamation"></i><span>Complain</span></button>
                 <button type="button" class="nbm-i" style="--nbm-ic:#14b8a6" onclick="closeModal('mobileMenuModal');openModal('wishModal')"><i class="fa-solid fa-lightbulb"></i><span>What if you want?</span></button>
@@ -746,7 +735,7 @@
                 <div class="tm-sec">
                     <span class="tm-lbl">Accent colour</span>
                     <div class="tm-sw">
-                        <button type="button" class="tm-dot" onclick="setTheme('default')" title="Indigo" aria-label="Indigo" style="background:#6366f1"></button>
+                        <button type="button" class="tm-dot" onclick="setTheme('default')" title="Classic" aria-label="Classic" style="background:#6366f1"></button>
                         <button type="button" class="tm-dot" onclick="setTheme('blue')" title="Ocean blue" aria-label="Ocean blue" style="background:#2563eb"></button>
                         <button type="button" class="tm-dot" onclick="setTheme('emerald')" title="Emerald" aria-label="Emerald" style="background:#059669"></button>
                         <button type="button" class="tm-dot" onclick="setTheme('sunset')" title="Sunset" aria-label="Sunset" style="background:#ea580c"></button>
@@ -755,7 +744,7 @@
                         <summary>Custom colours</summary>
                         <div class="tm-row">
                             <label><input type="color" id="customPrimaryColor" value="#6366f1"> Primary</label>
-                            <label><input type="color" id="customSecondaryColor" value="#7c3aed"> Secondary</label>
+                            <label><input type="color" id="customSecondaryColor" value="#4f46e5"> Secondary</label>
                         </div>
                         <button type="button" class="tm-apply" onclick="applyCustomTheme()">Apply colours</button>
                     </details>
@@ -763,7 +752,7 @@
                 <div class="tm-sec">
                     <span class="tm-lbl">Extra looks</span>
                     <div class="tm-row" style="flex-direction:column;align-items:stretch;gap:8px">
-                        <div class="flex items-center justify-between gap-3"><span class="text-xs font-semibold"><i class="fa-solid fa-moon" style="color:#a855f7"></i> Nebula purple theme</span><button id="tmNebula" type="button" role="switch" aria-checked="false" aria-label="Nebula purple theme" onclick="NBFx.toggle('nebula')" class="nb-switch"></button></div>
+                        <div class="flex items-center justify-between gap-3"><span class="text-xs font-semibold"><i class="fa-solid fa-moon" style="color:#8b5cf6"></i> Nebula purple theme</span><button id="tmNebula" type="button" role="switch" aria-checked="false" aria-label="Nebula purple theme" onclick="NBFx.toggle('nebula')" class="nb-switch"></button></div>
                         <div class="flex items-center justify-between gap-3"><span class="text-xs font-semibold"><i class="fa-solid fa-wand-magic-sparkles dynamic-text"></i> Scroll animations</span><button id="tmScroll" type="button" role="switch" aria-checked="false" aria-label="Scroll animations" onclick="NBFx.toggle('scrollfx')" class="nb-switch"></button></div>
                     </div>
                 </div>
@@ -774,10 +763,10 @@
                         <button type="button" onclick="setBgPreset('navy')" title="Navy" aria-label="Navy" class="tm-dot tm-sq" style="background:#172554"></button>
                         <button type="button" onclick="setBgPreset('forest')" title="Forest" aria-label="Forest" class="tm-dot tm-sq" style="background:#052e16"></button>
                         <button type="button" onclick="setBgPreset('wine')" title="Wine" aria-label="Wine" class="tm-dot tm-sq" style="background:#4c0519"></button>
-                        <button type="button" onclick="setBgPreset('sunrise')" title="Sunrise" aria-label="Sunrise" class="tm-dot tm-sq" style="background:linear-gradient(135deg,#fde68a,#fca5a5,#c4b5fd)"></button>
+                        <button type="button" onclick="setBgPreset('sunrise')" title="Sunrise" aria-label="Sunrise" class="tm-dot tm-sq" style="background:linear-gradient(135deg,#fde68a,#fca5a5,#a5b4fc)"></button>
                         <button type="button" onclick="setBgPreset('ocean')" title="Ocean" aria-label="Ocean" class="tm-dot tm-sq" style="background:linear-gradient(135deg,#0ea5e9,#6366f1,#8b5cf6)"></button>
                         <button type="button" onclick="setBgPreset('mint')" title="Mint" aria-label="Mint" class="tm-dot tm-sq" style="background:linear-gradient(135deg,#a7f3d0,#bae6fd)"></button>
-                        <button type="button" onclick="setBgPreset('dusk')" title="Dusk" aria-label="Dusk" class="tm-dot tm-sq" style="background:linear-gradient(160deg,#1e1b4b,#7c3aed 60%,#ec4899)"></button>
+                        <button type="button" onclick="setBgPreset('dusk')" title="Dusk" aria-label="Dusk" class="tm-dot tm-sq" style="background:linear-gradient(160deg,#1e1b4b,#4f46e5 60%,#ec4899)"></button>
                     </div>
                     <div class="tm-row">
                         <input type="color" id="customBgColor" value="#1e293b" aria-label="Custom background colour">
@@ -855,7 +844,7 @@
                 </div>
                 <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
                     <div class="flex items-center justify-between gap-3"><div><p class="font-bold text-sm">Header blur</p><p class="text-slate-500 dark:text-slate-400 mt-0.5">How much the top bar blurs while you scroll. Saved only in your account.</p></div><b id="hblurVal" class="dynamic-text text-sm">8</b></div>
-                    <input id="hblurRange" type="range" min="0" max="24" step="1" value="8" aria-label="Header blur amount" class="w-full mt-3" style="accent-color:var(--theme-primary,#7c3aed)">
+                    <input id="hblurRange" type="range" min="0" max="24" step="1" value="8" aria-label="Header blur amount" class="w-full mt-3" style="accent-color:var(--theme-primary,#4f46e5)">
                 </div>
                 <button onclick="resetSettings()" class="set-btn w-full flex items-center gap-2 px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold">
                     <i class="fa-solid fa-rotate-left"></i><span>Reset settings</span>
@@ -972,7 +961,7 @@
                                 <g transform="translate(40 150) rotate(-8)"><rect width="52" height="14" rx="3" fill="url(#aWg2)"/><rect x="4" y="3" width="44" height="3" rx="1.5" fill="#fff" opacity=".7"/></g>
                                 <!-- desk + laptop -->
                                 <rect x="96" y="176" width="236" height="10" rx="5" fill="#1e1b4b" opacity=".55"/>
-                                <path d="M138 176l8-58h96l8 58z" fill="#312e81"/>
+                                <path d="M138 176l8-58h96l8 58z" fill="#4338ca"/>
                                 <path d="M150 124h84v46h-84z" fill="#0f172a"/>
                                 <circle cx="192" cy="148" r="6" fill="#6366f1" opacity=".9"/>
                                 <!-- person -->
@@ -1193,7 +1182,7 @@
                 <button type="button" class="bz-ib" onclick="closeModal('aiModal')" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
             </header>
             <div id="bzThemes" class="bz-themes" role="menu" aria-label="Chat colour">
-                <button type="button" data-t="violet" onclick="bzTheme('violet')" aria-label="Violet"></button>
+                <button type="button" data-t="violet" onclick="bzTheme('violet')" aria-label="Classic"></button>
                 <button type="button" data-t="ocean" onclick="bzTheme('ocean')" aria-label="Ocean"></button>
                 <button type="button" data-t="sunset" onclick="bzTheme('sunset')" aria-label="Sunset"></button>
                 <button type="button" data-t="mint" onclick="bzTheme('mint')" aria-label="Mint"></button>
@@ -1237,7 +1226,7 @@
                 </div>
                 <button type="button" id="bzMicBtn" class="bz-tool" onclick="bzMic()" title="Ask by voice" aria-label="Ask by voice"><i class="fa-solid fa-microphone"></i></button>
                 <button type="button" id="bzMicL" class="bz-lang" onclick="bzMicLangTgl()" title="Voice language">हि</button>
-                <input type="text" id="aiInput" placeholder="Kuch bhi pucho yaar..." autocomplete="off" onkeypress="if(event.key==='Enter') sendAiMessage()">
+                <input type="text" id="aiInput" placeholder="Ask me anything..." autocomplete="off" onkeypress="if(event.key==='Enter') sendAiMessage()">
                 <button id="aiSendBtn" onclick="sendAiMessage()" class="dynamic-bg" aria-label="Send"><i class="fa-solid fa-paper-plane"></i></button>
             </div>
         </div>
@@ -1437,7 +1426,7 @@
                 <div class="relative"><i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
                 <input type="search" id="dlSearch" oninput="renderDlModal()" autocomplete="off" placeholder="Search downloaded files..." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pl-9 pr-3 py-2.5 text-xs focus:outline-none"></div>
             </div>
-            <div class="px-4 pt-3 pb-1 bg-white dark:bg-slate-900"><button type="button" class="pm-card pm-my dl-my" onclick="NB.openMyPdfs()"><span class="pm-ic"><i class="fa-solid fa-folder-open"></i></span><span class="pm-tx"><b>My PDFs <span id="dlMyPdfN"></span></b><small>Notes and question papers you made with AI PDF Maker</small></span><i class="fa-solid fa-chevron-right"></i></button></div>
+            <div class="px-4 pt-3 pb-1 bg-white dark:bg-slate-900"><button type="button" class="pm-card pm-my dl-my" onclick="NB.openMyPdfs()"><span class="pm-ic"><i class="fa-solid fa-folder-open"></i></span><span class="pm-tx"><b>My PDFs <span id="dlMyPdfN"></span></b><small>Notes and question papers you made with AI Questions Maker</small></span><i class="fa-solid fa-chevron-right"></i></button></div>
             <div class="overflow-y-auto flex-1"><div id="dlActive" class="px-4 pt-3 space-y-2.5"></div><div id="dlList" class="p-4 pb-1 space-y-2.5"></div><div id="dlHist" class="px-4 pb-4 space-y-2.5"></div></div>
             <div class="px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-3 text-[11px] text-slate-500">
                 <span class="min-w-0">Files are stored only in this device's browser. Clearing browser data will remove them.</span>

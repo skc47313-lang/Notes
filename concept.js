@@ -157,12 +157,13 @@
   window.nbConcept = { open: ask };
 
   function addCard() {
-    var grid = document.querySelector('.qo-grid'); if (!grid || $('nbCxq')) return;
-    var tpl = grid.querySelector('.qo-card'); if (!tpl) return;
-    var c = document.createElement('div'); c.className = tpl.className; c.id = 'nbCxq'; c.innerHTML = tpl.innerHTML;
-    var ic = c.querySelector('i'); if (ic) ic.className = 'fa-solid fa-clapperboard';
-    var hs = c.querySelectorAll('h3,h4,p,span'); if (hs[0]) hs[0].textContent = 'Concept Visuals'; if (hs[1]) hs[1].textContent = '2D/3D animated lessons with voice';
-    c.onclick = ask; grid.appendChild(c);
+    if ($('nbCxq')) return;
+    var grp = null; [].forEach.call(document.querySelectorAll('#mobileMenuModal .nbm-grp'), function (g) { var sm = g.querySelector('summary'); if (sm && /quick tools/i.test(sm.textContent)) grp = g; });
+    var sub = grp && grp.querySelector('.nbm-sub'); if (!sub) return;
+    var c = document.createElement('button'); c.type = 'button'; c.id = 'nbCxq'; c.className = 'nbm-i';
+    c.innerHTML = '<i class="fa-solid fa-clapperboard"></i><span>Concept Visuals</span>';
+    c.onclick = function () { try { closeModal('mobileMenuModal'); } catch (e) {} ask(); };
+    sub.insertBefore(c, sub.firstChild);
   }
   addCard(); setInterval(function () { if (!document.hidden) addCard(); }, 4000);
 })();
