@@ -225,7 +225,7 @@
     <link rel="stylesheet" href="community.css?v=20261103d">
     <link rel="stylesheet" href="dash2.css?v=20261104b">
     <link rel="stylesheet" href="planner.css?v=20261104e">
-    <link rel="stylesheet" href="classic.css?v=20261208b">
+    <link rel="stylesheet" href="classic.css?v=20261208c">
 </head>
 <body class="max-w-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-300 relative overflow-x-hidden">
 <noscript><div style="max-width:760px;margin:24px auto;padding:16px;font-family:system-ui,sans-serif;line-height:1.6"><h1>Notes Bazar &ndash; Class 1-12 Notes, Books &amp; PYQ</h1><p>Notes Bazar is a free student study hub with Class 1&ndash;12 notes, reference books and previous year questions (PYQ) in Science, Math, Hindi, English, SST and Maithili, plus tests, quizzes and an AI study helper. Please turn on JavaScript to use the site.</p><p><a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms &amp; Conditions</a></p></div></noscript>
@@ -1494,20 +1494,23 @@
         /* ---- install (PWA) ---- */
         var deferred = null, bar = document.getElementById('pwaBar'), msg = document.getElementById('pwaMsg'), go = document.getElementById('pwaGo'), ib = document.getElementById('installAppBtn');
         var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+        if (standalone) { try { localStorage.setItem('nb_installed', '1'); } catch (e) {} }
         var ua = navigator.userAgent || '', isIOS = /iphone|ipad|ipod/i.test(ua) && !/crios|fxios|edgios/i.test(ua);
-        function dismissed() { try { return Date.now() - (+localStorage.getItem('nb_pwa_x') || 0) < 7 * 864e5; } catch (e) { return false; } }
+        function installed() { try { return localStorage.getItem('nb_installed') === '1'; } catch (e) { return false; } }
+        function dismissed() { return installed(); }
         function showBar() { if (!standalone && !dismissed()) bar.classList.add('show'); }
-        window.nbPwaClose = function () { bar.classList.remove('show'); try { localStorage.setItem('nb_pwa_x', Date.now()); } catch (e) {} };
+        window.nbPwaClose = function () { bar.classList.remove('show'); };
         window.addEventListener('beforeinstallprompt', function (e) {
             e.preventDefault(); deferred = e;
             if (ib && !standalone) ib.classList.remove('hidden');
-            setTimeout(showBar, 7000);
         });
-        window.addEventListener('appinstalled', function () { deferred = null; bar.classList.remove('show'); if (ib) ib.classList.add('hidden'); nbToast('App installed 🎉'); });
+        /* reminder on every visit until the app is installed */
+        if (!standalone) setTimeout(function () { if (!isIOS) showBar(); }, 3000);
+        window.addEventListener('appinstalled', function () { try { localStorage.setItem('nb_installed', '1'); } catch (e) {} deferred = null; bar.classList.remove('show'); if (ib) ib.classList.add('hidden'); nbToast('App installed 🎉'); });
         window.nbInstall = function () {
             if (deferred) {
                 deferred.prompt();
-                deferred.userChoice.then(function () { deferred = null; bar.classList.remove('show'); if (ib) ib.classList.add('hidden'); });
+                deferred.userChoice.then(function (r) { if (r && r.outcome === 'accepted') { try { localStorage.setItem('nb_installed', '1'); } catch (e) {} } deferred = null; bar.classList.remove('show'); if (ib) ib.classList.add('hidden'); });
             } else if (isIOS) {
                 msg.textContent = 'In Safari, tap Share ⬆️, then choose "Add to Home Screen".';
                 go.style.display = 'none'; bar.classList.add('show');
@@ -1515,7 +1518,7 @@
         };
         if (isIOS && !standalone) {
             if (ib) ib.classList.remove('hidden');
-            setTimeout(function () { if (!dismissed()) { msg.textContent = 'In Safari, tap Share ⬆️, then choose "Add to Home Screen".'; go.style.display = 'none'; bar.classList.add('show'); } }, 9000);
+            setTimeout(function () { if (!dismissed()) { msg.textContent = 'In Safari, tap Share ⬆️, then choose "Add to Home Screen".'; go.style.display = 'none'; bar.classList.add('show'); } }, 3000);
         }
 
         /* ---- service worker (offline) ---- */

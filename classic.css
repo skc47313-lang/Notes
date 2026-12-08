@@ -48,7 +48,7 @@ html.no-splash #splash{display:none!important}
 .nbh-stack{display:contents!important}
 #nbhStreak{display:none!important}
 #nbHeader .nbh-sd{width:38px!important;min-width:38px!important;height:38px!important;border-radius:12px}
-#nbHeader .nbh-sd i{font-size:17px!important;color:var(--c-brand)!important}
+#nbHeader .nbh-sd i{font-size:17px!important;color:#10b981!important}
 #nbHeader .nbh-bn small{display:block!important;font-size:10px;color:var(--c-mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
 #nbHeader .nbh-bn b{font-size:15px}
 }
