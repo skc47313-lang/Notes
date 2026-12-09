@@ -225,7 +225,7 @@
     <link rel="stylesheet" href="community.css?v=20261103d">
     <link rel="stylesheet" href="dash2.css?v=20261104b">
     <link rel="stylesheet" href="planner.css?v=20261104e">
-    <link rel="stylesheet" href="classic.css?v=20261208c">
+    <link rel="stylesheet" href="classic.css?v=20261209a">
 </head>
 <body class="max-w-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-300 relative overflow-x-hidden">
 <noscript><div style="max-width:760px;margin:24px auto;padding:16px;font-family:system-ui,sans-serif;line-height:1.6"><h1>Notes Bazar &ndash; Class 1-12 Notes, Books &amp; PYQ</h1><p>Notes Bazar is a free student study hub with Class 1&ndash;12 notes, reference books and previous year questions (PYQ) in Science, Math, Hindi, English, SST and Maithili, plus tests, quizzes and an AI study helper. Please turn on JavaScript to use the site.</p><p><a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms &amp; Conditions</a></p></div></noscript>
@@ -339,8 +339,11 @@
             </div>
         </div>
 
+        
+    </header>
+
         <!-- Mobile / Tablet tabs (Home Notes PYQ Books) -->
-        <nav class="lg:hidden border-t border-slate-200 dark:border-slate-800" aria-label="Main navigation">
+        <nav id="nbBottomNav" class="lg:hidden border-t border-slate-200 dark:border-slate-800" aria-label="Main navigation">
             <div class="flex items-stretch gap-1 px-2 py-1.5 max-w-7xl mx-auto">
                 <button id="navHomeBtnM" onclick="switchView('home')" class="m-tab nav-btn-active"><i class="fa-solid fa-house text-sm"></i>Home</button>
                 <button id="navNotesBtnM" onclick="switchView('notes')" class="m-tab text-slate-600 dark:text-slate-300"><i class="fa-solid fa-book text-sm"></i>Notes</button>
@@ -348,7 +351,6 @@
                 <button id="navBooksBtnM" onclick="switchView('books')" class="m-tab text-slate-600 dark:text-slate-300"><i class="fa-solid fa-book-bookmark text-sm"></i>Books</button>
             </div>
         </nav>
-    </header>
 
     <!-- ================= VIEW 1: HOME PAGE ================= -->
     <main id="homeView" class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full space-y-10">
