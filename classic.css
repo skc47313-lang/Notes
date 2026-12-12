@@ -86,3 +86,22 @@ html.dark #nbBottomNav{background:rgba(15,23,42,.98)!important}
 
 
 #aiFab{touch-action:none}
+
+/* quick options: each icon its own colour (explicit, independent of Tailwind) */
+.qo-ico.bg-emerald-500{background:linear-gradient(135deg,#10b981,#059669)!important;color:#fff!important}
+.qo-ico.bg-amber-500{background:linear-gradient(135deg,#f59e0b,#d97706)!important;color:#fff!important}
+.qo-ico.bg-sky-500{background:linear-gradient(135deg,#0ea5e9,#0284c7)!important;color:#fff!important}
+.qo-ico.bg-orange-500{background:linear-gradient(135deg,#f97316,#ea580c)!important;color:#fff!important}
+.qo-ico.bg-violet-500{background:linear-gradient(135deg,#8b5cf6,#7c3aed)!important;color:#fff!important}
+.qo-ico.bg-purple-500{background:linear-gradient(135deg,#a855f7,#9333ea)!important;color:#fff!important}
+.qo-ico.bg-blue-500{background:linear-gradient(135deg,#3b82f6,#2563eb)!important;color:#fff!important}
+.qo-ico.bg-rose-500{background:linear-gradient(135deg,#f43f5e,#e11d48)!important;color:#fff!important}
+.qo-ico.bg-teal-500{background:linear-gradient(135deg,#14b8a6,#0d9488)!important;color:#fff!important}
+.qo-ico.bg-pink-500{background:linear-gradient(135deg,#ec4899,#db2777)!important;color:#fff!important}
+.qo-ico.bg-fuchsia-500{background:linear-gradient(135deg,#d946ef,#c026d3)!important;color:#fff!important}
+.qo-ico.dynamic-bg{background:linear-gradient(135deg,#6366f1,#7c3aed)!important;color:#fff!important}
+.qo-ico i{color:#fff!important}
+
+/* downloads folder view: long file lists must scroll */
+#previewModal>div{max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#previewContentContainer [class*="max-h-[32vh]"]{max-height:48vh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
