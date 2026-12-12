@@ -225,7 +225,7 @@
     <link rel="stylesheet" href="community.css?v=20261103d">
     <link rel="stylesheet" href="dash2.css?v=20261104b">
     <link rel="stylesheet" href="planner.css?v=20261104e">
-    <link rel="stylesheet" href="classic.css?v=20261209a">
+    <link rel="stylesheet" href="classic.css?v=20261212d">
 </head>
 <body class="max-w-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-300 relative overflow-x-hidden">
 <noscript><div style="max-width:760px;margin:24px auto;padding:16px;font-family:system-ui,sans-serif;line-height:1.6"><h1>Notes Bazar &ndash; Class 1-12 Notes, Books &amp; PYQ</h1><p>Notes Bazar is a free student study hub with Class 1&ndash;12 notes, reference books and previous year questions (PYQ) in Science, Math, Hindi, English, SST and Maithili, plus tests, quizzes and an AI study helper. Please turn on JavaScript to use the site.</p><p><a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms &amp; Conditions</a></p></div></noscript>
@@ -447,52 +447,52 @@
             <h3 class="text-xl font-bold text-slate-800 dark:text-slate-100 mb-6 inline-flex items-center bg-white/80 dark:bg-slate-900/80 px-4 py-2 rounded-2xl shadow-sm"><i class="fa-solid fa-compass dynamic-text mr-2"></i> Quick Options</h3>
             <div class="qo-grid">
                 <div onclick="switchView('notes')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">
-                    <div class="qo-ico"><i class="fa-solid fa-book"></i></div>
+                    <div class="qo-ico dynamic-bg"><i class="fa-solid fa-book"></i></div>
                     <div class="qo-tx"><h4>Notes</h4><p>Class notes &amp; study PDFs</p></div>
                     <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
                 <div onclick="switchView('books')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">
-                    <div class="qo-ico"><i class="fa-solid fa-book-bookmark"></i></div>
+                    <div class="qo-ico bg-emerald-500"><i class="fa-solid fa-book-bookmark"></i></div>
                     <div class="qo-tx"><h4>Books</h4><p>Reference books &amp; guides</p></div>
                     <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
                 <div onclick="switchView('pyq')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">
-                    <div class="qo-ico"><i class="fa-solid fa-file-lines"></i></div>
+                    <div class="qo-ico bg-amber-500"><i class="fa-solid fa-file-lines"></i></div>
                     <div class="qo-tx"><h4>PYQ</h4><p>Previous year questions</p></div>
                     <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
                 <div onclick="NB.openQuiz()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">
-                    <div class="qo-ico"><i class="fa-solid fa-list-check"></i></div>
+                    <div class="qo-ico bg-orange-500"><i class="fa-solid fa-list-check"></i></div>
                     <div class="qo-tx"><h4>Tests &amp; Quiz</h4><p>MCQ practice and timed mock tests</p></div>
                     <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
                 <div onclick="NB.openCalc()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">
-                    <div class="qo-ico"><i class="fa-solid fa-calculator"></i></div>
+                    <div class="qo-ico bg-sky-500"><i class="fa-solid fa-calculator"></i></div>
                     <div class="qo-tx"><h4>Scientific Calculator</h4><p>Trigonometry, logs, dates &amp; more</p></div>
                     <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
                 <div onclick="openDownloads()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">
-                    <div class="qo-ico"><i class="fa-solid fa-circle-down"></i></div>
+                    <div class="qo-ico bg-emerald-500"><i class="fa-solid fa-circle-down"></i></div>
                     <div class="qo-tx"><h4>My Downloads</h4><p>Offline library &amp; download history</p></div>
                     <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
                 <div onclick="NB.openTodo()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">
-                    <div class="qo-ico"><i class="fa-solid fa-clipboard-check"></i></div>
+                    <div class="qo-ico bg-fuchsia-500"><i class="fa-solid fa-clipboard-check"></i></div>
                     <div class="qo-tx"><h4>To-Do List</h4><p>Daily study targets &amp; reminders</p></div>
                     <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
                 <div onclick="NB.openPdfMaker()" class="qo-card qo-wide" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">
-                    <div class="qo-ico"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                    <div class="qo-ico bg-violet-500"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
                     <div class="qo-tx"><h4>AI Questions Maker</h4><p>Generate practice questions instantly</p></div>
                     <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
 <div class="qo-extra" id="qoExtra"><div class="qo-extra-in">
-<div onclick="NB.openExam()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"><div class="qo-ico"><i class="fa-solid fa-hourglass-half"></i></div><div class="qo-tx"><h4>Exam Countdown</h4><p>Count the days to your exam</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
-<div onclick="openModal('aiModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"><div class="qo-ico"><i class="fa-solid fa-robot"></i></div><div class="qo-tx"><h4>Help & AI</h4><p>24/7 AI chatbot assistant</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
-<div onclick="openModal('supportModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"><div class="qo-ico"><i class="fa-solid fa-headset"></i></div><div class="qo-tx"><h4>Support</h4><p>Customer support center</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
-<div onclick="openModal('complainModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"><div class="qo-ico"><i class="fa-solid fa-circle-exclamation"></i></div><div class="qo-tx"><h4>Complain</h4><p>Report issues & feedback</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
-<div onclick="openModal('wishModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"><div class="qo-ico"><i class="fa-solid fa-lightbulb"></i></div><div class="qo-tx"><h4>What if you want?</h4><p>Tell us what you need</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
-<a href="https://www.instagram.com/_shailesh_136/" target="_blank" rel="noopener" class="qo-card"><div class="qo-ico"><i class="fa-brands fa-instagram"></i></div><div class="qo-tx"><h4>Contact Us</h4><p>Message us on Instagram</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></a>
+<div onclick="NB.openExam()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"><div class="qo-ico bg-violet-500"><i class="fa-solid fa-hourglass-half"></i></div><div class="qo-tx"><h4>Exam Countdown</h4><p>Count the days to your exam</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
+<div onclick="openModal('aiModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"><div class="qo-ico bg-purple-500"><i class="fa-solid fa-robot"></i></div><div class="qo-tx"><h4>Help & AI</h4><p>24/7 AI chatbot assistant</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
+<div onclick="openModal('supportModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"><div class="qo-ico bg-blue-500"><i class="fa-solid fa-headset"></i></div><div class="qo-tx"><h4>Support</h4><p>Customer support center</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
+<div onclick="openModal('complainModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"><div class="qo-ico bg-rose-500"><i class="fa-solid fa-circle-exclamation"></i></div><div class="qo-tx"><h4>Complain</h4><p>Report issues & feedback</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
+<div onclick="openModal('wishModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"><div class="qo-ico bg-teal-500"><i class="fa-solid fa-lightbulb"></i></div><div class="qo-tx"><h4>What if you want?</h4><p>Tell us what you need</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
+<a href="https://www.instagram.com/_shailesh_136/" target="_blank" rel="noopener" class="qo-card"><div class="qo-ico bg-pink-500"><i class="fa-brands fa-instagram"></i></div><div class="qo-tx"><h4>Contact Us</h4><p>Message us on Instagram</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></a>
 </div></div>
                 <button type="button" id="qoMoreBtn" class="qo-more" aria-expanded="false" aria-controls="qoExtra" onclick="NB.toggleQuickHelp()">
                     <span class="qo-more-t">See more</span><i class="fa-solid fa-chevron-down qo-more-ar" aria-hidden="true"></i>
@@ -631,15 +631,7 @@
         <div class="flex items-center justify-center gap-2 mb-2"><svg width="24" height="24" class="w-6 h-6" viewBox="0 0 64 64" aria-hidden="true"><use href="#nbLogo"/></svg><b class="dynamic-text text-sm">Notes Bazar</b></div>
         <p>© 2026 Notes Bazar. All rights reserved.</p>
         <p class="mt-1"><a href="privacy.html" class="underline hover:opacity-80">Privacy Policy</a> &middot; <a href="terms.html" class="underline hover:opacity-80">Terms &amp; Conditions</a></p>
-       <p class="mt-0.5">
-  Developed by
-  <a href="https://www.instagram.com/_shailesh_136/"
-     target="_blank"
-     rel="noopener noreferrer"
-     class="underline hover:opacity-80 font-semibold">
-    Shailesh Kumar
-  </a>.
-</p>
+        <p class="mt-0.5">Built with professional student care.</p>
     </footer>
 
     <!-- ================= MODALS & DRAWERS ================= -->
