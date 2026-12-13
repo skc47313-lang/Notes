@@ -115,3 +115,5 @@ html.dark #nbBottomNav{background:rgba(15,23,42,.98)!important}
 #previewModal #previewMeta{order:1;margin-right:auto;min-width:0;max-width:100%}
 #previewModal>div>div:first-child>div:last-child{order:2;margin-left:auto}
 #previewModal #previewTitle{order:3;flex:0 0 100%;margin-top:2px;overflow-wrap:anywhere}
+
+#aiFab,#aiFab *{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}

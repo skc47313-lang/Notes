@@ -189,7 +189,7 @@
     </script>
     <script src="security-config.js?v=20261207a"></script>
     <script src="security.js?v=20261207a" defer></script>
-    <script type="module" src="app.js?v=20261213c"></script>
+    <script type="module" src="app.js?v=20261213d"></script>
     <script src="bseb-chapters.js?v=20261101e" defer></script>
     <script src="drive.js?v=20261213a" defer></script>
     <script src="sources.js?v=20261118a" defer></script>
@@ -235,7 +235,7 @@
     if(e.button&&e.button!==0)return;
     var r=fab.getBoundingClientRect();
     drag={sx:e.clientX,sy:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,moved:false,id:e.pointerId};
-    try{btn.setPointerCapture(e.pointerId)}catch(x){}
+    try{fab.setPointerCapture(e.pointerId)}catch(x){}
   }
   function move(e){
     if(!drag||e.pointerId!==drag.id)return;
@@ -248,7 +248,7 @@
   }
   function up(e){
     if(!drag||e.pointerId!==drag.id)return;
-    var d=drag;drag=null;try{btn.releasePointerCapture(e.pointerId)}catch(x){}
+    var d=drag;drag=null;try{fab.releasePointerCapture(e.pointerId)}catch(x){}
     bar.style.display='none';fab.style.zIndex='';
     if(!d.moved)return;
     setTimeout(function(){window.__fabMoved=false},80);
@@ -258,9 +258,9 @@
   }
   function init(){
     fab=$('aiFab');btn=$('aiFabBtn');if(!fab||!btn)return;
-    btn.style.touchAction='none';btn.style.cursor='grab';
+    fab.style.touchAction='none';[].forEach.call(fab.querySelectorAll('*'),function(n){n.style.touchAction='none'});btn.style.cursor='grab';fab.addEventListener('contextmenu',function(e){e.preventDefault()});window.addEventListener('click',function(e){if(window.__fabMoved&&e.target.closest&&e.target.closest('#aiFab')){e.stopPropagation();e.preventDefault()}},true);
     makeBar();
-    window.addEventListener('pointerdown',function(e){if(e.target&&e.target.closest&&e.target.closest('#aiFabBtn'))down(e)},true);
+    window.addEventListener('pointerdown',function(e){if(e.target&&e.target.closest&&e.target.closest('#aiFab'))down(e)},true);
     window.addEventListener('pointermove',move,{passive:false,capture:true});
     window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true);
     var until=+lsGet(HIDE)||0;
@@ -295,7 +295,7 @@
     <link rel="stylesheet" href="community.css?v=20261103d">
     <link rel="stylesheet" href="dash2.css?v=20261104b">
     <link rel="stylesheet" href="planner.css?v=20261104e">
-    <link rel="stylesheet" href="classic.css?v=20261213b">
+    <link rel="stylesheet" href="classic.css?v=20261213c">
 </head>
 <body class="max-w-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-300 relative overflow-x-hidden">
 <noscript><div style="max-width:760px;margin:24px auto;padding:16px;font-family:system-ui,sans-serif;line-height:1.6"><h1>Notes Bazar &ndash; Class 1-12 Notes, Books &amp; PYQ</h1><p>Notes Bazar is a free student study hub with Class 1&ndash;12 notes, reference books and previous year questions (PYQ) in Science, Math, Hindi, English, SST and Maithili, plus tests, quizzes and an AI study helper. Please turn on JavaScript to use the site.</p><p><a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms &amp; Conditions</a></p></div></noscript>
