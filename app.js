@@ -9,33 +9,36 @@ if(document.getElementById("nbZv"))return!0;
 const src=String(T&&T.src||"");if(!src)return!1;
 const dpr=Math.min(window.devicePixelRatio||1,2),title=T.title||"Preview";
 const ov=document.createElement("div");ov.id="nbZv";
-ov.style.cssText="position:fixed;inset:0;z-index:500;background:#0f172a;display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif";
-const B="background:#fff;color:#0f172a;font:700 13px Inter,system-ui,sans-serif;min-width:38px;height:36px;padding:0 11px;border-radius:10px;border:0;flex:0 0 auto;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px";
+ov.style.cssText="position:fixed;inset:0;z-index:500;background:#f1f5f9;display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif;color:#0f172a";
+const css=document.createElement("style");css.textContent="#nbZv button{background:transparent;color:#334155;min-width:40px;height:40px;padding:0 10px;border-radius:12px;border:0;font:700 14px Inter,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;transition:background .15s,color .15s}#nbZv button:hover{background:#eef2ff;color:#4f46e5}#nbZv button:active{transform:scale(.95)}#nbZv button.on{background:#4f46e5;color:#fff}#nbZv .zsep{width:1px;height:22px;background:#e2e8f0;flex:0 0 auto;margin:0 2px}#nbZv input{border:1px solid #e2e8f0;background:#f8fafc;color:#0f172a;border-radius:10px;height:36px;font:600 13px Inter,system-ui,sans-serif;outline:0}#nbZv input:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.15)}#nbZv input::-webkit-outer-spin-button,#nbZv input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}#nbZv [data-tools]::-webkit-scrollbar{display:none}";ov.appendChild(css);
 const bar=document.createElement("div");
-bar.style.cssText="background:#0f172a;padding:8px 10px 6px;display:flex;flex-direction:column;gap:8px";
-bar.innerHTML='<div style="display:flex;align-items:center;gap:8px"><span data-t style="flex:1 1 auto;min-width:0;color:#e2e8f0;font:600 12px Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span><button type="button" data-a="close" style="'+B+'"><i class="fa-solid fa-xmark"></i> Close</button></div>'
-+'<div data-tools style="display:flex;align-items:center;gap:6px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch">'
-+'<button type="button" data-a="search" title="Search" aria-label="Search" style="'+B+'"><i class="fa-solid fa-magnifying-glass"></i></button>'
-+'<button type="button" data-a="prev" title="Previous page" aria-label="Previous page" style="'+B+'"><i class="fa-solid fa-chevron-up"></i></button>'
-+'<span style="display:inline-flex;align-items:center;gap:4px;color:#fff;font:700 12px Inter,system-ui,sans-serif;flex:0 0 auto"><input data-pg type="number" min="1" value="1" inputmode="numeric" style="width:46px;height:34px;border-radius:8px;border:0;text-align:center;font:700 13px Inter,system-ui,sans-serif"> / <b data-tot>1</b></span>'
-+'<button type="button" data-a="next" title="Next page" aria-label="Next page" style="'+B+'"><i class="fa-solid fa-chevron-down"></i></button>'
-+'<button type="button" data-a="out" title="Zoom out" aria-label="Zoom out" style="'+B+'"><i class="fa-solid fa-magnifying-glass-minus"></i></button>'
-+'<span data-p style="color:#fff;font:700 12px Inter,system-ui,sans-serif;min-width:42px;text-align:center;flex:0 0 auto">100%</span>'
-+'<button type="button" data-a="in" title="Zoom in" aria-label="Zoom in" style="'+B+'"><i class="fa-solid fa-magnifying-glass-plus"></i></button>'
-+'<button type="button" data-a="fit" title="Fit to width" aria-label="Fit to width" style="'+B+'"><i class="fa-solid fa-arrows-left-right"></i></button>'
-+'<button type="button" data-a="rot" title="Rotate" aria-label="Rotate" style="'+B+'"><i class="fa-solid fa-rotate-right"></i></button>'
-+'<button type="button" data-a="dark" title="Dark mode" aria-label="Dark mode" style="'+B+'"><i class="fa-solid fa-moon"></i></button>'
-+'<button type="button" data-a="dl" title="Download" aria-label="Download" style="'+B+'"><i class="fa-solid fa-download"></i></button>'
-+'<button type="button" data-a="print" title="Print" aria-label="Print" style="'+B+'"><i class="fa-solid fa-print"></i></button></div>'
-+'<div data-sb style="display:none;align-items:center;gap:6px"><input data-q type="search" placeholder="Search in document" style="flex:1 1 auto;min-width:0;height:34px;border-radius:8px;border:0;padding:0 10px;font:600 13px Inter,system-ui,sans-serif"><span data-sc style="color:#cbd5e1;font:600 11px Inter,system-ui,sans-serif;white-space:nowrap">0</span><button type="button" data-a="sprev" style="'+B+'"><i class="fa-solid fa-chevron-up"></i></button><button type="button" data-a="snext" style="'+B+'"><i class="fa-solid fa-chevron-down"></i></button></div>';
+bar.style.cssText="background:#fff;border-bottom:1px solid #e2e8f0;box-shadow:0 1px 8px rgba(15,23,42,.06);flex:0 0 auto";
+bar.innerHTML='<div style="display:flex;align-items:center;gap:6px;padding:8px 10px 8px 14px;min-height:58px"><div style="flex:1 1 auto;min-width:0"><div data-t style="font:700 14px Inter,system-ui,sans-serif;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div><div data-sub style="font:500 11px Inter,system-ui,sans-serif;color:#64748b;margin-top:1px">Loading...</div></div>'
++'<button type="button" data-a="search" title="Search" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>'
++'<button type="button" data-a="dark" title="Reading mode" aria-label="Reading mode"><i class="fa-solid fa-moon"></i></button>'
++'<button type="button" data-a="dl" title="Download" aria-label="Download"><i class="fa-solid fa-download"></i></button>'
++'<button type="button" data-a="print" title="Print" aria-label="Print"><i class="fa-solid fa-print"></i></button>'
++'<span class="zsep"></span><button type="button" data-a="close" title="Close" aria-label="Close" style="background:#f1f5f9"><i class="fa-solid fa-xmark"></i></button></div>'
++'<div data-sb style="display:none;align-items:center;gap:6px;padding:0 12px 10px"><input data-q type="search" placeholder="Search in document" style="flex:1 1 auto;min-width:0;padding:0 12px"><span data-sc style="color:#64748b;font:600 11px Inter,system-ui,sans-serif;white-space:nowrap">0</span><button type="button" data-a="sprev" aria-label="Previous result"><i class="fa-solid fa-chevron-up"></i></button><button type="button" data-a="snext" aria-label="Next result"><i class="fa-solid fa-chevron-down"></i></button></div>';
 bar.querySelector("[data-t]").textContent=title;
 const sc=document.createElement("div");
-sc.style.cssText="flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#1e293b;overscroll-behavior:contain";
-const inner=document.createElement("div");inner.style.cssText="width:max-content;min-width:100%;padding:4px 0";
-sc.appendChild(inner);ov.appendChild(bar);ov.appendChild(sc);document.body.appendChild(ov);
+sc.style.cssText="flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#e9edf3;overscroll-behavior:contain";
+const inner=document.createElement("div");inner.style.cssText="width:max-content;min-width:100%;padding:10px 0 96px";
+const tb=document.createElement("div");
+tb.style.cssText="position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100% - 20px);background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 8px 28px rgba(15,23,42,.16);padding:5px 6px;z-index:2";
+tb.innerHTML='<div data-tools style="display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none">'
++'<button type="button" data-a="prev" title="Previous page" aria-label="Previous page"><i class="fa-solid fa-chevron-up"></i></button>'
++'<span style="display:inline-flex;align-items:center;gap:5px;color:#475569;font:700 12px Inter,system-ui,sans-serif;flex:0 0 auto"><input data-pg type="number" min="1" value="1" inputmode="numeric" style="width:44px;text-align:center;padding:0"> / <b data-tot style="color:#0f172a">1</b></span>'
++'<button type="button" data-a="next" title="Next page" aria-label="Next page"><i class="fa-solid fa-chevron-down"></i></button><span class="zsep"></span>'
++'<button type="button" data-a="out" title="Zoom out" aria-label="Zoom out"><i class="fa-solid fa-minus"></i></button>'
++'<span data-p style="color:#0f172a;font:700 12px Inter,system-ui,sans-serif;min-width:44px;text-align:center;flex:0 0 auto">100%</span>'
++'<button type="button" data-a="in" title="Zoom in" aria-label="Zoom in"><i class="fa-solid fa-plus"></i></button><span class="zsep"></span>'
++'<button type="button" data-a="fit" title="Fit to width" aria-label="Fit to width"><i class="fa-solid fa-arrows-left-right"></i></button>'
++'<button type="button" data-a="rot" title="Rotate" aria-label="Rotate"><i class="fa-solid fa-rotate-right"></i></button></div>';
+sc.appendChild(inner);ov.appendChild(bar);ov.appendChild(sc);ov.appendChild(tb);document.body.appendChild(ov);
 const oflow=document.body.style.overflow;document.body.style.overflow="hidden";
 let z=1,rot=0,dark=!1,items=[],frame=null,rT=0,gen=0,blob=null,blobUrl="",docRef=null,isPdf=!1,isImg=!1,dlHref="",curPg=1;
-const q=s=>bar.querySelector(s),pct=q("[data-p]"),pgIn=q("[data-pg]"),tot=q("[data-tot]");
+const q=s=>ov.querySelector(s),pct=q("[data-p]"),pgIn=q("[data-pg]"),tot=q("[data-tot]");
 const BW=()=>Math.max(240,Math.min(sc.clientWidth-12,1000));
 function close(){gen++;document.removeEventListener("keydown",kd,!0);ov.remove();document.body.style.overflow=oflow;try{blobUrl&&URL.revokeObjectURL(blobUrl)}catch{}}
 function asp(it){return it.page?(rot%180?it.w1/it.h1:it.h1/it.w1):it.a}
@@ -64,17 +67,17 @@ async function doSearch(){const v=q("[data-q]").value.trim().toLowerCase(),lab=q
  lab.textContent="...";const t=await getTexts();t.forEach((s,i)=>{let n=0,p=s.indexOf(v);while(p>-1){n++;p=s.indexOf(v,p+v.length)}if(n)hits.push({pg:i+1,n})});
  const total=hits.reduce((a,h)=>a+h.n,0);lab.textContent=total?total+" in "+hits.length+" pages":"No results";if(hits.length){hi=0;goPg(hits[0].pg);lab.textContent=total+" found · page "+hits[0].pg}}
 function stepSearch(d){if(!hits.length)return;hi=(hi+d+hits.length)%hits.length;goPg(hits[hi].pg);q("[data-sc]").textContent=hits.reduce((a,h)=>a+h.n,0)+" found · page "+hits[hi].pg}
-function applyDark(){sc.style.background=dark?"#000":"#1e293b";const f=dark?"invert(1) hue-rotate(180deg)":"none";inner.querySelectorAll("canvas,img").forEach(c=>{c.style.filter=f})}
+function applyDark(){sc.style.background=dark?"#0b1220":"#e9edf3";const f=dark?"invert(1) hue-rotate(180deg)":"none";inner.querySelectorAll("canvas,img").forEach(c=>{c.style.filter=f})}
 function kd(e){if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)){if(e.key==="Escape")e.target.blur();return}
  e.key==="Escape"?(e.stopImmediatePropagation(),close()):e.key==="+"||e.key==="="?setZoom(z*1.25):e.key==="-"?setZoom(z/1.25):e.key==="0"?setZoom(1):e.key==="ArrowRight"||e.key==="PageDown"?(e.key==="PageDown"&&e.preventDefault(),goPg(curPg+1)):(e.key==="ArrowLeft"||e.key==="PageUp")&&goPg(curPg-1)}
 document.addEventListener("keydown",kd,!0);
 function doPrint(){try{if(!blobUrl&&blob)blobUrl=URL.createObjectURL(blob);if(!blobUrl){window.open(src,"_blank");return}const f=document.createElement("iframe");f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";f.src=blobUrl;f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch{window.open(blobUrl,"_blank")}setTimeout(()=>f.remove(),60000)};document.body.appendChild(f)}catch{window.open(src,"_blank")}}
 function doDl(){let h=dlHref;if(!h&&blob){if(!blobUrl)blobUrl=URL.createObjectURL(blob);h=blobUrl}if(!h)h=src;const a=document.createElement("a");a.href=h;a.download=(title.replace(/[^\w\- ]+/g,"").trim()||"file")+(isPdf?".pdf":"");a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
-bar.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+ov.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
  if(a==="close")close();else if(a==="in")setZoom(z*1.25);else if(a==="out")setZoom(z/1.25);else if(a==="fit"){setZoom(1);sc.scrollLeft=0}
  else if(a==="prev")goPg(curPg-1);else if(a==="next")goPg(curPg+1);
  else if(a==="rot"){if(!isPdf)return;rot=(rot+90)%360;layout();sched()}
- else if(a==="dark"){dark=!dark;applyDark();b.style.background=dark?"#facc15":"#fff"}
+ else if(a==="dark"){dark=!dark;applyDark();b.classList.toggle("on",dark)}
  else if(a==="dl")doDl();else if(a==="print")doPrint();
  else if(a==="search"){const s=q("[data-sb]");s.style.display=s.style.display==="none"?"flex":"none";if(s.style.display==="flex")q("[data-q]").focus()}
  else if(a==="snext")stepSearch(1);else if(a==="sprev")stepSearch(-1)});
@@ -86,8 +89,8 @@ let p0=0,z0=1,raf=0;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clie
 sc.addEventListener("touchstart",e=>{if(e.touches.length===2){p0=dist(e.touches);z0=z}},{passive:!0});
 sc.addEventListener("touchmove",e=>{if(e.touches.length!==2||!p0)return;e.preventDefault();const t=e.touches,cx=(t[0].clientX+t[1].clientX)/2,cy=(t[0].clientY+t[1].clientY)/2,nz=z0*dist(t)/p0;raf||(raf=requestAnimationFrame(()=>{raf=0;setZoom(nz,cx,cy)}))},{passive:!1});
 sc.addEventListener("touchend",e=>{if(e.touches.length<2)p0=0},{passive:!0});
-const note=m=>{inner.innerHTML='<p style="padding:24px;color:#cbd5e1;font:600 12px Inter,system-ui,sans-serif;text-align:center">'+m+"</p>"};
-const asFrame=u=>{inner.innerHTML="";inner.style.cssText="width:100%;height:100%;overflow:hidden";sc.style.overflow="hidden";const f=document.createElement("iframe");f.src=u;f.title=title;f.setAttribute("allowfullscreen","");f.style.cssText="border:0;background:#fff;width:100%;height:100%;transform-origin:0 0";inner.appendChild(f);frame=f;
+const note=m=>{inner.innerHTML='<p style="padding:24px;color:#64748b;font:600 12px Inter,system-ui,sans-serif;text-align:center">'+m+"</p>"};
+const asFrame=u=>{q("[data-sub]").textContent="Preview";inner.innerHTML="";inner.style.cssText="width:100%;height:calc(100% - 78px);overflow:hidden";sc.style.overflow="hidden";const f=document.createElement("iframe");f.src=u;f.title=title;f.setAttribute("allowfullscreen","");f.style.cssText="border:0;background:#fff;width:100%;height:100%;transform-origin:0 0";inner.appendChild(f);frame=f;
  ["search","prev","next","rot","dark","fit"].forEach(a=>{const b=q('[data-a="'+a+'"]');b&&(b.style.display="none")});q("[data-pg]").parentNode.style.display="none";
  const dm=/drive\.google\.com\/file\/d\/([\w-]{10,})\/preview/.exec(src);if(dm)dlHref="https://drive.google.com/uc?export=download&id="+dm[1]};
 (async()=>{const g=gen;note("Loading...");
@@ -99,10 +102,10 @@ const asFrame=u=>{inner.innerHTML="";inner.style.cssText="width:100%;height:100%
  if(!isPdf&&!isImg){blob=null;asFrame(src);return}
  inner.innerHTML="";
  try{
-  if(isImg){blobUrl=URL.createObjectURL(blob);const im=new Image;im.src=blobUrl;await im.decode();const el=document.createElement("div");el.style.cssText="margin:8px auto;background:#fff;position:relative";const ii=document.createElement("img");ii.src=blobUrl;ii.style.cssText="width:100%;height:100%;display:block;user-select:none";ii.draggable=!1;el.appendChild(ii);inner.appendChild(el);items.push({el,a:im.naturalHeight/im.naturalWidth});tot.textContent="1";["rot","search"].forEach(a=>{const b=q('[data-a="'+a+'"]');b&&(b.style.display="none")});layout();return}
+  if(isImg){blobUrl=URL.createObjectURL(blob);const im=new Image;im.src=blobUrl;await im.decode();const el=document.createElement("div");el.style.cssText="margin:8px auto;background:#fff;position:relative";const ii=document.createElement("img");ii.src=blobUrl;ii.style.cssText="width:100%;height:100%;display:block;user-select:none";ii.draggable=!1;el.appendChild(ii);inner.appendChild(el);items.push({el,a:im.naturalHeight/im.naturalWidth});tot.textContent="1";q("[data-sub]").textContent="Image";["rot","search"].forEach(a=>{const b=q('[data-a="'+a+'"]');b&&(b.style.display="none")});layout();return}
   const lib=await nbLoadPdfJs(),doc=await lib.getDocument({data:await blob.arrayBuffer()}).promise;docRef=doc;
-  const n=Math.min(doc.numPages,200);tot.textContent=String(doc.numPages);pgIn.max=String(n);
-  for(let m=1;m<=n;m++){if(g!==gen)return;const page=await doc.getPage(m),v=page.getViewport({scale:1}),el=document.createElement("div");el.style.cssText="margin:8px auto;background:#fff;position:relative;box-shadow:0 1px 4px rgba(0,0,0,.4)";const cv=document.createElement("canvas");cv.style.cssText="width:100%;height:100%;display:block";el.appendChild(cv);inner.appendChild(el);items.push({el,cv,page,w1:v.width,h1:v.height,rot0:page.rotate||0,rk:0});layout();if(m===1)renderVis()}
+  const n=Math.min(doc.numPages,200);tot.textContent=String(doc.numPages);pgIn.max=String(n);q("[data-sub]").textContent=doc.numPages+(doc.numPages>1?" pages":" page");
+  for(let m=1;m<=n;m++){if(g!==gen)return;const page=await doc.getPage(m),v=page.getViewport({scale:1}),el=document.createElement("div");el.style.cssText="margin:8px auto;background:#fff;position:relative;box-shadow:0 1px 3px rgba(15,23,42,.18),0 6px 18px rgba(15,23,42,.08);border-radius:2px";const cv=document.createElement("canvas");cv.style.cssText="width:100%;height:100%;display:block";el.appendChild(cv);inner.appendChild(el);items.push({el,cv,page,w1:v.width,h1:v.height,rot0:page.rotate||0,rk:0});layout();if(m===1)renderVis()}
   layout();renderVis();trackPg()
  }catch{if(g===gen){items=[];docRef=null;blob=null;asFrame(src)}}
 })();
