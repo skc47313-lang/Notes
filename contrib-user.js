@@ -1,4 +1,4 @@
-/* Upload Notes + My Uploads for authorized contributors. Rules + Cloud Functions enforce everything on the server. */
+/* Upload Notes + My Uploads for authorized contributors. The Database Rules enforce everything on the server. */
 (function () {
   'use strict';
   if (window.__nbCU) return; window.__nbCU = 1;

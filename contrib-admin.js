@@ -1,13 +1,207 @@
 /* Notes Bazar - admin pages: Folder Management + Contributor Management.
- * Every change goes through a Cloud Function that re-checks the admin claim on the server;
- * this file only shows data and sends requests. It uses the existing admin look (a-card, a-btn ...). */
+ * Every change is checked by the Database Rules, which allow only the admin account;
+ * this file runs the admin actions in the browser. It uses the existing admin look (a-card, a-btn ...). */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var TN = { note: 'Notes', book: 'Books', pyq: 'PYQ' };
 
-  function call(name, data) { return window.NBSEC.authCall(name, data); }
+  /* ---- No Cloud Functions needed: every action below runs in the admin's browser and the Database Rules
+   * decide whether it is allowed (only the admin account may write these paths). ---- */
+  var TYPES = ['note', 'book', 'pyq'];
+  function E(code, m) { var e = new Error(m || code); e.code = code; return e; }
+  function needId(v) { if (!/^[A-Za-z0-9_-]{1,64}$/.test(String(v || ''))) throw E('bad-input', 'Invalid id.'); return String(v); }
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function str(v, max, min) { return typeof v === 'string' && v.length <= max && v.length >= (min || 0); }
+  function clean(v, max) { return String(v == null ? '' : v).trim().slice(0, max); }
+  function dbReq(method, path, body) {
+    return window.NBA.token().then(function (tok) {
+      if (!tok) throw E('auth', 'Please log in again.');
+      var qi = path.indexOf('?'), base = qi < 0 ? path : path.slice(0, qi), extra = qi < 0 ? '' : '&' + path.slice(qi + 1);
+      return fetch(window.NBA.dburl + '/' + base + '.json?auth=' + encodeURIComponent(tok) + extra, { method: method, body: body === undefined ? undefined : JSON.stringify(body) });
+    }).then(function (r) {
+      if (r.status === 401 || r.status === 403) throw E('denied', 'Not allowed. Publish the new Database Rules first, and log in as admin.');
+      if (!r.ok) throw E('db', 'Database error (' + r.status + ').');
+      return r.json().catch(function () { return null; });
+    });
+  }
+  function dbUpdate(map) { return dbReq('PATCH', '', map); }          /* multi-path update (null deletes) */
+  function dbSet(path, v) { return dbReq('PUT', path, v); }
+  function auditEntry(upd, action, target, extra) {
+    upd['notes_bazar_audit/' + newId()] = Object.assign({ t: Date.now(), by: 'admin', action: action, target: target || '' }, extra || {});
+  }
+  function cleanItem(sub) {
+    if (!sub || TYPES.indexOf(sub.type) < 0 || !str(sub.title, 120, 1)) throw E('bad-input', 'This upload is not valid.');
+    var item = { type: sub.type, title: sub.title, className: str(sub.className, 60) ? sub.className : '', subject: str(sub.subject, 80) ? sub.subject : 'General', description: str(sub.description, 1000) ? sub.description : '', createdAt: sub.createdAt || Date.now() };
+    if (str(sub.chapter, 120, 1)) item.chapter = sub.chapter;
+    if (sub.fileLink) {
+      if (!/^https:\/\/[^ ]{4,500}$/.test(sub.fileLink)) throw E('bad-input', 'Invalid link.');
+      item.fileLink = sub.fileLink; item.fileName = str(sub.fileName, 160) ? sub.fileName : 'Drive Folder / PDF';
+    } else { item.hasFile = true; item.fileName = str(sub.fileName, 160, 1) ? sub.fileName : 'document.pdf'; }
+    if (sub.uname) item.by = String(sub.uname).slice(0, 40);
+    return item;
+  }
+  function rebuildPublic() {
+    return Promise.all([dbReq('GET', 'notes_bazar_folders'), dbReq('GET', 'notes_bazar_data?orderBy=%22folderId%22&startAt=%22%22')]).then(function (v) {
+      var folders = v[0] || {}, items = v[1] || {}, used = {}, pub = {};
+      Object.keys(items).forEach(function (k) { var f = items[k] && items[k].folderId; if (f) used[f] = (used[f] || 0) + 1; });
+      Object.keys(folders).forEach(function (id) {
+        var f = folders[id];
+        if (f && f.published === true && used[id] > 0) pub[id] = { name: f.name, type: f.type, order: f.order || 0, thumb: f.thumb || '', count: used[id] };
+      });
+      return dbSet('notes_bazar_folderpub', Object.keys(pub).length ? pub : null);
+    });
+  }
+  var OPS = {
+    nbStudentList: function (d) {
+      var q = String((d && d.q) || '').trim().toLowerCase().slice(0, 60), norm = function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }, nq = norm(q);
+      return Promise.all([dbReq('GET', 'notes_bazar_directory?orderBy=%22%24key%22&limitToFirst=3000'), dbReq('GET', 'notes_bazar_contrib')]).then(function (v) {
+        var dir = v[0] || {}, con = v[1] || {}, out = [];
+        Object.keys(dir).forEach(function (uid) {
+          var e = dir[uid]; if (!e || !e.userId) return;
+          var userId = String(e.userId), name = e.name || userId;
+          if (q && !(userId.indexOf(q) >= 0 || name.toLowerCase().indexOf(q) >= 0 || uid.toLowerCase() === q || (nq && (norm(userId).indexOf(nq) >= 0 || norm(name).indexOf(nq) >= 0)))) return;
+          out.push({ uid: uid, userId: userId, name: name, contributor: !!(con[uid] && con[uid].on === true), created: e.ts || 0 });
+        });
+        out.sort(function (a, b) { return (b.contributor - a.contributor) || (b.created - a.created); });
+        return { users: out.slice(0, 100), next: null };
+      });
+    },
+    nbStudentStats: function (d) {
+      var uid = needId(d && d.uid);
+      return dbReq('GET', 'notes_bazar_submissions?orderBy=%22uid%22&equalTo=' + encodeURIComponent(JSON.stringify(uid))).then(function (all) {
+        var s = { total: 0, pending: 0, approved: 0, rejected: 0 }; all = all || {};
+        Object.keys(all).forEach(function (k) { s.total++; if (s[all[k].status] !== undefined) s[all[k].status]++; });
+        return s;
+      });
+    },
+    nbSetContributor: function (d) {
+      var uid = needId(d && d.uid), on = d && d.on === true;
+      return dbReq('GET', 'notes_bazar_directory/' + uid).then(function (e) {
+        if (!e || !e.userId) throw E('bad-input', 'This student has not logged in since the update, so they are not in the list yet.');
+        var upd = {}; upd['notes_bazar_contrib/' + uid] = on ? { on: true, userId: String(e.userId).slice(0, 40), since: Date.now() } : null;
+        auditEntry(upd, on ? 'contributor.authorize' : 'contributor.deauthorize', uid, { userId: e.userId });
+        return dbUpdate(upd).then(function () { return { ok: true, contributor: on }; });
+      });
+    },
+    nbSubApprove: function (d) {
+      var sid = needId(d && d.sid);
+      return dbReq('GET', 'notes_bazar_submissions/' + sid).then(function (sub) {
+        if (!sub || sub.status === 'approved') throw E('bad-input', 'This upload is already approved or missing.');
+        var item = cleanItem(sub);
+        var dupP = sub.hash ? dbReq('GET', 'notes_bazar_hashidx/' + sub.hash) : Promise.resolve(null);
+        return dupP.then(function (dup) {
+          if (dup && dup !== sid) throw E('exists', 'This file was already uploaded (duplicate).');
+          if (d.folderId) item.folderId = needId(d.folderId);
+          return item.hasFile ? dbReq('GET', 'notes_bazar_subfiles/' + sid) : null;
+        }).then(function (f) {
+          var upd = {};
+          if (item.hasFile) { if (typeof f !== 'string' || !f) throw E('bad-input', 'The uploaded file is missing.'); upd['notes_bazar_files/' + sid] = f; }
+          upd['notes_bazar_data/' + sid] = item;
+          upd['notes_bazar_submissions/' + sid + '/status'] = 'approved';
+          upd['notes_bazar_submissions/' + sid + '/itemId'] = sid;
+          upd['notes_bazar_submissions/' + sid + '/updatedAt'] = Date.now();
+          upd['notes_bazar_submissions/' + sid + '/reason'] = null;
+          if (sub.hash) upd['notes_bazar_hashidx/' + sub.hash] = sid;
+          upd['notes_bazar_subfiles/' + sid] = null;
+          auditEntry(upd, 'submission.approve', sid, { title: item.title });
+          return dbUpdate(upd);
+        });
+      }).then(function () { return { ok: true }; });
+    },
+    nbSubReject: function (d) {
+      var sid = needId(d && d.sid), reason = clean(d && d.reason, 300);
+      if (!reason) throw E('bad-input', 'Please write a reason.');
+      return dbReq('GET', 'notes_bazar_submissions/' + sid).then(function (sub) {
+        if (!sub || sub.status === 'approved') throw E('bad-input', 'Cannot reject this upload.');
+        var upd = {}; upd['notes_bazar_submissions/' + sid + '/status'] = 'rejected'; upd['notes_bazar_submissions/' + sid + '/reason'] = reason; upd['notes_bazar_submissions/' + sid + '/updatedAt'] = Date.now();
+        auditEntry(upd, 'submission.reject', sid, { reason: reason });
+        return dbUpdate(upd);
+      }).then(function () { return { ok: true }; });
+    },
+    nbSubDelete: function (d) {
+      var sid = needId(d && d.sid);
+      return dbReq('GET', 'notes_bazar_submissions/' + sid).then(function (sub) {
+        if (!sub) return { ok: true };
+        var upd = {}; upd['notes_bazar_submissions/' + sid] = null; upd['notes_bazar_subfiles/' + sid] = null; upd['notes_bazar_revisions/' + sid] = null;
+        if (sub.status === 'approved') { upd['notes_bazar_data/' + sid] = null; upd['notes_bazar_files/' + sid] = null; }
+        if (sub.hash) upd['notes_bazar_hashidx/' + sub.hash] = null;
+        auditEntry(upd, 'submission.delete', sid, { was: sub.status });
+        return dbUpdate(upd).then(function () { return { ok: true }; });
+      });
+    },
+    nbRevApprove: function (d) {
+      var sid = needId(d && d.sid);
+      return Promise.all([dbReq('GET', 'notes_bazar_revisions/' + sid), dbReq('GET', 'notes_bazar_submissions/' + sid), dbReq('GET', 'notes_bazar_data/' + sid)]).then(function (v) {
+        var rev = v[0], sub = v[1], cur = v[2];
+        if (!rev || !sub || sub.status !== 'approved') throw E('bad-input', 'Nothing to approve.');
+        var item = cleanItem(Object.assign({}, sub, rev));
+        if (cur && cur.folderId) item.folderId = cur.folderId;
+        if (cur && cur.createdAt) item.createdAt = cur.createdAt;
+        var upd = {}; upd['notes_bazar_data/' + sid] = item; upd['notes_bazar_revisions/' + sid] = null;
+        if (item.fileLink) upd['notes_bazar_files/' + sid] = null;
+        return (item.hasFile ? dbReq('GET', 'notes_bazar_subfiles/' + sid) : Promise.resolve(null)).then(function (f) {
+          if (typeof f === 'string' && f) { upd['notes_bazar_files/' + sid] = f; upd['notes_bazar_subfiles/' + sid] = null; }
+          auditEntry(upd, 'revision.approve', sid, { title: item.title });
+          return dbUpdate(upd);
+        });
+      }).then(function () { return { ok: true }; });
+    },
+    nbRevReject: function (d) {
+      var sid = needId(d && d.sid), reason = clean(d && d.reason, 300);
+      if (!reason) throw E('bad-input', 'Please write a reason.');
+      return dbReq('GET', 'notes_bazar_revisions/' + sid).then(function (rev) {
+        if (!rev) throw E('bad-input', 'Nothing to reject.');
+        var upd = {}; upd['notes_bazar_revisions/' + sid + '/status'] = 'rejected'; upd['notes_bazar_revisions/' + sid + '/reason'] = reason;
+        auditEntry(upd, 'revision.reject', sid, { reason: reason });
+        return dbUpdate(upd);
+      }).then(function () { return { ok: true }; });
+    },
+    nbFolderSave: function (d) {
+      var name = clean(d && d.name, 80);
+      if (!name || TYPES.indexOf(d.type) < 0) throw E('bad-input', 'Enter a folder name.');
+      var thumb = clean(d.thumb, 40000);
+      if (thumb && !/^(https:\/\/[^ ]{4,400}|data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+)$/.test(thumb)) throw E('bad-input', 'Thumbnail is not valid.');
+      var id = d.id ? needId(d.id) : newId();
+      return dbReq('GET', 'notes_bazar_folders/' + id).then(function (old) {
+        old = old || {};
+        var rec = { name: name, type: d.type, thumb: thumb, order: isFinite(d.order) ? Math.max(0, Math.min(9999, d.order | 0)) : old.order || 0, published: d.published === true, createdAt: old.createdAt || Date.now(), updatedAt: Date.now() };
+        var upd = {}; upd['notes_bazar_folders/' + id] = rec; auditEntry(upd, old.createdAt ? 'folder.edit' : 'folder.create', id, { name: name });
+        return dbUpdate(upd);
+      }).then(rebuildPublic).then(function () { return { ok: true, id: id }; });
+    },
+    nbFolderDelete: function (d) {
+      var id = needId(d && d.id), to = d.mode === 'move' ? needId(d.toFolder) : null;
+      if (to === id) throw E('bad-input', 'Pick a different folder.');
+      return Promise.all([to ? dbReq('GET', 'notes_bazar_folders/' + to) : Promise.resolve(true), dbReq('GET', 'notes_bazar_data?orderBy=%22folderId%22&startAt=%22%22')]).then(function (v) {
+        if (!v[0]) throw E('bad-input', 'Target folder not found.');
+        var items = v[1] || {}, upd = {}; upd['notes_bazar_folders/' + id] = null;
+        Object.keys(items).forEach(function (k) { if (items[k] && items[k].folderId === id) upd['notes_bazar_data/' + k + '/folderId'] = to; });
+        auditEntry(upd, 'folder.delete', id, { mode: d.mode === 'move' ? 'move' : 'root', to: to || '' });
+        return dbUpdate(upd);
+      }).then(rebuildPublic).then(function () { return { ok: true }; });
+    },
+    nbItemsMove: function (d) {
+      var ids = Array.isArray(d && d.ids) ? d.ids.slice(0, 200).map(needId) : [];
+      if (!ids.length) throw E('bad-input', 'Select items first.');
+      var to = d.folderId ? needId(d.folderId) : null;
+      return (to ? dbReq('GET', 'notes_bazar_folders/' + to) : Promise.resolve(null)).then(function (fo) {
+        if (to && !fo) throw E('bad-input', 'Target folder not found.');
+        return Promise.all(ids.map(function (id) { return dbReq('GET', 'notes_bazar_data/' + id).then(function (it) { return [id, it]; }); })).then(function (rows) {
+          var upd = {}, n = 0;
+          rows.forEach(function (r) { var it = r[1]; if (!it) return; if (fo && it.type !== fo.type) return; upd['notes_bazar_data/' + r[0] + '/folderId'] = to; n++; });
+          if (!n) return { ok: true, moved: 0 };
+          auditEntry(upd, 'items.move', to || 'root', { n: n });
+          return dbUpdate(upd).then(rebuildPublic).then(function () { return { ok: true, moved: n }; });
+        });
+      });
+    }
+  };
+  function call(name, data) {
+    try { if (!OPS[name]) return Promise.reject(E('nofn', 'Unknown action.')); return Promise.resolve(OPS[name](data || {})); }
+    catch (e) { return Promise.reject(e); }
+  }
   function msg(t) { try { if (window.showToast) return window.showToast(t); } catch (e) {} alert(t); }
   function fail(e) { msg((e && e.message) || 'Something went wrong.'); }
   function get(path, q) {
@@ -190,10 +384,10 @@
         (s ? '<span>Uploads: ' + s.total + ' · pending ' + s.pending + ' · approved ' + s.approved + ' · rejected ' + s.rejected + '</span>' : '') + '</div>' +
         '<button class="a-btn" data-st="' + esc(u.uid) + '">Stats</button>' +
         '<button class="a-btn' + (u.contributor ? '' : ' pri') + '" data-set="' + esc(u.uid) + '" data-on="' + (u.contributor ? '0' : '1') + '">' + (u.contributor ? 'Deauthorize' : 'Authorize') + '</button></div>';
-    }).join('') : (C.err ? '<div class="a-empty" style="color:#b45309"><i class="fa-solid fa-triangle-exclamation"></i>' + esc(C.err) + '<br><small>If you have not deployed the Cloud Functions yet, do that first (see the guide, step 4). Then reload this page.</small></div>' : '<div class="a-empty"><i class="fa-solid fa-user-slash"></i>No students found.</div>');
+    }).join('') : (C.err ? '<div class="a-empty" style="color:#b45309"><i class="fa-solid fa-triangle-exclamation"></i>' + esc(C.err) + '<br><small>Make sure the new Database Rules are published, then reload this page.</small></div>' : '<div class="a-empty"><i class="fa-solid fa-user-slash"></i>No students found.</div>');
     b.innerHTML = '<section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-user-check"></i> Authorize Students</h3></div>' +
       '<form id="nbcSearch" style="display:flex;gap:8px;padding:8px 14px"><input id="nbcQ" placeholder="Search User ID, name or UID" value="' + esc(C.q) + '" style="flex:1;padding:9px;border-radius:10px;border:1px solid var(--a-line);background:var(--a-card);color:var(--a-text)"><button class="a-btn pri" type="submit">Search</button></form>' +
-      '<p style="padding:0 14px;font-size:12px;color:var(--a-mute);margin:0 0 6px">Only authorized students see “Upload Notes”. A student gets the new access the next time they log in (or within an hour).</p>' + rows +
+      '<p style="padding:0 14px;font-size:12px;color:var(--a-mute);margin:0 0 6px">Only authorized students see “Upload Notes”. A student gets the new access within a few seconds of opening the site. Students appear here after they have logged in once. Search by User ID or name.</p>' + rows +
       (C.next ? '<div style="padding:10px 14px"><button class="a-btn" id="nbcMore">Load more</button></div>' : '') + '</section>';
   }
 
@@ -264,5 +458,5 @@
       if (d.dl) { if (confirm('Delete this upload permanently? If it is published, it is removed from the site too.')) after(call('nbSubDelete', { sid: d.dl })); }
     });
   }
-  window.NBContrib = { adminRender: contribRender };
+  window.NBContrib = { adminRender: contribRender, _call: call };
 })();
