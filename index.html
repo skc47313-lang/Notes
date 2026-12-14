@@ -189,7 +189,7 @@
     </script>
     <script src="security-config.js?v=20261207a"></script>
     <script src="security.js?v=20261207a" defer></script>
-    <script type="module" src="app.js?v=20261213f"></script>
+    <script type="module" src="app.js?v=20261214a"></script>
     <script src="bseb-chapters.js?v=20261101e" defer></script>
     <script src="drive.js?v=20261213a" defer></script>
     <script src="sources.js?v=20261118a" defer></script>
@@ -295,7 +295,7 @@
     <link rel="stylesheet" href="community.css?v=20261103d">
     <link rel="stylesheet" href="dash2.css?v=20261104b">
     <link rel="stylesheet" href="planner.css?v=20261104e">
-    <link rel="stylesheet" href="classic.css?v=20261213d">
+    <link rel="stylesheet" href="classic.css?v=20261214a">
 </head>
 <body class="max-w-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-300 relative overflow-x-hidden">
 <noscript><div style="max-width:760px;margin:24px auto;padding:16px;font-family:system-ui,sans-serif;line-height:1.6"><h1>Notes Bazar &ndash; Class 1-12 Notes, Books &amp; PYQ</h1><p>Notes Bazar is a free student study hub with Class 1&ndash;12 notes, reference books and previous year questions (PYQ) in Science, Math, Hindi, English, SST and Maithili, plus tests, quizzes and an AI study helper. Please turn on JavaScript to use the site.</p><p><a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms &amp; Conditions</a></p></div></noscript>
@@ -417,6 +417,7 @@
             <div class="flex items-stretch gap-1 px-2 py-1.5 max-w-7xl mx-auto">
                 <button id="navHomeBtnM" onclick="switchView('home')" class="m-tab nav-btn-active"><i class="fa-solid fa-house text-sm"></i>Home</button>
                 <button id="navNotesBtnM" onclick="switchView('notes')" class="m-tab text-slate-600 dark:text-slate-300"><i class="fa-solid fa-book text-sm"></i>Notes</button>
+                <button id="navAiBtnM" type="button" onclick="openModal('aiModal')" class="m-tab m-ai text-slate-600 dark:text-slate-300" aria-label="Open AI Tutor"><span id="navAiBot" class="m-ai-bot"></span>AI Tutor</button>
                 <button id="navPyqBtnM" onclick="switchView('pyq')" class="m-tab text-slate-600 dark:text-slate-300"><i class="fa-solid fa-file-lines text-sm"></i>PYQ</button>
                 <button id="navBooksBtnM" onclick="switchView('books')" class="m-tab text-slate-600 dark:text-slate-300"><i class="fa-solid fa-book-bookmark text-sm"></i>Books</button>
             </div>
@@ -621,8 +622,8 @@
     <!-- ================= VIEW 2: NOTES PAGE ================= -->
     <main id="notesView" class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full hidden space-y-6">
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <div>
-                <h2 class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 flex items-center"><i class="fa-solid fa-book dynamic-text mr-3"></i> Class Notes (<span id="notesCount">0</span>)</h2>
+            <div style="width:100%;min-width:0">
+                <h2 class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 flex items-center"><i class="fa-solid fa-book dynamic-text mr-3"></i> Class Notes <span class="nb-cnt">(<span id="notesCount">0</span>)</span></h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Browse all uploaded notes.</p>
             </div>
             <button onclick="switchView('home')" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-xl text-slate-700 hover-rgb-glow transition">← Back to Home</button>
@@ -647,8 +648,8 @@
     <!-- ================= VIEW 3: BOOKS PAGE ================= -->
     <main id="booksView" class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full hidden space-y-6">
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <div>
-                <h2 class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 flex items-center"><i class="fa-solid fa-book-bookmark text-emerald-500 mr-3"></i> Reference Books (<span id="booksCount">0</span>)</h2>
+            <div style="width:100%;min-width:0">
+                <h2 class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 flex items-center"><i class="fa-solid fa-book-bookmark text-emerald-500 mr-3"></i> Reference Books <span class="nb-cnt">(<span id="booksCount">0</span>)</span></h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Explore reference textbooks.</p>
             </div>
             <button onclick="switchView('home')" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-xl text-slate-700 hover-rgb-glow transition">← Back to Home</button>
@@ -673,8 +674,8 @@
     <!-- ================= VIEW 4: PYQ PAGE ================= -->
     <main id="pyqView" class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full hidden space-y-6">
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <div>
-                <h2 class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 flex items-center"><i class="fa-solid fa-file-lines text-amber-500 mr-3"></i> Previous Year Questions (<span id="pyqCount">0</span>)</h2>
+            <div style="width:100%;min-width:0">
+                <h2 class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 flex items-center"><i class="fa-solid fa-file-lines text-amber-500 mr-3"></i> Previous Year Questions <span class="nb-cnt">(<span id="pyqCount">0</span>)</span></h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Practice with PYQ papers.</p>
             </div>
             <button onclick="switchView('home')" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-xl text-slate-700 hover-rgb-glow transition">← Back to Home</button>
@@ -1608,5 +1609,11 @@
     })();
     </script>
     <noscript><div style="padding:24px;font-family:sans-serif;text-align:center"><h1>Notes Bazar</h1><p>Class 1-12 notes, reference books and previous year questions (PYQ). Please enable JavaScript to browse and download study material.</p></div></noscript>
+<script>
+(function(){function fit(h){try{h.style.removeProperty('font-size');if(!h.clientWidth)return;var fs=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth+1&&fs>12){fs-=.5;h.style.setProperty('font-size',fs+'px','important')}}catch(e){}}
+function init(){['notesView','booksView','pyqView'].forEach(function(id){var v=document.getElementById(id),h=v&&v.querySelector('h2');if(!h)return;var t=0;function go(){clearTimeout(t);t=setTimeout(function(){fit(h)},30)}
+if(window.ResizeObserver)new ResizeObserver(go).observe(h);if(window.MutationObserver)new MutationObserver(go).observe(h,{childList:true,subtree:true,characterData:true});go()})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+</script>
 </body>
 </html>
