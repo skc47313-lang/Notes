@@ -198,8 +198,9 @@
     (function(){try{if(localStorage.getItem('nb_strict')==='0')window.nbStrict=false}catch(e){}
     fetch('https://notes-market-d309b-default-rtdb.firebaseio.com/notes_bazar_cfg/strict.json').then(function(r){return r.ok?r.json():null}).then(function(v){window.nbStrict=(v!==false);try{localStorage.setItem('nb_strict',v===false?'0':'1')}catch(e){}}).catch(function(){});})();
     </script>
-    <script src="contrib-admin.js?v=20261215b" defer></script>
+    <script src="contrib-admin.js?v=20261215d" defer></script>
     <script src="contrib-boot.js?v=20261215b" defer></script>
+    <script src="admin-guard.js?v=20261215d" defer></script>
     <script src="folders-student.js?v=20261215c" defer></script>
     <script src="concept.js?v=20261207a" defer></script>
     <script src="resultcard.js?v=20261207a" defer></script>
@@ -210,7 +211,7 @@
     <script src="motion.js?v=20261107c" defer></script>
     <script src="fx2.js?v=20261207a" defer></script>
     <script src="plus.js?v=20261120c" defer></script>
-    <script src="admin.js?v=20261118a" defer></script>
+    <script src="admin.js?v=20261215d" defer></script>
     <script src="layouts.js?v=20261215b" defer></script>
     <script src="community.js?v=20261103d" defer></script>
     <script src="dash2.js?v=20261104b" defer></script>
@@ -1063,6 +1064,7 @@
                     <div id="adminPanel-sources" class="a-page hidden"></div>
                     <div id="adminPanel-folders" class="a-page hidden"></div>
                     <div id="adminPanel-contrib" class="a-page hidden"></div>
+                    <div id="adminPanel-devices" class="a-page hidden"></div>
                     <div id="adminPanel-verify" class="a-page hidden"></div>
                     <div id="adminPanel-audit" class="a-page hidden"></div>
                     <div id="adminPanel-safe" class="a-page hidden"><div id="safeRoot"></div></div>
