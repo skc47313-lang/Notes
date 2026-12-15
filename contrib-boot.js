@@ -15,7 +15,7 @@
       return fetch(DB + '/notes_bazar_contrib/' + encodeURIComponent(uid) + '/on.json?auth=' + encodeURIComponent(a.token)).then(function (r) { return r.ok ? r.json() : null; }).then(function (on) {
         if (on === true && !done) {
           done = true;
-          var s = document.createElement('script'); s.src = 'contrib-user.js?v=20261214a'; s.defer = true; document.head.appendChild(s);
+          var s = document.createElement('script'); s.src = 'contrib-user.js?v=20261215b'; s.defer = true; document.head.appendChild(s);
         }
       });
     }).catch(function () {}).then(function () { busy = false; });

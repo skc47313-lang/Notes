@@ -5,7 +5,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var DB = 'https://notes-market-d309b-default-rtdb.firebaseio.com';
-  var TN = { note: 'Notes', book: 'Books', pyq: 'PYQ' };
+  var TN = { note: 'Notes', book: 'Books', pyq: 'PYQ', other: 'Other' };
   var S = { view: 'upload', subs: null, revs: null, edit: null, file: null, busy: false };
 
   function auth() { return NB.authInfo(); }
@@ -37,15 +37,17 @@
   function form() {
     var e = S.edit || {}, b = $('cuBody');
     b.innerHTML = '<h3>' + (S.edit ? 'Edit upload' : 'Upload Notes') + '</h3><p style="font-size:12px;opacity:.7;margin:0">Your upload is checked by the admin before it appears on the site.' + (S.edit && S.edit._approved ? ' This note is live: your changes will go live only after the admin approves them.' : '') + '</p>' +
-      '<form id="cuForm"><label>Type</label><select id="cuType"><option value="note"' + (e.type === 'note' ? ' selected' : '') + '>Class Notes</option><option value="book"' + (e.type === 'book' ? ' selected' : '') + '>Reference Book</option><option value="pyq"' + (e.type === 'pyq' ? ' selected' : '') + '>Previous Year Question</option></select>' +
+      '<form id="cuForm"><label>Type</label><select id="cuType"><option value="note"' + (e.type === 'note' ? ' selected' : '') + '>Class Notes</option><option value="book"' + (e.type === 'book' ? ' selected' : '') + '>Reference Book</option><option value="pyq"' + (e.type === 'pyq' ? ' selected' : '') + '>Previous Year Question</option><option value="other"' + (e.type === 'other' ? ' selected' : '') + '>Other…</option></select>' +
+      '<input id="cuCustom" maxlength="40" placeholder="Type name, e.g. Worksheet, Sample Paper" value="' + esc(e.customType) + '" style="margin-top:6px;' + (e.type === 'other' ? '' : 'display:none') + '">' +
       '<label>Title</label><input id="cuTitle" maxlength="120" required value="' + esc(e.title) + '">' +
       '<label>Class</label><input id="cuClass" maxlength="60" required placeholder="e.g. Class 10" value="' + esc(e.className) + '">' +
       '<label>Subject</label><input id="cuSubj" maxlength="80" required value="' + esc(e.subject) + '">' +
       '<label>Chapter (optional)</label><input id="cuChap" maxlength="120" value="' + esc(e.chapter) + '">' +
       '<label>Description (optional)</label><textarea id="cuDesc" maxlength="1000" rows="3">' + esc(e.description) + '</textarea>' +
       '<label>File (PDF or image, up to 7 MB)</label><input id="cuFile" type="file" accept="application/pdf,image/*">' +
-      '<label>…or a Google Drive link (https)</label><input id="cuLink" type="url" placeholder="https://drive.google.com/…" value="' + esc(e.fileLink) + '">' +
+      '<label>…or any link (Google Drive, YouTube, website – https)</label><input id="cuLink" type="url" placeholder="https://…" value="' + esc(e.fileLink) + '">' +
       '<div id="cuErr" style="color:#dc2626;font-size:12px;min-height:16px;margin-top:8px"></div><button class="cu-b p" id="cuGo" type="submit" style="width:100%">' + (S.edit ? 'Save changes' : 'Submit for approval') + '</button></form>';
+    $('cuType').onchange = function () { $('cuCustom').style.display = this.value === 'other' ? '' : 'none'; };
     $('cuFile').onchange = function (ev) { S.file = ev.target.files && ev.target.files[0] || null; };
     $('cuForm').onsubmit = submit;
   }
@@ -60,6 +62,7 @@
     if (hasNew && !/^(application\/pdf|image\/)/.test(S.file.type)) return err('Only PDF or image files.');
     var rec = { uid: null, uname: acc && acc.userId ? String(acc.userId).slice(0, 40) : '', type: $('cuType').value, title: $('cuTitle').value.trim(), className: $('cuClass').value.trim(), subject: $('cuSubj').value.trim(), description: $('cuDesc').value.trim(), createdAt: e && e.createdAt ? e.createdAt : Date.now(), updatedAt: Date.now(), status: 'pending' };
     var ch = $('cuChap').value.trim(); if (ch) rec.chapter = ch;
+    if (rec.type === 'other') { rec.customType = $('cuCustom').value.trim(); if (!rec.customType) return err('Type the name of your type (e.g. Worksheet).'); }
     if (!rec.title || !rec.className || !rec.subject) return err('Fill title, class and subject.');
     S.busy = true; $('cuGo').disabled = true; err('');
     var sid = e ? e.id : null, b64 = null;
@@ -68,7 +71,7 @@
       return hasNew ? fileToB64(S.file) : null;
     }).then(function (d) {
       b64 = d;
-      if (link && !hasNew) { rec.fileLink = link; rec.fileName = 'Drive link'; } else if (hasNew) { rec.hasFile = true; rec.fileName = S.file.name.slice(0, 160); } else if (e) { if (e.fileLink) { rec.fileLink = e.fileLink; rec.fileName = e.fileName || 'Drive link'; } else { rec.hasFile = true; rec.fileName = e.fileName || 'file'; } }
+      if (link && !hasNew) { rec.fileLink = link; rec.fileName = 'Link'; } else if (hasNew) { rec.hasFile = true; rec.fileName = S.file.name.slice(0, 160); } else if (e) { if (e.fileLink) { rec.fileLink = e.fileLink; rec.fileName = e.fileName || 'Link'; } else { rec.hasFile = true; rec.fileName = e.fileName || 'file'; } }
       return sha(b64 || rec.fileLink || (sid + rec.title));
     }).then(function (h) {
       rec.hash = h;
@@ -110,7 +113,7 @@
     var grid = document.querySelector('.qo-grid');
     if (grid && !$('nbCUq')) {
       var tpl = grid.querySelector('.qo-card'); var c = document.createElement('div');
-      if (tpl) { c.className = tpl.className; c.id = 'nbCUq'; c.innerHTML = tpl.innerHTML; var ic = c.querySelector('i'); if (ic) ic.className = 'fa-solid fa-cloud-arrow-up'; var h = c.querySelector('h3,h4,b,span'); var hs = c.querySelectorAll('h3,h4,p,span'); if (hs[0]) hs[0].textContent = 'Upload Notes'; if (hs[1]) hs[1].textContent = 'Share your notes with everyone'; c.onclick = function () { open('upload'); }; grid.appendChild(c); }
+      if (tpl) { c.className = tpl.className; c.id = 'nbCUq'; c.innerHTML = tpl.innerHTML; var ic = c.querySelector('i'); if (ic) ic.className = 'fa-solid fa-cloud-arrow-up'; var h = c.querySelector('h3,h4,b,span'); var hs = c.querySelectorAll('h3,h4,p,span'); if (hs[0]) hs[0].textContent = 'Upload Notes'; if (hs[1]) hs[1].textContent = 'Share your notes with everyone'; c.onclick = function () { open('upload'); }; var mk = grid.querySelector('.qo-wide'); if (mk) { mk.classList.remove('qo-wide'); mk.parentNode.insertBefore(c, mk.nextSibling); } else grid.appendChild(c); }
     }
     var sub = document.querySelector('#mobileMenuModal .nbm-sub');
     if (sub && !$('nbCUm')) {

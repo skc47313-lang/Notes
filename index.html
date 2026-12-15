@@ -189,7 +189,7 @@
     </script>
     <script src="security-config.js?v=20261207a"></script>
     <script src="security.js?v=20261207a" defer></script>
-    <script type="module" src="app.js?v=20261215a"></script>
+    <script type="module" src="app.js?v=20261215b"></script>
     <script src="bseb-chapters.js?v=20261101e" defer></script>
     <script src="drive.js?v=20261213a" defer></script>
     <script src="sources.js?v=20261118a" defer></script>
@@ -198,20 +198,20 @@
     (function(){try{if(localStorage.getItem('nb_strict')==='0')window.nbStrict=false}catch(e){}
     fetch('https://notes-market-d309b-default-rtdb.firebaseio.com/notes_bazar_cfg/strict.json').then(function(r){return r.ok?r.json():null}).then(function(v){window.nbStrict=(v!==false);try{localStorage.setItem('nb_strict',v===false?'0':'1')}catch(e){}}).catch(function(){});})();
     </script>
-    <script src="contrib-admin.js?v=20261215a" defer></script>
-    <script src="contrib-boot.js?v=20261214a" defer></script>
-    <script src="folders-student.js?v=20261207a" defer></script>
+    <script src="contrib-admin.js?v=20261215b" defer></script>
+    <script src="contrib-boot.js?v=20261215b" defer></script>
+    <script src="folders-student.js?v=20261215b" defer></script>
     <script src="concept.js?v=20261207a" defer></script>
     <script src="resultcard.js?v=20261207a" defer></script>
     <script>try{localStorage.removeItem('nb_fab_xy');localStorage.removeItem('nb_fab_until')}catch(e){}</script>
-    <script src="extras.js?v=20261215a" defer></script>
+    <script src="extras.js?v=20261215b" defer></script>
     <script src="yt.js?v=20261201a" defer></script>
     <script src="fx.js?v=20261107b" defer></script>
     <script src="motion.js?v=20261107c" defer></script>
     <script src="fx2.js?v=20261207a" defer></script>
     <script src="plus.js?v=20261120c" defer></script>
     <script src="admin.js?v=20261118a" defer></script>
-    <script src="layouts.js?v=20261215a" defer></script>
+    <script src="layouts.js?v=20261215b" defer></script>
     <script src="community.js?v=20261103d" defer></script>
     <script src="dash2.js?v=20261104b" defer></script>
     <script src="planner.js?v=20261104e" defer></script>
@@ -227,7 +227,7 @@
     <link rel="stylesheet" href="community.css?v=20261103d">
     <link rel="stylesheet" href="dash2.css?v=20261104b">
     <link rel="stylesheet" href="planner.css?v=20261104e">
-    <link rel="stylesheet" href="classic.css?v=20261215a">
+    <link rel="stylesheet" href="classic.css?v=20261215b">
 </head>
 <body class="max-w-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-300 relative overflow-x-hidden">
 <noscript><div style="max-width:760px;margin:24px auto;padding:16px;font-family:system-ui,sans-serif;line-height:1.6"><h1>Notes Bazar &ndash; Class 1-12 Notes, Books &amp; PYQ</h1><p>Notes Bazar is a free student study hub with Class 1&ndash;12 notes, reference books and previous year questions (PYQ) in Science, Math, Hindi, English, SST and Maithili, plus tests, quizzes and an AI study helper. Please turn on JavaScript to use the site.</p><p><a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms &amp; Conditions</a></p></div></noscript>
@@ -1186,7 +1186,7 @@
                 <button type="button" class="bz-clear" onclick="bzClearAll()"><i class="fa-solid fa-trash-can"></i> Delete all chats</button>
             </aside>
             <header class="bz-head">
-                <button type="button" class="bz-ib" onclick="bzToggle()" aria-label="Chat history" title="History"><i class="fa-solid fa-bars-staggered"></i></button>
+                <button type="button" class="bz-ib" id="bzMenuBtn" onclick="bzMenuTgl(event)" aria-label="Menu" aria-expanded="false" title="Menu"><i class="fa-solid fa-bars"></i></button>
                 <div id="aiHeadBot" class="bz-bot-av shrink-0"></div>
                 <div class="bz-ttl"><h3>Bazar AI</h3><p><span class="bz-dot"></span> online &bull; <i class="fa-solid fa-brain"></i> memory on</p></div>
                 <button type="button" onclick="NB.openLive()" title="Talk live with Bazar AI" class="nb-livebtn"><i class="fa-solid fa-wave-square"></i> Live</button>
@@ -1546,6 +1546,28 @@
 function init(){['notesView','booksView','pyqView'].forEach(function(id){var v=document.getElementById(id),h=v&&v.querySelector('h2');if(!h)return;var t=0;function go(){clearTimeout(t);t=setTimeout(function(){fit(h)},30)}
 if(window.ResizeObserver)new ResizeObserver(go).observe(h);if(window.MutationObserver)new MutationObserver(go).observe(h,{childList:true,subtree:true,characterData:true});go()})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+</script>
+<script>
+/* Bazar AI: clean full-screen layout. Rarely used items live in the three-line menu (moved, not rebuilt, so every button keeps working). */
+(function(){
+  function build(){
+    var w=document.querySelector('#aiModal .bz-wrap'); if(!w||document.getElementById('bzMenu'))return;
+    var m=document.createElement('div'); m.id='bzMenu'; m.hidden=true; m.setAttribute('role','menu');
+    m.innerHTML='<button type="button" id="bzMenuHist" onclick="bzMenuGo(\'hist\')"><i class="fa-solid fa-clock-rotate-left"></i> Chat history</button>'+
+      '<button type="button" onclick="bzMenuGo(\'new\')"><i class="fa-solid fa-pen-to-square"></i> New chat</button>'+
+      '<button type="button" onclick="bzMenuGo(\'theme\')"><i class="fa-solid fa-palette"></i> Chat colour</button>'+
+      '<div class="bz-msec" id="bzMenuMore"></div>';
+    var more=m.querySelector('#bzMenuMore');
+    ['.bz-modebar','#bzXp','#bzDod','.bz-chips'].forEach(function(sel){var e=w.querySelector(sel);if(e)more.appendChild(e)});
+    w.querySelector('.bz-head').insertAdjacentElement('afterend',m);
+  }
+  window.bzMenuTgl=function(ev){build();var m=document.getElementById('bzMenu');if(!m)return;if(ev)ev.stopPropagation();m.hidden=!m.hidden;var b=document.getElementById('bzMenuBtn');if(b)b.setAttribute('aria-expanded',String(!m.hidden))};
+  window.bzMenuGo=function(a){var m=document.getElementById('bzMenu');if(m)m.hidden=true;
+    try{if(a==='hist')window.bzToggle&&window.bzToggle(true);else if(a==='new')window.clearAiChat&&window.clearAiChat();else if(a==='theme')window.bzThemeTgl&&window.bzThemeTgl()}catch(e){}};
+  document.addEventListener('click',function(e){var m=document.getElementById('bzMenu');if(m&&!m.hidden&&!e.target.closest('#bzMenu')&&!e.target.closest('#bzMenuBtn')){m.hidden=true;var b=document.getElementById('bzMenuBtn');if(b)b.setAttribute('aria-expanded','false')}
+    if(m&&!m.hidden&&e.target.closest('#bzMenu .bz-chips button'))m.hidden=true});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+})();
 </script>
 </body>
 </html>
