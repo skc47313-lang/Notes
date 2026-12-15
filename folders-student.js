@@ -58,7 +58,7 @@
     var tiles = q ? [] : list(type, o ? o.id : '');
     if (!tiles.length && !o) { if (box) box.remove(); return; }
     if (!box) {
-      box = document.createElement('div'); box.id = id; box.style.cssText = 'margin:0 0 16px'; grid.parentNode.insertBefore(box, grid);
+      box = document.createElement('div'); box.id = id; box.style.cssText = 'margin:18px 0 18px;padding:0 2px'; grid.parentNode.insertBefore(box, grid);
       box.addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (!b) return; open[type] = b.dataset.f || null; strip(type); if (window.filterItems) window.filterItems(type); });
     }
     var sig = (o ? o.id : '') + '|' + val(TY[type] + 'ClassFilter') + '|' + val(TY[type] + 'SubjectFilter') + '|' + !!q + '|' + tiles.map(function (f) { return f.id + f.count + f.name + (f.thumb ? f.thumb.length : 0); }).join(',');
