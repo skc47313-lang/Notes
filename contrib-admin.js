@@ -56,10 +56,11 @@
   var OPS = {
     nbStudentList: function (d) {
       var q = String((d && d.q) || '').trim().toLowerCase().slice(0, 60), norm = function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }, nq = norm(q);
-      return Promise.all([dbReq('GET', 'notes_bazar_directory?orderBy=%22%24key%22&limitToFirst=3000'), dbReq('GET', 'notes_bazar_contrib')]).then(function (v) {
-        var dir = v[0] || {}, con = v[1] || {}, out = [];
+      return Promise.all([dbReq('GET', 'notes_bazar_directory?orderBy=%22%24key%22&limitToFirst=3000'), dbReq('GET', 'notes_bazar_contrib'), dbReq('GET', 'notes_bazar_users?shallow=true'), dbReq('GET', 'notes_bazar_deleted?shallow=true').catch(function () { return null; })]).then(function (v) {
+        var dir = v[0] || {}, con = v[1] || {}, live = v[2] || {}, gone = v[3] || {}, out = [];
         Object.keys(dir).forEach(function (uid) {
           var e = dir[uid]; if (!e || !e.userId) return;
+          if (!live[uid] || gone[uid]) return; /* removed accounts never show here */
           var userId = String(e.userId), name = e.name || userId;
           if (q && !(userId.indexOf(q) >= 0 || name.toLowerCase().indexOf(q) >= 0 || uid.toLowerCase() === q || (nq && (norm(userId).indexOf(nq) >= 0 || norm(name).indexOf(nq) >= 0)))) return;
           out.push({ uid: uid, userId: userId, name: name, contributor: !!(con[uid] && con[uid].on === true), created: e.ts || 0 });

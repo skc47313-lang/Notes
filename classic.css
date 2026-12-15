@@ -146,3 +146,33 @@ html.dark #nbBottomNav .m-ai-bot{background:#1e293b;box-shadow:0 4px 14px rgba(9
 #nbBottomNav .m-ai{color:#6d28d9!important;font-weight:700}}
 @media(min-width:1024px){#navAiBtnM{display:none}}
 @media(max-width:350px){#notesOpts .chip,#booksOpts .chip,#pyqOpts .chip{padding:5px 8px!important;font-size:11px!important}#notesOpts,#booksOpts,#pyqOpts{gap:4px!important}#notesOpts>span:first-child,#booksOpts>span:first-child,#pyqOpts>span:first-child{font-size:10px!important}}
+
+/* v86 */
+.nb-clr[hidden]{display:none!important}
+#notesOpts:has(.nb-clr:not([hidden])),#booksOpts:has(.nb-clr:not([hidden])),#pyqOpts:has(.nb-clr:not([hidden])){flex-wrap:wrap!important;overflow:visible!important}
+.nb-clr{color:#dc2626!important;border-color:rgba(220,38,38,.35)!important;background:rgba(220,38,38,.06)!important}
+@media(min-width:1024px){
+ #notesView [onclick*="switchView('home')"],#booksView [onclick*="switchView('home')"],#pyqView [onclick*="switchView('home')"]{display:none!important}
+ #aiFab{left:auto!important;top:auto!important;right:24px!important;bottom:24px!important}
+ #aiFabBtn{cursor:pointer!important}
+}
+@media(max-width:639px){
+ #notesGrid,#booksGrid,#pyqGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ #notesGrid>div,#booksGrid>div,#pyqGrid>div{padding:12px!important;border-radius:16px!important;min-width:0}
+ #notesGrid>div>div:first-child>div:first-child,#booksGrid>div>div:first-child>div:first-child,#pyqGrid>div>div:first-child>div:first-child{flex-wrap:wrap;gap:4px;margin-bottom:8px}
+ #notesGrid .rounded-lg,#booksGrid .rounded-lg,#pyqGrid .rounded-lg{font-size:10px!important;padding:2px 7px!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #notesGrid h3,#booksGrid h3,#pyqGrid h3{font-size:13px!important;line-height:1.3;margin-bottom:6px!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+ #notesGrid .line-clamp-3,#booksGrid .line-clamp-3,#pyqGrid .line-clamp-3,#notesGrid .nbx-meta,#booksGrid .nbx-meta,#pyqGrid .nbx-meta{display:none!important}
+ #notesGrid .nb-aiask,#booksGrid .nb-aiask,#pyqGrid .nb-aiask{font-size:10px!important;padding:5px 8px!important;width:100%;margin-bottom:8px!important;justify-content:center}
+ #notesGrid .text-\[10px\],#booksGrid .text-\[10px\],#pyqGrid .text-\[10px\]{gap:6px!important;margin-bottom:8px!important}
+ #notesGrid .text-\[10px\]>span:not(.nb-stat):not(.ml-auto),#booksGrid .text-\[10px\]>span:not(.nb-stat):not(.ml-auto),#pyqGrid .text-\[10px\]>span:not(.nb-stat):not(.ml-auto){display:none}
+ #notesGrid .pt-4,#booksGrid .pt-4,#pyqGrid .pt-4{padding-top:8px!important;flex-wrap:wrap}
+ #notesGrid .pt-4>span,#booksGrid .pt-4>span,#pyqGrid .pt-4>span{display:none}
+ #notesGrid .pt-4>div,#booksGrid .pt-4>div,#pyqGrid .pt-4>div{width:100%;gap:6px;display:flex}
+ #notesGrid .pt-4 button,#booksGrid .pt-4 button,#pyqGrid .pt-4 button,#notesGrid .pt-4 a,#booksGrid .pt-4 a,#pyqGrid .pt-4 a{flex:1;text-align:center;padding:8px 6px!important;font-size:11px!important;margin:0!important}
+}
+/* admin login: one clean full page */
+#adminLoginModal{background:linear-gradient(135deg,#eef2ff 0%,#f8fafc 55%,#ede9fe 100%)!important;z-index:2147483000!important;overflow:auto;padding:16px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#adminLoginModal:not(.hidden){display:flex!important;align-items:center;justify-content:center}
+#adminLoginModal>div{width:min(400px,100%)!important;max-width:400px!important;margin:auto;border-radius:22px!important;padding:26px 24px!important;box-shadow:0 20px 50px rgba(79,70,229,.18)!important}
+html.dark #adminLoginModal{background:linear-gradient(135deg,#0b1020,#111827)!important}
