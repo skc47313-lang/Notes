@@ -10,4 +10,340 @@
     ".read": "auth != null && auth.uid === $uid",
     ".write": "auth != null && (auth.uid === $uid || auth.token.email === '`+e+`')"
   }
-}`}};function Me(e){return Xe[e](c.email||"YOUR_ADMIN_EMAIL")}function re(e,t){e&&(e.innerHTML='<pre class="a-code">'+d(Me(t))+"</pre>")}m.copyRule=function(e){var t=Me(e);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){D("Rule copied \u2713")}).catch(function(){prompt("Copy this rule:",t)})},m.showRules=function(e){c.rulesShown=e,window.adminSwitchTab("settings")};function Ze(e){var t=p("adminPanel-settings"),a=c.email||"\u2026";t.innerHTML='<div class="a-two"><div class="a-stack"><section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-user-shield"></i> Admin account</h3></div><div class="a-row"><div class="tx"><b>'+d(a)+'</b><span>You are signed in as the site admin.</span></div><button class="a-btn" onclick="NBAdmin.resetPw()"><i class="fa-solid fa-key"></i>Send password reset</button></div><div class="a-row"><div class="tx"><b>Log out</b><span>Ends the admin session on this device.</span></div><button class="a-btn dng" onclick="NBAdmin.closeAll();adminLogout()"><i class="fa-solid fa-right-from-bracket"></i>Logout</button></div><div class="a-msg" id="aSetMsg"></div></section><section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-globe"></i> Website</h3></div><div class="a-row"><div class="tx"><b>Home hero slider</b><span>Edit slides, text, colours and buttons shown on the Home page.</span></div><button class="a-btn pri" onclick="NBAdmin.hero()"><i class="fa-solid fa-wand-magic-sparkles"></i>Customize Hero</button></div><div class="a-row"><div class="tx"><b>Open the website</b><span>Closes the dashboard. You stay logged in.</span></div><button class="a-btn" onclick="closeAdminDashboard()"><i class="fa-solid fa-arrow-up-right-from-square"></i>View website</button></div><div class="a-row"><div class="tx"><b>Refresh data</b><span>Reload notes, messages and private items from Firebase.</span></div><button class="a-btn" id="aRefBtn" onclick="NBAdmin.refresh()"><i class="fa-solid fa-rotate"></i>Refresh</button></div></section></div><div class="a-stack"><section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-database"></i> Data &amp; backup</h3></div><div class="a-row"><div class="tx"><b>Download backup (JSON)</b><span>All note details, categories and messages ('+R(e).length+" items, "+(e.msgs||[]).length+` messages). Files themselves are not included.</span></div><button class="a-btn" onclick="NBAdmin.backup()"><i class="fa-solid fa-download"></i>Download</button></div><div class="a-row"><div class="tx"><b>Clear offline cache</b><span>If the site looks old on this device, this removes saved copies and reloads.</span></div><button class="a-btn" onclick="NBAdmin.clearCache()"><i class="fa-solid fa-broom"></i>Clear &amp; reload</button></div></section><section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-shield-halved"></i> Firebase rules</h3></div><div class="a-row"><div class="tx"><b>Private items &amp; Safe folder</b><span>Rules that keep private material visible to you only.</span></div><button class="a-btn" onclick="openRulesHelp()"><i class="fa-solid fa-lock"></i>Show</button></div><div class="a-row"><div class="tx"><b>Visit analytics</b><span>Lets the site count daily visits for the Analytics chart.</span></div><button class="a-btn" onclick="NBAdmin.toggleRule('daily')"><i class="fa-solid fa-chart-line"></i>`+(c.rulesShown==="daily"?"Hide":"Show")+"</button></div>"+(c.rulesShown==="daily"?`<div id="aRuleDaily"></div><button class="a-btn pri sm" onclick="NBAdmin.copyRule('daily')"><i class="fa-regular fa-copy"></i>Copy rule</button>`:"")+`<div class="a-row"><div class="tx"><b>Users list</b><span>Lets only you read the list of registered students.</span></div><button class="a-btn" onclick="NBAdmin.toggleRule('users')"><i class="fa-solid fa-users"></i>`+(c.rulesShown==="users"?"Hide":"Show")+"</button></div>"+(c.rulesShown==="users"?`<div id="aRuleUsers"></div><button class="a-btn pri sm" onclick="NBAdmin.copyRule('users')"><i class="fa-regular fa-copy"></i>Copy rule</button>`:"")+"</section></div></div>",c.rulesShown==="daily"&&re(p("aRuleDaily"),"daily"),c.rulesShown==="users"&&re(p("aRuleUsers"),"users")}m.toggleRule=function(e){c.rulesShown=c.rulesShown===e?!1:e,M()},m.resetPw=async function(){var e=p("aSetMsg");e.className="a-msg",e.textContent="Sending\u2026";try{var t=await window.NBA.resetPassword();e.className="a-msg ok",e.textContent="Reset link sent to "+t+". Check the inbox."}catch(a){e.className="a-msg err",e.textContent="Could not send: "+(a&&(a.code||a.message)||a)}},m.refresh=async function(){var e=p("aRefBtn");e&&(e.disabled=!0,e.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i>Refreshing');try{await window.NBA.refresh(),te(!0),g.state="idle",D("Data refreshed \u2713")}catch{D("Refresh failed")}e&&(e.disabled=!1,e.innerHTML='<i class="fa-solid fa-rotate"></i>Refresh')},m.backup=function(){var e=c.ctx,t=function(r){var l={};return Object.keys(r).forEach(function(o){o!=="fileData"&&(l[o]=r[o])}),l},a={exportedAt:new Date().toISOString(),site:"Notes Bazar",items:e.items.map(t),privateItems:e.priv.map(t),messages:e.msgs,stats:e.stats},s=new Blob([JSON.stringify(a,null,2)],{type:"application/json"}),i=document.createElement("a");i.href=URL.createObjectURL(s),i.download="notes-bazar-backup-"+V(new Date)+".json",document.body.appendChild(i),i.click(),i.remove(),setTimeout(function(){URL.revokeObjectURL(i.href)},4e3),D("Backup downloaded \u2713")},m.clearCache=async function(){if(confirm("Remove saved copies of the site on this device and reload?")){try{if(window.caches){var e=await caches.keys();await Promise.all(e.map(function(a){return caches.delete(a)}))}if(navigator.serviceWorker){var t=await navigator.serviceWorker.getRegistrations();await Promise.all(t.map(function(a){return a.unregister()}))}}catch{}location.reload()}};var le=[["default","Indigo","#6366f1","#7c3aed"],["blue","Blue","#2563eb","#1d4ed8"],["emerald","Emerald","#059669","#10b981"],["sunset","Sunset","#ea580c","#f97316"]],et=[["night","#0f172a"],["navy","#172554"],["forest","#052e16"],["wine","#4c0519"],["sunrise","linear-gradient(135deg,#fde68a,#fca5a5,#c4b5fd)"],["ocean","linear-gradient(135deg,#0ea5e9,#6366f1,#8b5cf6)"],["mint","linear-gradient(135deg,#a7f3d0,#bae6fd)"],["dusk","linear-gradient(160deg,#1e1b4b,#7c3aed 60%,#ec4899)"]];function ce(){return window.NBLayout&&NBLayout.state?NBLayout.state():{acc:null,bg:null}}function tt(){var e=ce().acc;if(!e)return"";var t=le.filter(function(a){return a[2]===e.p})[0];return t?t[0]:"custom"}function Se(){var e=ce().acc;if(e)return e.p;var t=(getComputedStyle(document.documentElement).getPropertyValue("--theme-primary")||"").trim();return/^#[0-9a-f]{6}$/i.test(t)?t:"#6366f1"}var Le='<button type="button" class="a-btn pri" data-lx-pub onclick="NBLayout.publish()" style="margin-top:12px"><i class="fa-solid fa-cloud-arrow-up"></i><span>Publish to all students</span></button><p class="a-note" style="margin:8px 0 0;background:var(--a-hover);border-color:var(--a-line);color:var(--a-mute)">Changes show here first. Press Publish so every student sees them on phone and PC.</p>';function at(e){return'<section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-palette"></i> Accent colour</h3><button class="a-btn sm" onclick="NBAdmin.accent(null)"><i class="fa-solid fa-rotate-left"></i>Layout default</button></div><div class="a-sw">'+le.map(function(t){return'<button type="button" class="'+(e===t[0]?"on":"")+`" onclick="NBAdmin.accent('`+t[0]+`')" aria-pressed="`+(e===t[0])+'"><i style="background:linear-gradient(135deg,'+t[2]+","+t[3]+')"></i>'+t[1]+"</button>"}).join("")+'</div><div class="a-cust'+(e==="custom"?" on":"")+'"><label for="lxAccC"><i class="fa-solid fa-eye-dropper"></i> Custom accent colour</label><input type="color" id="lxAccC" value="'+Se()+'" oninput="NBAdmin.accentLive(this.value)" onchange="NBAdmin.accentDone()" aria-label="Custom accent colour"><code id="lxAccV">'+Se()+"</code></div>"+Le+"</section>"}function st(){var e=ce().bg||{},t=e.c||"#eef2ff",a=e.c2||"#fce7f3";return'<section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-image"></i> Website background</h3><button class="a-btn sm" onclick="NBAdmin.bg(null)"><i class="fa-solid fa-rotate-left"></i>Reset</button></div><div class="a-sw bg">'+et.map(function(s){return`<button type="button" onclick="NBAdmin.bg('`+s[0]+`')" title="`+s[0]+'"><i style="background:'+s[1]+'"></i>'+s[0].charAt(0).toUpperCase()+s[0].slice(1)+"</button>"}).join("")+'</div><div class="a-cust'+(e.c?" on":"")+'"><label for="lxBg1"><i class="fa-solid fa-fill-drip"></i> Custom background colour</label><input type="color" id="lxBg1" value="'+t+'" oninput="NBAdmin.bgLive()" aria-label="Custom background colour"><label class="a-chk"><input type="checkbox" id="lxBgG"'+(e.c2?" checked":"")+' onchange="NBAdmin.bgLive()"> Gradient</label><input type="color" id="lxBg2" value="'+a+'" oninput="NBAdmin.bgLive()" aria-label="Second colour"'+(e.c2?"":" disabled")+"></div>"+Le+"</section>"}function it(){var e=document.documentElement.classList.contains("dark"),t=tt();p("adminPanel-appearance").innerHTML='<div class="a-hero-card" style="margin-bottom:18px"><div class="tx"><b><i class="fa-solid fa-wand-magic-sparkles"></i> Home hero slider</b><p>The big banner on the Home page. Add, reorder or hide slides and change text, colours and buttons. Changes go live for everyone when you publish.</p></div><button class="a-btn-y" onclick="NBAdmin.hero()"><i class="fa-solid fa-pen-ruler"></i> Customize Hero</button></div>'+(window.NBFx?'<div style="margin-bottom:18px">'+NBFx.adminCard()+"</div>":"")+'<div class="a-two"><div class="a-stack"><section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-circle-half-stroke"></i> Mode</h3></div><div class="a-mode"><button class="'+(e?"":"on")+`" onclick="NBAdmin.mode('light')"><i class="fa-solid fa-sun"></i>Light</button><button class="`+(e?"on":"")+`" onclick="NBAdmin.mode('dark')"><i class="fa-solid fa-moon"></i>Dark</button></div><p class="a-note" style="background:var(--a-hover);border-color:var(--a-line);color:var(--a-mute)">Applies to the dashboard and the whole website on this device.</p></section>`+at(t)+'</div><div class="a-stack">'+st()+'<section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-table-columns"></i> Dashboard layout</h3></div><div class="a-row"><div class="tx"><b>Compact sidebar</b><span>Show only icons in the sidebar on large screens.</span></div><button type="button" class="a-toggle" role="switch" aria-checked="'+c.compact+'" aria-label="Compact sidebar" onclick="NBAdmin.compact()"></button></div></section></div></div>'}m.mode=function(e){window.setMode&&window.setMode(e),M()},m.accent=function(e){if(window.NBLayout){var t=le.filter(function(a){return a[0]===e})[0];e==null||!t?NBLayout.setAccent(null):NBLayout.setAccent(t[2],t[3]),M()}},m.accentLive=function(e){window.NBLayout&&NBLayout.setAccent(e);var t=p("lxAccV");t&&(t.textContent=e)},m.accentDone=function(){M()},m.bg=function(e){window.NBLayout&&(NBLayout.setBg(e==null?null:{k:e}),D(e==null?"Background reset (publish to apply for everyone)":"Background changed. Publish to show it to everyone."),M())},m.bgLive=function(){if(window.NBLayout){var e=p("lxBgG"),t=p("lxBg2");t.disabled=!e.checked,NBLayout.setBg({c:p("lxBg1").value,c2:e.checked?t.value:""})}},m.compact=function(){c.compact=!c.compact,J("nb_adm_compact",c.compact?"1":"0"),M()};function nt(e){var t=ue(e).sort(function(r,l){return(l.createdAt||0)-(r.createdAt||0)}),a={support:["fa-headset","c-teal","Support"],complain:["fa-circle-exclamation","c-rose","Complaint"],wish:["fa-lightbulb","c-purple","Request"]},s=t.map(function(r){var l=a[r.type]||a.support,o=String(r.message||"").replace(/^\[[^\]]*\]\s*/,"");return'<div class="a-user"><span class="av '+l[1]+'" style="background:var(--fb);color:var(--fc)"><i class="fa-solid '+l[0]+'"></i></span><div class="tx"><b>'+d(l[2])+" &middot; "+d(r.name||"Anonymous")+'</b><span title="'+d(o)+'">'+d(o)+'</span></div><div class="meta"><span>'+d(U(r.createdAt))+'</span></div><button class="a-btn pri sm" onclick="openReplyModal('+S(r.id)+')"><i class="fa-solid fa-reply"></i>Reply</button></div>'}).join(""),i=we(e).slice(0,30);p("adminPanel-notifications").innerHTML='<div class="a-two"><section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-bell"></i> Awaiting your reply <span class="a-pill c-amber">'+t.length+"</span></h3></div>"+(s||'<div class="a-empty"><i class="fa-regular fa-circle-check"></i>All messages have been answered \u{1F389}</div>')+'</section><section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-wave-square"></i> Recent activity</h3></div>'+(i.length?'<ol class="a-feed">'+i.map(ke).join("")+"</ol>":'<div class="a-empty"><i class="fa-regular fa-clock"></i>Nothing has happened yet.</div>')+"</section></div>"}function M(){c.ctx&&p("adminDashboardModal")&&!p("adminDashboardModal").classList.contains("hidden")&&m.render(c.tab,window.NBA.ctx())}m.render=function(e,t){if(p("aNav")){var a=e!==c.tab;c.tab=e,c.ctx=t,a&&(E(),m.drawer(!1)),Ve(t),Oe(),Pe(t),(e==="overview"||e==="analytics"||e==="users")&&te(!1),(e==="overview"||e==="users")&&g.state==="idle"&&se(),(e==="overview"||e==="analytics")&&(t.statsLoaded||window.NBA.ensureStats().catch(function(){})),e==="overview"?ze(t):e==="categories"?Ye(t):e==="users"?Ge(t):e==="community"?window.NBCommunity&&window.NBCommunity.adminRender(p("adminPanel-community")):e==="analytics"?$e(t):e==="settings"?Ze(t):e==="appearance"?it():e==="notifications"?nt(t):e==="verify"?Je(t):e==="audit"?Be():e==="folders"?window.NBFolders&&window.NBFolders.adminRender(p("adminPanel-folders")):e==="contrib"?window.NBContrib&&window.NBContrib.adminRender(p("adminPanel-contrib")):e==="devices"?window.NBGuard&&window.NBGuard.adminRender(p("adminPanel-devices")):e==="sources"&&(window.NBSources?window.NBSources.adminRender(p("adminPanel-sources")):p("adminPanel-sources").innerHTML='<div class="a-empty"><i class="fa-solid fa-spinner fa-spin"></i>Loading\u2026</div>')}},m.go=function(e){window.adminSwitchTab(e)},m.setRange=function(e){c.range=e,M()},m.setMetric=function(e){c.metric=e,M()},m.setCat=function(e){c.catDim=e,M()},m.hero=function(){E(),m.drawer(!1),window.NB&&NB.openHeroEditor?NB.openHeroEditor():D("Hero editor is still loading, try again in a moment.")},m.drawer=function(e){var t=p("aApp");t&&t.classList.toggle("drawer",!!e)},m.burger=function(){window.matchMedia("(max-width:1023px)").matches?m.drawer(!p("aApp").classList.contains("drawer")):m.compact()};function E(){document.querySelectorAll("#adminDashboardModal .a-pop").forEach(function(t){t.hidden=!0});var e=p("aAccBtn");e&&e.setAttribute("aria-expanded","false")}m.closeAll=function(){E(),m.drawer(!1)},m.menu=function(e,t){e.stopPropagation();var a=p(t),s=a&&!a.hidden;if(E(),a&&!s){a.hidden=!1,t==="aAccMenu"&&p("aAccBtn").setAttribute("aria-expanded","true");var i=a.querySelector("button");i&&e.detail===0&&i.focus()}},document.addEventListener("click",function(e){(!e.target.closest||!e.target.closest(".a-pop"))&&E()}),document.addEventListener("keydown",function(e){if(e.key==="Escape"){var t=p("adminDashboardModal");if(t&&!t.classList.contains("hidden")){var a=document.querySelector("#adminDashboardModal .a-pop:not([hidden])");(a||p("aApp").classList.contains("drawer"))&&(E(),m.drawer(!1),e.stopImmediatePropagation())}}},!0),window.addEventListener("resize",function(){var e=p("adminDashboardModal");!e||e.classList.contains("hidden")||(window.matchMedia("(max-width:1023px)").matches||m.drawer(!1),clearTimeout(m._rt),m._rt=setTimeout(function(){["admChart","anChart"].forEach(function(t){var a=p(t);a&&a.clientWidth&&M()})},120))})})();
+}`}};function Me(e){return Xe[e](c.email||"YOUR_ADMIN_EMAIL")}function re(e,t){e&&(e.innerHTML='<pre class="a-code">'+d(Me(t))+"</pre>")}m.copyRule=function(e){var t=Me(e);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){D("Rule copied \u2713")}).catch(function(){prompt("Copy this rule:",t)})},m.showRules=function(e){c.rulesShown=e,window.adminSwitchTab("settings")};function Ze(e){var t=p("adminPanel-settings"),a=c.email||"\u2026";t.innerHTML='<div class="a-two"><div class="a-stack"><section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-user-shield"></i> Admin account</h3></div><div class="a-row"><div class="tx"><b>'+d(a)+'</b><span>You are signed in as the site admin.</span></div><button class="a-btn" onclick="NBAdmin.resetPw()"><i class="fa-solid fa-key"></i>Send password reset</button></div><div class="a-row"><div class="tx"><b>Log out</b><span>Ends the admin session on this device.</span></div><button class="a-btn dng" onclick="NBAdmin.closeAll();adminLogout()"><i class="fa-solid fa-right-from-bracket"></i>Logout</button></div><div class="a-msg" id="aSetMsg"></div></section><section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-globe"></i> Website</h3></div><div class="a-row"><div class="tx"><b>Home hero slider</b><span>Edit slides, text, colours and buttons shown on the Home page.</span></div><button class="a-btn pri" onclick="NBAdmin.hero()"><i class="fa-solid fa-wand-magic-sparkles"></i>Customize Hero</button></div><div class="a-row"><div class="tx"><b>Open the website</b><span>Closes the dashboard. You stay logged in.</span></div><button class="a-btn" onclick="closeAdminDashboard()"><i class="fa-solid fa-arrow-up-right-from-square"></i>View website</button></div><div class="a-row"><div class="tx"><b>Refresh data</b><span>Reload notes, messages and private items from Firebase.</span></div><button class="a-btn" id="aRefBtn" onclick="NBAdmin.refresh()"><i class="fa-solid fa-rotate"></i>Refresh</button></div></section></div><div class="a-stack"><section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-database"></i> Data &amp; backup</h3></div><div class="a-row"><div class="tx"><b>Download backup (JSON)</b><span>All note details, categories and messages ('+R(e).length+" items, "+(e.msgs||[]).length+` messages). Files themselves are not included.</span></div><button class="a-btn" onclick="NBAdmin.backup()"><i class="fa-solid fa-download"></i>Download</button></div><div class="a-row"><div class="tx"><b>Clear offline cache</b><span>If the site looks old on this device, this removes saved copies and reloads.</span></div><button class="a-btn" onclick="NBAdmin.clearCache()"><i class="fa-solid fa-broom"></i>Clear &amp; reload</button></div></section><section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-shield-halved"></i> Firebase rules</h3></div><div class="a-row"><div class="tx"><b>Private items &amp; Safe folder</b><span>Rules that keep private material visible to you only.</span></div><button class="a-btn" onclick="openRulesHelp()"><i class="fa-solid fa-lock"></i>Show</button></div><div class="a-row"><div class="tx"><b>Visit analytics</b><span>Lets the site count daily visits for the Analytics chart.</span></div><button class="a-btn" onclick="NBAdmin.toggleRule('daily')"><i class="fa-solid fa-chart-line"></i>`+(c.rulesShown==="daily"?"Hide":"Show")+"</button></div>"+(c.rulesShown==="daily"?`<div id="aRuleDaily"></div><button class="a-btn pri sm" onclick="NBAdmin.copyRule('daily')"><i class="fa-regular fa-copy"></i>Copy rule</button>`:"")+`<div class="a-row"><div class="tx"><b>Users list</b><span>Lets only you read the list of registered students.</span></div><button class="a-btn" onclick="NBAdmin.toggleRule('users')"><i class="fa-solid fa-users"></i>`+(c.rulesShown==="users"?"Hide":"Show")+"</button></div>"+(c.rulesShown==="users"?`<div id="aRuleUsers"></div><button class="a-btn pri sm" onclick="NBAdmin.copyRule('users')"><i class="fa-regular fa-copy"></i>Copy rule</button>`:"")+"</section></div></div>",c.rulesShown==="daily"&&re(p("aRuleDaily"),"daily"),c.rulesShown==="users"&&re(p("aRuleUsers"),"users")}m.toggleRule=function(e){c.rulesShown=c.rulesShown===e?!1:e,M()},m.resetPw=async function(){var e=p("aSetMsg");e.className="a-msg",e.textContent="Sending\u2026";try{var t=await window.NBA.resetPassword();e.className="a-msg ok",e.textContent="Reset link sent to "+t+". Check the inbox."}catch(a){e.className="a-msg err",e.textContent="Could not send: "+(a&&(a.code||a.message)||a)}},m.refresh=async function(){var e=p("aRefBtn");e&&(e.disabled=!0,e.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i>Refreshing');try{await window.NBA.refresh(),te(!0),g.state="idle",D("Data refreshed \u2713")}catch{D("Refresh failed")}e&&(e.disabled=!1,e.innerHTML='<i class="fa-solid fa-rotate"></i>Refresh')},m.backup=function(){var e=c.ctx,t=function(r){var l={};return Object.keys(r).forEach(function(o){o!=="fileData"&&(l[o]=r[o])}),l},a={exportedAt:new Date().toISOString(),site:"Notes Bazar",items:e.items.map(t),privateItems:e.priv.map(t),messages:e.msgs,stats:e.stats},s=new Blob([JSON.stringify(a,null,2)],{type:"application/json"}),i=document.createElement("a");i.href=URL.createObjectURL(s),i.download="notes-bazar-backup-"+V(new Date)+".json",document.body.appendChild(i),i.click(),i.remove(),setTimeout(function(){URL.revokeObjectURL(i.href)},4e3),D("Backup downloaded \u2713")},m.clearCache=async function(){if(confirm("Remove saved copies of the site on this device and reload?")){try{if(window.caches){var e=await caches.keys();await Promise.all(e.map(function(a){return caches.delete(a)}))}if(navigator.serviceWorker){var t=await navigator.serviceWorker.getRegistrations();await Promise.all(t.map(function(a){return a.unregister()}))}}catch{}location.reload()}};var le=[["default","Indigo","#6366f1","#7c3aed"],["blue","Blue","#2563eb","#1d4ed8"],["emerald","Emerald","#059669","#10b981"],["sunset","Sunset","#ea580c","#f97316"]],et=[["night","#0f172a"],["navy","#172554"],["forest","#052e16"],["wine","#4c0519"],["sunrise","linear-gradient(135deg,#fde68a,#fca5a5,#c4b5fd)"],["ocean","linear-gradient(135deg,#0ea5e9,#6366f1,#8b5cf6)"],["mint","linear-gradient(135deg,#a7f3d0,#bae6fd)"],["dusk","linear-gradient(160deg,#1e1b4b,#7c3aed 60%,#ec4899)"]];function ce(){return window.NBLayout&&NBLayout.state?NBLayout.state():{acc:null,bg:null}}function tt(){var e=ce().acc;if(!e)return"";var t=le.filter(function(a){return a[2]===e.p})[0];return t?t[0]:"custom"}function Se(){var e=ce().acc;if(e)return e.p;var t=(getComputedStyle(document.documentElement).getPropertyValue("--theme-primary")||"").trim();return/^#[0-9a-f]{6}$/i.test(t)?t:"#6366f1"}var Le='<button type="button" class="a-btn pri" data-lx-pub onclick="NBLayout.publish()" style="margin-top:12px"><i class="fa-solid fa-cloud-arrow-up"></i><span>Publish to all students</span></button><p class="a-note" style="margin:8px 0 0;background:var(--a-hover);border-color:var(--a-line);color:var(--a-mute)">Changes show here first. Press Publish so every student sees them on phone and PC.</p>';function at(e){return'<section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-palette"></i> Accent colour</h3><button class="a-btn sm" onclick="NBAdmin.accent(null)"><i class="fa-solid fa-rotate-left"></i>Layout default</button></div><div class="a-sw">'+le.map(function(t){return'<button type="button" class="'+(e===t[0]?"on":"")+`" onclick="NBAdmin.accent('`+t[0]+`')" aria-pressed="`+(e===t[0])+'"><i style="background:linear-gradient(135deg,'+t[2]+","+t[3]+')"></i>'+t[1]+"</button>"}).join("")+'</div><div class="a-cust'+(e==="custom"?" on":"")+'"><label for="lxAccC"><i class="fa-solid fa-eye-dropper"></i> Custom accent colour</label><input type="color" id="lxAccC" value="'+Se()+'" oninput="NBAdmin.accentLive(this.value)" onchange="NBAdmin.accentDone()" aria-label="Custom accent colour"><code id="lxAccV">'+Se()+"</code></div>"+Le+"</section>"}function st(){var e=ce().bg||{},t=e.c||"#eef2ff",a=e.c2||"#fce7f3";return'<section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-image"></i> Website background</h3><button class="a-btn sm" onclick="NBAdmin.bg(null)"><i class="fa-solid fa-rotate-left"></i>Reset</button></div><div class="a-sw bg">'+et.map(function(s){return`<button type="button" onclick="NBAdmin.bg('`+s[0]+`')" title="`+s[0]+'"><i style="background:'+s[1]+'"></i>'+s[0].charAt(0).toUpperCase()+s[0].slice(1)+"</button>"}).join("")+'</div><div class="a-cust'+(e.c?" on":"")+'"><label for="lxBg1"><i class="fa-solid fa-fill-drip"></i> Custom background colour</label><input type="color" id="lxBg1" value="'+t+'" oninput="NBAdmin.bgLive()" aria-label="Custom background colour"><label class="a-chk"><input type="checkbox" id="lxBgG"'+(e.c2?" checked":"")+' onchange="NBAdmin.bgLive()"> Gradient</label><input type="color" id="lxBg2" value="'+a+'" oninput="NBAdmin.bgLive()" aria-label="Second colour"'+(e.c2?"":" disabled")+"></div>"+Le+"</section>"}function it(){var e=document.documentElement.classList.contains("dark"),t=tt();p("adminPanel-appearance").innerHTML='<div class="a-hero-card" style="margin-bottom:18px"><div class="tx"><b><i class="fa-solid fa-wand-magic-sparkles"></i> Home hero slider</b><p>The big banner on the Home page. Add, reorder or hide slides and change text, colours and buttons. Changes go live for everyone when you publish.</p></div><button class="a-btn-y" onclick="NBAdmin.hero()"><i class="fa-solid fa-pen-ruler"></i> Customize Hero</button></div>'+(window.NBFx?'<div style="margin-bottom:18px">'+NBFx.adminCard()+"</div>":"")+'<div class="a-two"><div class="a-stack"><section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-circle-half-stroke"></i> Mode</h3></div><div class="a-mode"><button class="'+(e?"":"on")+`" onclick="NBAdmin.mode('light')"><i class="fa-solid fa-sun"></i>Light</button><button class="`+(e?"on":"")+`" onclick="NBAdmin.mode('dark')"><i class="fa-solid fa-moon"></i>Dark</button></div><p class="a-note" style="background:var(--a-hover);border-color:var(--a-line);color:var(--a-mute)">Applies to the dashboard and the whole website on this device.</p></section>`+at(t)+'</div><div class="a-stack">'+st()+'<section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-table-columns"></i> Dashboard layout</h3></div><div class="a-row"><div class="tx"><b>Compact sidebar</b><span>Show only icons in the sidebar on large screens.</span></div><button type="button" class="a-toggle" role="switch" aria-checked="'+c.compact+'" aria-label="Compact sidebar" onclick="NBAdmin.compact()"></button></div></section></div></div>'}m.mode=function(e){window.setMode&&window.setMode(e),M()},m.accent=function(e){if(window.NBLayout){var t=le.filter(function(a){return a[0]===e})[0];e==null||!t?NBLayout.setAccent(null):NBLayout.setAccent(t[2],t[3]),M()}},m.accentLive=function(e){window.NBLayout&&NBLayout.setAccent(e);var t=p("lxAccV");t&&(t.textContent=e)},m.accentDone=function(){M()},m.bg=function(e){window.NBLayout&&(NBLayout.setBg(e==null?null:{k:e}),D(e==null?"Background reset (publish to apply for everyone)":"Background changed. Publish to show it to everyone."),M())},m.bgLive=function(){if(window.NBLayout){var e=p("lxBgG"),t=p("lxBg2");t.disabled=!e.checked,NBLayout.setBg({c:p("lxBg1").value,c2:e.checked?t.value:""})}},m.compact=function(){c.compact=!c.compact,J("nb_adm_compact",c.compact?"1":"0"),M()};function nt(e){var t=ue(e).sort(function(r,l){return(l.createdAt||0)-(r.createdAt||0)}),a={support:["fa-headset","c-teal","Support"],complain:["fa-circle-exclamation","c-rose","Complaint"],wish:["fa-lightbulb","c-purple","Request"]},s=t.map(function(r){var l=a[r.type]||a.support,o=String(r.message||"").replace(/^\[[^\]]*\]\s*/,"");return'<div class="a-user"><span class="av '+l[1]+'" style="background:var(--fb);color:var(--fc)"><i class="fa-solid '+l[0]+'"></i></span><div class="tx"><b>'+d(l[2])+" &middot; "+d(r.name||"Anonymous")+'</b><span title="'+d(o)+'">'+d(o)+'</span></div><div class="meta"><span>'+d(U(r.createdAt))+'</span></div><button class="a-btn pri sm" onclick="openReplyModal('+S(r.id)+')"><i class="fa-solid fa-reply"></i>Reply</button></div>'}).join(""),i=we(e).slice(0,30);p("adminPanel-notifications").innerHTML='<div class="a-two"><section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-bell"></i> Awaiting your reply <span class="a-pill c-amber">'+t.length+"</span></h3></div>"+(s||'<div class="a-empty"><i class="fa-regular fa-circle-check"></i>All messages have been answered \u{1F389}</div>')+'</section><section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-wave-square"></i> Recent activity</h3></div>'+(i.length?'<ol class="a-feed">'+i.map(ke).join("")+"</ol>":'<div class="a-empty"><i class="fa-regular fa-clock"></i>Nothing has happened yet.</div>')+"</section></div>"}function M(){c.ctx&&p("adminDashboardModal")&&!p("adminDashboardModal").classList.contains("hidden")&&m.render(c.tab,window.NBA.ctx())}m.render=function(e,t){if(p("aNav")){var a=e!==c.tab;c.tab=e,c.ctx=t,a&&(E(),m.drawer(!1)),Ve(t),Oe(),Pe(t),(e==="overview"||e==="analytics"||e==="users")&&te(!1),(e==="overview"||e==="users")&&g.state==="idle"&&se(),(e==="overview"||e==="analytics")&&(t.statsLoaded||window.NBA.ensureStats().catch(function(){})),e==="overview"?ze(t):e==="categories"?Ye(t):e==="users"?Ge(t):e==="community"?window.NBCommunity&&window.NBCommunity.adminRender(p("adminPanel-community")):e==="analytics"?$e(t):e==="settings"?Ze(t):e==="appearance"?it():e==="notifications"?nt(t):e==="verify"?Je(t):e==="audit"?Be():e==="folders"?window.NBFolders&&window.NBFolders.adminRender(p("adminPanel-folders")):e==="contrib"?window.NBContrib&&window.NBContrib.adminRender(p("adminPanel-contrib")):e==="devices"?window.NBGuard&&window.NBGuard.adminRender():e==="sources"&&(window.NBSources?window.NBSources.adminRender(p("adminPanel-sources")):p("adminPanel-sources").innerHTML='<div class="a-empty"><i class="fa-solid fa-spinner fa-spin"></i>Loading\u2026</div>')}},m.go=function(e){window.adminSwitchTab(e)},m.setRange=function(e){c.range=e,M()},m.setMetric=function(e){c.metric=e,M()},m.setCat=function(e){c.catDim=e,M()},m.hero=function(){E(),m.drawer(!1),window.NB&&NB.openHeroEditor?NB.openHeroEditor():D("Hero editor is still loading, try again in a moment.")},m.drawer=function(e){var t=p("aApp");t&&t.classList.toggle("drawer",!!e)},m.burger=function(){window.matchMedia("(max-width:1023px)").matches?m.drawer(!p("aApp").classList.contains("drawer")):m.compact()};function E(){document.querySelectorAll("#adminDashboardModal .a-pop").forEach(function(t){t.hidden=!0});var e=p("aAccBtn");e&&e.setAttribute("aria-expanded","false")}m.closeAll=function(){E(),m.drawer(!1)},m.menu=function(e,t){e.stopPropagation();var a=p(t),s=a&&!a.hidden;if(E(),a&&!s){a.hidden=!1,t==="aAccMenu"&&p("aAccBtn").setAttribute("aria-expanded","true");var i=a.querySelector("button");i&&e.detail===0&&i.focus()}},document.addEventListener("click",function(e){(!e.target.closest||!e.target.closest(".a-pop"))&&E()}),document.addEventListener("keydown",function(e){if(e.key==="Escape"){var t=p("adminDashboardModal");if(t&&!t.classList.contains("hidden")){var a=document.querySelector("#adminDashboardModal .a-pop:not([hidden])");(a||p("aApp").classList.contains("drawer"))&&(E(),m.drawer(!1),e.stopImmediatePropagation())}}},!0),window.addEventListener("resize",function(){var e=p("adminDashboardModal");!e||e.classList.contains("hidden")||(window.matchMedia("(max-width:1023px)").matches||m.drawer(!1),clearTimeout(m._rt),m._rt=setTimeout(function(){["admChart","anChart"].forEach(function(t){var a=p(t);a&&a.clientWidth&&M()})},120))})})();
+
+/*NBGUARD:START*/
+/* Notes Bazar - admin login protection (no Cloud Functions needed).
+ *  1. Wrong-login limit: 3 wrong admin logins per device per day. Correct login = unlimited. Next day it resets.
+ *  2. Login devices: every admin login is recorded (device, time, last seen). The admin can log any other device out
+ *     and clear the history (page: Admin > Login Devices).
+ *  3. Auto log-out: if the admin LEAVES the site (closes the tab / browser, presses Back) and does not return
+ *     within 1 minute, the admin is logged out on that device. Switching to another tab while this page stays open is
+ *     NOT leaving - the session stays active (uploads from Drive etc. keep working).
+ *  4. New-device alert: when another device logs in as admin, every other open admin device shows a banner
+ *     (It's me / Log out that device).
+ *  5. Login history older than 30 days is deleted automatically by the admin's browser.
+ *
+ * HONEST LIMITS (also shown in the admin page):
+ *  - Counters and device checks run in the browser. A person who clears site data resets the wrong-login counter on THEIR
+ *    device; Firebase Authentication still applies its own server-side throttling to wrong passwords.
+ *  - "Log out this device" signs the other browser out of the dashboard within ~15 seconds. Without Admin SDK / Cloud Functions
+ *    the old Firebase token itself cannot be cancelled; it expires on its own (about 1 hour). Change the admin password
+ *    if a device was stolen. */
+(function (root) {
+  'use strict';
+  var DAY = 86400000, DAY_KEY = 'nbag_fail', MAX_FAIL = 3, AWAY_MS = 60000, STALE_MS = 150000, BEAT_MS = 15000, LIVE_MS = 150000, KEEP_DAYS = 30;
+
+  /* ---------- pure helpers (unit tested) ---------- */
+  function dayKey(now) { var d = new Date(now); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function readFail(st, now) {
+    var best = 0, today = dayKey(now);
+    [st.get(DAY_KEY), st.getCookie && st.getCookie(DAY_KEY)].forEach(function (raw) {
+      try { var v = typeof raw === 'string' ? JSON.parse(raw) : raw; if (v && v.d === today && v.n > best) best = v.n | 0; } catch (e) {}
+    });
+    return best;
+  }
+  function limitState(st, now) { var n = readFail(st, now); return { n: n, blocked: n >= MAX_FAIL, left: Math.max(0, MAX_FAIL - n) }; }
+  function addFail(st, now) { var v = JSON.stringify({ d: dayKey(now), n: readFail(st, now) + 1 }); st.set(DAY_KEY, v); st.setCookie && st.setCookie(DAY_KEY, v, now); return limitState(st, now); }
+  function clearFail(st) { st.remove(DAY_KEY); st.delCookie && st.delCookie(DAY_KEY); }
+  function parseDevice(ua) {
+    ua = String(ua || '');
+    var os = /Windows/i.test(ua) ? 'Windows' : /Android/i.test(ua) ? 'Android' : /iPhone/i.test(ua) ? 'iPhone' : /iPad/i.test(ua) ? 'iPad' : /Mac OS X|Macintosh/i.test(ua) ? 'Mac' : /CrOS/i.test(ua) ? 'Chromebook' : /Linux/i.test(ua) ? 'Linux' : 'Unknown device';
+    var br = /Edg\//i.test(ua) ? 'Edge' : /OPR\/|Opera/i.test(ua) ? 'Opera' : /SamsungBrowser/i.test(ua) ? 'Samsung Internet' : /Firefox|FxiOS/i.test(ua) ? 'Firefox' : /CriOS|Chrome\//i.test(ua) ? 'Chrome' : /Safari\//i.test(ua) ? 'Safari' : 'Browser';
+    return br + ' on ' + os;
+  }
+  function status(rec, now) {
+    if (!rec) return 'gone';
+    if (rec.state === 'revoked') return 'revoked';
+    if (rec.state === 'timeout') return 'timeout';
+    if (rec.state === 'out') return 'out';
+    return now - (rec.seen || 0) <= LIVE_MS ? 'active' : 'idle';
+  }
+  /* history older than KEEP_DAYS (never the running session, never an active one) */
+  function oldIds(all, now, keepSid, days) {
+    var cut = now - (days || KEEP_DAYS) * DAY, out = [];
+    Object.keys(all || {}).forEach(function (k) {
+      var r = all[k]; if (!r || k === keepSid || status(r, now) === 'active') return;
+      var t = r.end || r.seen || r.start || 0; if (t < cut) out.push(k);
+    });
+    return out;
+  }
+  /* logins from OTHER devices that started after `ack` (the last one this device has acknowledged) */
+  function newDevices(all, myDev, ack, now) {
+    var out = [];
+    Object.keys(all || {}).forEach(function (k) {
+      var r = all[k]; if (!r || r.dev === myDev || r.state === 'revoked') return;
+      if ((r.start || 0) > (ack || 0) && (r.start || 0) <= now + 60000) out.push({ id: k, rec: r });
+    });
+    return out.sort(function (a, b) { return a.rec.start - b.rec.start; });
+  }
+  var api = { oldIds: oldIds, newDevices: newDevices, KEEP_DAYS: KEEP_DAYS, STALE_MS: STALE_MS, dayKey: dayKey, limitState: limitState, addFail: addFail, clearFail: clearFail, parseDevice: parseDevice, status: status, MAX_FAIL: MAX_FAIL, AWAY_MS: AWAY_MS, LIVE_MS: LIVE_MS };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
+  if (typeof document === 'undefined') return;
+
+  /* ---------- browser part ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    remove: function (k) { try { localStorage.removeItem(k); } catch (e) {} },
+    getCookie: function (k) { var m = document.cookie.match(new RegExp('(?:^|; )' + k + '=([^;]*)')); try { return m ? decodeURIComponent(m[1]) : null; } catch (e) { return null; } },
+    setCookie: function (k, v, now) { var e = new Date(now); e.setHours(23, 59, 59, 999); document.cookie = k + '=' + encodeURIComponent(v) + ';expires=' + e.toUTCString() + ';path=/;SameSite=Lax'; },
+    delCookie: function (k) { document.cookie = k + '=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;SameSite=Lax'; }
+  };
+  var rnd = function (n) { var s = ''; while (s.length < n) s += Math.random().toString(36).slice(2); return s.slice(0, n); };
+  var dev = store.get('nbag_dev'); if (!dev || !/^[A-Za-z0-9_-]{6,40}$/.test(dev)) { dev = rnd(14); store.set('nbag_dev', dev); }
+  var sid = store.get('nbag_sid') || '', started = false, ending = false, timers = {}, origLogout = null;
+  var isOn = function () { return store.get('nbag_on') === '1'; };
+  var BASE = 'notes_bazar_admin_sessions';
+
+  function db(method, path, body, keep) {
+    var A = window.NBA;
+    if (!A || !A.token) return Promise.reject(new Error('no-admin'));
+    return A.token().then(function (tok) {
+      if (!tok) throw new Error('no-token');
+      return fetch(A.dburl + '/' + path + '.json?auth=' + encodeURIComponent(tok), { method: method, body: body === undefined ? undefined : JSON.stringify(body), keepalive: !!keep });
+    }).then(function (r) {
+      if (r.status === 401 || r.status === 403) { var e = new Error('denied'); e.code = 'denied'; throw e; }
+      if (!r.ok) throw new Error('db ' + r.status);
+      return r.json().catch(function () { return null; });
+    });
+  }
+  function authReady() {
+    /* a persisted Firebase sign-in is restored a moment AFTER page load; wait for it before deciding anything */
+    var A = window.NBA; if (!A || !A.sdk) return Promise.resolve();
+    var p = A.sdk().then(function (s) {
+      var au = s && s.auth; if (!au) return;
+      if (au.authStateReady) return au.authStateReady();
+      if (s.onAuthStateChanged) return new Promise(function (res) { var un = s.onAuthStateChanged(au, function () { try { un(); } catch (e) {} res(); }); });
+    }).catch(function () {});
+    return Promise.race([p, new Promise(function (r) { setTimeout(r, 8000); })]);
+  }
+  function adminTok() {
+    /* true only when the CURRENT sign-in is an admin (not a student account) - so an auto log-out can never sign a student out */
+    var A = window.NBA; if (!A || !A.token) return Promise.resolve(false);
+    return authReady().then(function () { return A.token(); }).then(function (t) {
+      try { var p = JSON.parse(atob(String(t).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return !!p.email && !/@users\.notesbazar\.app$/i.test(p.email); } catch (e) { return false; }
+    }, function () { return false; });
+  }
+  function toast(m) { try { if (window.NB && NB.toast) return NB.toast(m, 6000); } catch (e) {} try { alert(m); } catch (e) {} }
+
+  /* ---------- 1. wrong-login limit ---------- */
+  var LIM_MSG = 'Too many wrong admin logins on this device today. Please try again tomorrow.';
+  function paintLimit() {
+    var st = limitState(store, Date.now()), btn = $('adminLoginBtn'), er = $('loginError');
+    if (btn) btn.disabled = st.blocked;
+    if (st.blocked && er) { er.textContent = LIM_MSG; er.classList.remove('hidden'); }
+    return st;
+  }
+  function hookLogin() {
+    if (typeof window.handleAdminLogin !== 'function' || window.handleAdminLogin.__g) return false;
+    var orig = window.handleAdminLogin, busy = false;
+    var wrapped = function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (busy) return Promise.resolve();
+      if (paintLimit().blocked) return Promise.resolve();
+      busy = true;
+      return Promise.resolve(orig.call(this, e)).then(function () {
+        var modal = $('adminLoginModal'), er = $('loginError'), open = modal && !modal.classList.contains('hidden');
+        var txt = er && !er.classList.contains('hidden') ? er.textContent.trim() : '';
+        if (!open) { clearFail(store); }
+        else if (txt && !/network|internet|connect|offline|too many|try again later/i.test(txt)) {
+          var st = addFail(store, Date.now());
+          if (st.blocked) { er.textContent = LIM_MSG; } else if (st.left === 1) { er.textContent = txt + ' (1 attempt left today on this device.)'; }
+          paintLimit();
+        }
+      }, function () {}).then(function () { busy = false; }, function () { busy = false; });
+    };
+    wrapped.__g = true; window.handleAdminLogin = wrapped;
+    var op = window.openAdminLogin;
+    if (typeof op === 'function' && !op.__g) { var w2 = function () { var r = op.apply(this, arguments); setTimeout(paintLimit, 30); return r; }; w2.__g = true; window.openAdminLogin = w2; }
+    return true;
+  }
+
+  /* ---------- 2. device sessions ---------- */
+  function newRec() { var ua = (navigator.userAgent || '').slice(0, 200), t = Date.now(); return { dev: dev, label: parseDevice(ua) + ' #' + dev.slice(0, 4).toUpperCase(), ua: ua, start: t, seen: t, state: 'active' }; }
+  function begin() {
+    if (!window.NBA || !window.NBA.token) return Promise.resolve();
+    var go = sid ? db('GET', BASE + '/' + sid).catch(function () { return null; }) : Promise.resolve(null);
+    return go.then(function (rec) {
+      if (!rec || rec.state !== 'active' || rec.dev !== dev) {
+        sid = 'S' + Date.now().toString(36) + rnd(6); store.set('nbag_sid', sid);
+        if (!+store.get('nbag_ack')) store.set('nbag_ack', String(Date.now())); /* logins before this one are not "new" for this device */
+        return db('PUT', BASE + '/' + sid, newRec());
+      }
+      return db('PATCH', BASE + '/' + sid, { seen: Date.now() });
+    });
+  }
+  function ticker() { store.set('nbag_last', String(Date.now())); store.remove('nbag_away'); } /* a live page is never "away" */
+  function start() {
+    if (started || ending) return;
+    started = true; store.set('nbag_on', '1'); ticker(); store.remove('nbag_away');
+    clearInterval(timers.last); timers.last = setInterval(ticker, 5000);
+    begin().then(function () { clearInterval(timers.beat); timers.beat = setInterval(beat, BEAT_MS); beat(); }, function (e) {
+      if (e && e.code === 'denied') { started = false; } /* rules not published yet: the page still works, only the device list is empty */
+    });
+  }
+  var lastClean = 0;
+  function cleanOld(all) {
+    var now = Date.now(); if (now - lastClean < 6 * 3600000) return Promise.resolve(); lastClean = now;
+    var ids = oldIds(all, now, sid), upd = {}; if (!ids.length) return Promise.resolve();
+    ids.forEach(function (k) { upd[k] = null; });
+    return db('PATCH', BASE, upd).catch(function () {});
+  }
+  function beat() {
+    if (!sid || ending) return;
+    db('PATCH', BASE + '/' + sid, { seen: Date.now() }).then(function () { return db('GET', BASE); }).then(function (all) {
+      all = all || {}; var me = all[sid];
+      if (!me) { sid = ''; return begin().catch(function () {}); } /* record removed by "Clear history" - recreate quietly */
+      if (me.state === 'revoked') { forceLogout('revoked'); return; }
+      showAlerts(all); cleanOld(all);
+    }, function (e) { if (e && e.message === 'no-token') cleanup(); });
+  }
+  function cleanup() { clearInterval(timers.beat); clearInterval(timers.last); started = false; store.remove('nbag_on'); store.remove('nbag_last'); store.remove('nbag_away'); store.remove('nbag_sid'); sid = ''; }
+  function forceLogout(why) {
+    if (ending) return; ending = true;
+    var s = sid || store.get('nbag_sid') || '', state = why === 'revoked' ? 'revoked' : why === 'timeout' ? 'timeout' : 'out';
+    adminTok().then(function (isAdm) {
+      if (!isAdm) { cleanup(); ending = false; return; }
+      var p = s ? db('PATCH', BASE + '/' + s, { state: state, end: Date.now(), seen: Date.now(), why: why === 'timeout' ? 'away for 1 minute' : why === 'revoked' ? 'removed by admin' : 'logged out' }, true).catch(function () {}) : Promise.resolve();
+      return Promise.race([p, new Promise(function (r) { setTimeout(r, 1500); })]).then(function () {
+        cleanup();
+        var f = origLogout || window.adminLogout;
+        try { f && f(); } catch (e) {}
+        if (why === 'revoked') toast('This device was logged out by the admin from another device.');
+        else if (why === 'timeout') toast('Admin was logged out automatically (you left the site for more than 1 minute). Please log in again.');
+        ending = false;
+      });
+    });
+  }
+  function hookLogout() {
+    if (typeof window.adminLogout !== 'function' || window.adminLogout.__g) return false;
+    origLogout = window.adminLogout;
+    var w = function () { var self = this, args = arguments; if (ending) return; ending = true; var s = sid, p = s ? db('PATCH', BASE + '/' + s, { state: 'out', end: Date.now(), seen: Date.now() }, true).catch(function () {}) : Promise.resolve(); return Promise.race([p, new Promise(function (r) { setTimeout(r, 1200); })]).then(function () { cleanup(); ending = false; hideAlerts(); return origLogout.apply(self, args); }); };
+    w.__g = true; window.adminLogout = w; return true;
+  }
+  function hookDashboard() {
+    if (typeof window.openAdminDashboard !== 'function' || window.openAdminDashboard.__g) return false;
+    var o = window.openAdminDashboard, w = function () { var r = o.apply(this, arguments); try { start(); } catch (e) {} return r; }; w.__g = true; window.openAdminDashboard = w; return true;
+  }
+
+  /* ---------- 3. auto log-out: left the site (closed tab / Back) for 1 minute ---------- */
+  function awayCheck() {
+    if (!isOn()) return false;
+    var now = Date.now(), a = +store.get('nbag_away') || 0, l = +store.get('nbag_last') || 0;
+    if (a) return now - a >= AWAY_MS; /* the page was closed / left at time `a` */
+    return !!l && now - l >= STALE_MS; /* browser or phone killed the page without telling it */
+  }
+  window.addEventListener('pagehide', function () { if (isOn()) store.set('nbag_away', String(Date.now())); });
+  window.addEventListener('pageshow', function (ev) {
+    if (!ev.persisted || !isOn()) return; /* page came back from the Back/Forward cache */
+    var bad = awayCheck(); store.remove('nbag_away');
+    if (bad) forceLogout('timeout'); else { ticker(); beat(); }
+  });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && isOn() && sid) { ticker(); beat(); } }); /* just refresh; switching tabs never logs out */
+
+  /* ---------- 4. new-device alert ---------- */
+  var alertBox = null, dismissed = {};
+  function ack(t) { if (t > (+store.get('nbag_ack') || 0)) store.set('nbag_ack', String(t)); }
+  function hideAlerts() { if (alertBox && alertBox.parentNode) alertBox.parentNode.removeChild(alertBox); alertBox = null; }
+  function showAlerts(all) {
+    var list = newDevices(all, dev, +store.get('nbag_ack') || 0, Date.now()).filter(function (x) { return !dismissed[x.id]; });
+    if (!list.length) { hideAlerts(); return; }
+    if (!alertBox) {
+      alertBox = document.createElement('div'); alertBox.id = 'nbagAlert'; alertBox.setAttribute('role', 'alert');
+      alertBox.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483600;width:min(440px,calc(100vw - 24px));display:flex;flex-direction:column;gap:8px;font-family:inherit';
+      alertBox.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-aok],[data-aout]'); if (!b) return;
+        var id = (b.getAttribute('data-aok') || b.getAttribute('data-aout')), t = +b.getAttribute('data-at') || Date.now();
+        dismissed[id] = 1; ack(t);
+        if (b.hasAttribute('data-aout')) { db('PATCH', BASE + '/' + id, { state: 'revoked', end: Date.now(), why: 'removed by admin' }).then(function () { toast('That device was logged out.'); }, function () { toast('Could not log that device out. Check that the Database Rules are published.'); }); }
+        b.closest('.nbag-i').remove(); if (!alertBox.children.length) hideAlerts();
+      });
+      document.body.appendChild(alertBox);
+    }
+    alertBox.innerHTML = list.slice(0, 3).map(function (x) {
+      var r = x.rec, live = status(r, Date.now()) === 'active';
+      return '<div class="nbag-i" style="background:#fff;color:#0f172a;border:1px solid #fecaca;border-left:5px solid #dc2626;border-radius:14px;padding:12px 14px;box-shadow:0 12px 32px rgba(15,23,42,.28);font-size:13px;line-height:1.45">' +
+        '<b style="display:block;font-size:14px;margin-bottom:2px">&#9888; New admin login on another device</b>' +
+        esc(r.label || 'Unknown device') + ' &middot; ' + esc(when(r.start)) + (live ? '' : ' <i>(already logged out)</i>') +
+        '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" data-aok="' + esc(x.id) + '" data-at="' + (r.start || 0) + '" style="border:1px solid #cbd5e1;background:#f8fafc;border-radius:10px;padding:7px 12px;font-weight:600;cursor:pointer;color:#0f172a">It&rsquo;s me</button>' +
+        (live ? '<button type="button" data-aout="' + esc(x.id) + '" data-at="' + (r.start || 0) + '" style="border:0;background:#dc2626;color:#fff;border-radius:10px;padding:7px 12px;font-weight:700;cursor:pointer">Log out that device</button>' : '') + '</div></div>';
+    }).join('');
+  }
+
+  /* ---------- admin page: Login Devices ---------- */
+  var host = null, poll = null;
+  function when(t) { return t ? new Date(t).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-'; }
+  function ago(t) { var s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; }
+  var CHIP = { active: ['Active now', '#16a34a'], idle: ['Not active', '#d97706'], out: ['Logged out', '#64748b'], revoked: ['Removed by admin', '#dc2626'], timeout: ['Auto logged out (left the site 1 min)', '#64748b'] };
+  function panel() {
+    var el = $('adminPanel-devices'); if (el) return el;
+    var ref = $('adminPanel-folders') || $('adminPanel-contrib') || $('adminPanel-overview'); if (!ref || !ref.parentNode) return null;
+    el = document.createElement('div'); el.id = 'adminPanel-devices'; el.className = 'a-page'; ref.parentNode.appendChild(el); return el;
+  }
+  function render(el) {
+    el = el || panel(); if (el) host = el; el = host; if (!el) return;
+    if (!el.__g) { el.__g = true; el.addEventListener('click', onClick); }
+    if (!el.innerHTML.trim()) el.innerHTML = '<section class="a-card"><div class="a-empty"><i class="fa-solid fa-spinner fa-spin"></i>Loading devices&hellip;</div></section>';
+    db('GET', BASE).then(function (all) {
+      cleanOld(all || {}); showAlerts(all || {});
+      var list = Object.keys(all || {}).map(function (k) { var r = all[k]; r.id = k; return r; }).sort(function (a, b) { return (b.seen || 0) - (a.seen || 0); });
+      var now = Date.now(), live = list.filter(function (r) { return status(r, now) === 'active'; }), dead = list.filter(function (r) { return status(r, now) !== 'active'; });
+      var lim = limitState(store, now);
+      function row(r) {
+        var st = status(r, now), c = CHIP[st] || CHIP.out, me = r.id === sid;
+        return '<div class="a-row" style="align-items:center;gap:10px;flex-wrap:wrap"><div class="tx" style="flex:1;min-width:180px"><b>' + esc(r.label || 'Device') + (me ? ' <span style="font-size:11px;background:#e0e7ff;color:#3730a3;border-radius:999px;padding:2px 8px;margin-left:6px">This device</span>' : '') + '</b>' +
+          '<span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + c[1] + ';margin-right:6px"></span>' + c[0] + ' · logged in ' + esc(when(r.start)) + ' · last seen ' + esc(ago(r.seen || r.start)) + (r.end ? ' · ended ' + esc(when(r.end)) : '') + '</span></div>' +
+          (st === 'active' && !me ? '<button class="a-btn" data-gout="' + esc(r.id) + '">Log out this device</button>' : '') + '</div>';
+      }
+      el.innerHTML = '<section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-laptop-code"></i> Devices logged in as admin</h3><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="a-btn" data-gall' + (live.filter(function (r) { return r.id !== sid; }).length ? '' : ' disabled') + '>Log out all other devices</button></div></div>' +
+        (live.length ? live.map(row).join('') : '<div class="a-empty"><i class="fa-solid fa-laptop"></i>No active admin device found.</div>') + '</section>' +
+        '<section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-clock-rotate-left"></i> Login history</h3><button class="a-btn" data-gclr' + (dead.length ? '' : ' disabled') + '>Clear history</button></div>' +
+        (dead.length ? dead.slice(0, 100).map(row).join('') : '<div class="a-empty"><i class="fa-solid fa-clock-rotate-left"></i>No older logins.</div>') + '</section>' +
+        '<section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-shield-halved"></i> Rules in force</h3></div><div style="padding:0 16px 14px;font-size:13px;line-height:1.6;color:var(--a-mute)">' +
+        '• Wrong admin logins: ' + lim.n + ' of ' + MAX_FAIL + ' used on this device today. After 3 wrong tries this device must wait until tomorrow. A correct login never counts.<br>' +
+        '• While the site is open (even if you look at another tab) you stay logged in. If you close the tab / browser or press Back and do not return within 1 minute, admin is logged out on that device.<br>' +
+        '• When a NEW device logs in as admin, a red alert appears on your other open admin devices (It&rsquo;s me / Log out that device).<br>' +
+        '• Login history older than ' + KEEP_DAYS + ' days is deleted automatically.<br>' +
+        '• “Log out this device” signs the other browser out within about 15 seconds. The old Firebase token itself can not be cancelled without Cloud Functions; it expires on its own (about 1 hour). If a device is lost, also change the admin password.<br>' +
+        '• Counters run in the browser; clearing site data resets the counter on that device, but Firebase Authentication still limits wrong passwords on its own server.</div></section>';
+    }, function (e) {
+      el.innerHTML = '<section class="a-card"><div class="a-empty"><i class="fa-solid fa-lock"></i>' + (e && e.code === 'denied' ? 'Not allowed. Publish the new Database Rules (database.rules.json) in Firebase first, then log out and log in as admin again.' : 'Could not load devices. Please log in again.') + '</div></section>';
+    });
+    clearInterval(poll); poll = setInterval(function () { if (host && host.isConnected && !host.classList.contains('hidden') && !document.hidden) render(host); else if (!host || !host.isConnected) clearInterval(poll); }, 15000);
+  }
+  function onClick(e) {
+    var b = e.target.closest('[data-gout],[data-gall],[data-gclr]'); if (!b || b.disabled) return;
+    var done = function () { render(host); }, fail = function () { toast('Could not complete. Check that the new Database Rules are published.'); };
+    if (b.hasAttribute('data-gout')) { if (!confirm('Log out this device? It will be signed out of admin within about 15 seconds.')) return; db('PATCH', BASE + '/' + b.getAttribute('data-gout'), { state: 'revoked', end: Date.now(), why: 'removed by admin' }).then(done, fail); }
+    else if (b.hasAttribute('data-gall')) {
+      if (!confirm('Log out every other admin device?')) return;
+      db('GET', BASE).then(function (all) { var now = Date.now(), upd = {}; Object.keys(all || {}).forEach(function (k) { if (k !== sid && status(all[k], now) === 'active') { upd[k + '/state'] = 'revoked'; upd[k + '/end'] = now; upd[k + '/why'] = 'removed by admin'; } }); return db('PATCH', BASE, upd); }).then(done, fail);
+    } else {
+      if (!confirm('Clear the login history? Devices that are active now stay in the list.')) return;
+      db('GET', BASE).then(function (all) { var now = Date.now(), upd = {}; Object.keys(all || {}).forEach(function (k) { if (k !== sid && status(all[k], now) !== 'active') upd[k] = null; }); return Object.keys(upd).length ? db('PATCH', BASE, upd) : null; }).then(done, fail);
+    }
+  }
+  root.NBGuard = { adminRender: render, panel: panel, limit: function () { return limitState(store, Date.now()); }, _forceLogout: forceLogout, _beat: beat };
+
+  /* ---------- boot ---------- */
+  var tries = 0, iv = setInterval(function () {
+    tries++;
+    var a = hookLogin(), b = hookLogout(), c = hookDashboard();
+    if ((a && b && c) || tries > 60) {
+      clearInterval(iv);
+      if (isOn()) { if (awayCheck()) { forceLogout('timeout'); } else { start(); } }
+      else {
+        /* an admin sign-in that Firebase kept from an earlier visit, but this browser has no running admin session
+           (tab was closed, or it predates this protection): sign it out so the admin has to log in again */
+        adminTok().then(function (isAdm) {
+          if (!isAdm || isOn() || started || ending) return;
+          var f = origLogout || window.adminLogout; try { f && f(); } catch (e) {}
+        });
+      }
+    }
+  }, 250);
+})(typeof window !== 'undefined' ? window : this);
+/*NBGUARD:END*/

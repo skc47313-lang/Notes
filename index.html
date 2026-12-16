@@ -189,7 +189,7 @@
     </script>
     <script src="security-config.js?v=20261207a"></script>
     <script src="security.js?v=20261207a" defer></script>
-    <script type="module" src="app.js?v=20261215b"></script>
+    <script type="module" src="app.js?v=20261216a"></script>
     <script src="bseb-chapters.js?v=20261101e" defer></script>
     <script src="drive.js?v=20261213a" defer></script>
     <script src="sources.js?v=20261118a" defer></script>
@@ -198,20 +198,19 @@
     (function(){try{if(localStorage.getItem('nb_strict')==='0')window.nbStrict=false}catch(e){}
     fetch('https://notes-market-d309b-default-rtdb.firebaseio.com/notes_bazar_cfg/strict.json').then(function(r){return r.ok?r.json():null}).then(function(v){window.nbStrict=(v!==false);try{localStorage.setItem('nb_strict',v===false?'0':'1')}catch(e){}}).catch(function(){});})();
     </script>
-    <script src="contrib-admin.js?v=20261215d" defer></script>
+    <script src="contrib-admin.js?v=20261216a" defer></script>
     <script src="contrib-boot.js?v=20261215b" defer></script>
-    <script src="admin-guard.js?v=20261215d" defer></script>
-    <script src="folders-student.js?v=20261215c" defer></script>
+    <script src="folders-student.js?v=20261216a" defer></script>
     <script src="concept.js?v=20261207a" defer></script>
     <script src="resultcard.js?v=20261207a" defer></script>
     <script>try{localStorage.removeItem('nb_fab_xy');localStorage.removeItem('nb_fab_until')}catch(e){}</script>
-    <script src="extras.js?v=20261215b" defer></script>
+    <script src="extras.js?v=20261216a" defer></script>
     <script src="yt.js?v=20261201a" defer></script>
     <script src="fx.js?v=20261107b" defer></script>
     <script src="motion.js?v=20261107c" defer></script>
     <script src="fx2.js?v=20261207a" defer></script>
     <script src="plus.js?v=20261120c" defer></script>
-    <script src="admin.js?v=20261215d" defer></script>
+    <script src="admin.js?v=20261216a" defer></script>
     <script src="layouts.js?v=20261215b" defer></script>
     <script src="community.js?v=20261103d" defer></script>
     <script src="dash2.js?v=20261104b" defer></script>
@@ -228,7 +227,7 @@
     <link rel="stylesheet" href="community.css?v=20261103d">
     <link rel="stylesheet" href="dash2.css?v=20261104b">
     <link rel="stylesheet" href="planner.css?v=20261104e">
-    <link rel="stylesheet" href="classic.css?v=20261215b">
+    <link rel="stylesheet" href="classic.css?v=20261216a">
 </head>
 <body class="max-w-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-300 relative overflow-x-hidden">
 <noscript><div style="max-width:760px;margin:24px auto;padding:16px;font-family:system-ui,sans-serif;line-height:1.6"><h1>Notes Bazar &ndash; Class 1-12 Notes, Books &amp; PYQ</h1><p>Notes Bazar is a free student study hub with Class 1&ndash;12 notes, reference books and previous year questions (PYQ) in Science, Math, Hindi, English, SST and Maithili, plus tests, quizzes and an AI study helper. Please turn on JavaScript to use the site.</p><p><a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms &amp; Conditions</a></p></div></noscript>
@@ -1082,95 +1081,56 @@
     </div>
 
     <!-- Upload Item Modal with 1-12 Class & Science, Math, Hindi, English, SST, Maithili Subjects -->
-    <div id="uploadModal" dir="ltr" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div class="flex justify-between items-center">
-                <div><h3 class="font-extrabold text-lg"><i class="fa-solid fa-cloud-arrow-up dynamic-text mr-2"></i> Upload Study Material</h3><p class="text-[11px] text-slate-500 mt-0.5">Publish Notes, Books or PYQs to the cloud</p></div>
-                <button aria-label="Close" onclick="closeUploadModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+    <div id="uploadModal" dir="ltr" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-3 nbu-ov">
+        <div class="nbu-sheet" role="dialog" aria-label="Upload study material">
+            <div class="nbu-head">
+                <span class="nbu-ico"><i class="fa-solid fa-cloud-arrow-up"></i></span>
+                <div class="nbu-ht"><h3>Upload study material</h3><p>One file, or a whole book chapter by chapter</p></div>
+                <button type="button" aria-label="Close" onclick="closeUploadModal()" class="nbu-x"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <form id="uploadForm" onsubmit="handleUploadItem(event)" class="space-y-3 text-xs">
-                <div>
-                    <label class="block font-medium mb-1">Select Category / Page</label>
-                    <select id="uploadCategoryType" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 focus:outline-none font-semibold">
-                        <option value="note">Class Notes (Notes Page)</option>
-                        <option value="book">Reference Book (Books Page)</option>
-                        <option value="pyq">Previous Year Question (PYQ Page)</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block font-medium mb-1">Title</label>
-                    <input type="text" id="uploadTitle" required placeholder="e.g. Science Chapter 1 Notes" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 focus:outline-none">
-                </div>
-                <div>
-                    <label class="block font-medium mb-1">Chapter (optional)</label>
-                    <input type="text" id="uploadChapter" placeholder="e.g. Chapter 3 - Control and Coordination" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 focus:outline-none">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block font-medium mb-1">Class</label>
-                        <select id="uploadClass" onchange="handleClassChange()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 focus:outline-none">
-                            <option value="Class 1">Class 1</option>
-                            <option value="Class 2">Class 2</option>
-                            <option value="Class 3">Class 3</option>
-                            <option value="Class 4">Class 4</option>
-                            <option value="Class 5">Class 5</option>
-                            <option value="Class 6">Class 6</option>
-                            <option value="Class 7">Class 7</option>
-                            <option value="Class 8">Class 8</option>
-                            <option value="Class 9">Class 9</option>
-                            <option value="Class 10">Class 10</option>
-                            <option value="Class 11">Class 11</option>
-                            <option value="Class 12">Class 12</option>
-                            <option value="Other">Other</option>
-                        </select>
-                    </div>
-                    <div id="customClassDiv" class="hidden">
-                        <label class="block font-medium mb-1">Custom Class</label>
-                        <input type="text" id="uploadCustomClass" placeholder="Enter Class Name" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block font-medium mb-1">Subject</label>
-                        <select id="uploadSubject" onchange="handleSubjectChange()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 focus:outline-none">
-                            <option value="Science">Science</option>
-                            <option value="Math">Math</option>
-                            <option value="Hindi">Hindi</option>
-                            <option value="English">English</option>
-                            <option value="SST">SST</option>
-                            <option value="Maithili">Maithili</option>
-                            <option value="Other">Other</option>
-                        </select>
-                    </div>
-                    <div id="customSubjectDiv" class="hidden">
-                        <label class="block font-medium mb-1">Custom Subject</label>
-                        <input type="text" id="uploadCustomSubject" placeholder="Enter Subject Name" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 focus:outline-none">
-                    </div>
-                </div>
-                <div>
-                    <label class="block font-medium mb-1">Description</label>
-                    <textarea id="uploadDesc" rows="2" placeholder="Brief summary..." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 focus:outline-none"></textarea>
-                </div>
-                <div>
-                    <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl mb-2">
-                        <button type="button" id="tabFileBtn" onclick="switchUploadType('file')" class="flex-1 py-2 text-xs font-bold rounded-lg dynamic-btn text-white shadow">Upload File (PDF)</button>
-                        <button type="button" id="tabLinkBtn" onclick="switchUploadType('link')" class="flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-300">Google Drive Link</button>
+            <form id="uploadForm" onsubmit="NBUp.submit(event)" class="nbu-body">
+                <section class="nbu-sec">
+                    <div class="nbu-lbl"><i class="fa-solid fa-layer-group"></i> Page</div>
+                    <div class="nbu-seg" id="upTypeSeg"><button type="button" data-v="note"><i class="fa-solid fa-book-open"></i> Notes</button><button type="button" data-v="book"><i class="fa-solid fa-book"></i> Books</button><button type="button" data-v="pyq"><i class="fa-solid fa-file-circle-question"></i> PYQ</button></div>
+                    <select id="uploadCategoryType" class="hidden" tabindex="-1" aria-hidden="true"><option value="note">Class Notes</option><option value="book">Reference Book</option><option value="pyq">Previous Year Question</option></select>
+                </section>
+                <section class="nbu-sec nbu-g2">
+                    <div><label class="nbu-lbl" for="uploadClass">Class</label><select id="uploadClass" onchange="handleClassChange()" class="nbu-in"><option value="Class 1">Class 1</option><option value="Class 2">Class 2</option><option value="Class 3">Class 3</option><option value="Class 4">Class 4</option><option value="Class 5">Class 5</option><option value="Class 6">Class 6</option><option value="Class 7">Class 7</option><option value="Class 8">Class 8</option><option value="Class 9">Class 9</option><option value="Class 10">Class 10</option><option value="Class 11">Class 11</option><option value="Class 12">Class 12</option><option value="Other">Other</option></select></div>
+                    <div><label class="nbu-lbl" for="uploadSubject">Subject</label><select id="uploadSubject" onchange="handleSubjectChange()" class="nbu-in"><option value="Science">Science</option><option value="Math">Math</option><option value="Hindi">Hindi</option><option value="English">English</option><option value="SST">SST</option><option value="Maithili">Maithili</option><option value="Other">Other</option></select></div>
+                    <div id="customClassDiv" class="hidden"><label class="nbu-lbl" for="uploadCustomClass">Custom class</label><input type="text" id="uploadCustomClass" placeholder="Enter class name" class="nbu-in"></div>
+                    <div id="customSubjectDiv" class="hidden"><label class="nbu-lbl" for="uploadCustomSubject">Custom subject</label><input type="text" id="uploadCustomSubject" placeholder="Enter subject name" class="nbu-in"></div>
+                </section>
+                <section class="nbu-sec"><div id="upFolderHost"></div></section>
+                <section class="nbu-sec">
+                    <div class="nbu-tabs">
+                        <button type="button" id="tabFileBtn" onclick="switchUploadType('file')" class="nbu-tab on"><i class="fa-solid fa-file-pdf"></i> Upload files</button>
+                        <button type="button" id="tabLinkBtn" onclick="switchUploadType('link')" class="nbu-tab"><i class="fa-brands fa-google-drive"></i> Google Drive link</button>
                     </div>
                     <div id="fileUploadSection">
-                        <input type="file" id="uploadFile" accept=".pdf,.doc,.docx,.ppt" onchange="handleFileSelect(event)" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
-                        <p class="text-[10px] text-slate-400 mt-1">Max file size: 7MB</p>
+                        <label class="nbu-drop" id="upDrop" for="uploadFile"><i class="fa-solid fa-cloud-arrow-up"></i><b>Drop files here or tap to choose</b><span>You can select many PDFs at once (e.g. all chapters). Max 7 MB each.</span></label>
+                        <input type="file" id="uploadFile" multiple accept=".pdf,.doc,.docx,.ppt" class="hidden">
+                        <div id="upList" class="nbu-list"></div>
                     </div>
-                    <div id="linkUploadSection" class="hidden">
-                        <input type="url" id="uploadLink" placeholder="https://drive.google.com/..." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
-                    </div>
-                </div>
-                <div>
-                    <label class="block font-medium mb-1">Visibility (who can see this?)</label>
+                    <div id="linkUploadSection" class="hidden"><input type="url" id="uploadLink" placeholder="https://drive.google.com/..." class="nbu-in"></div>
+                </section>
+                <section class="nbu-sec nbu-g1" id="upTitleSec">
+                    <div><label class="nbu-lbl" for="uploadTitle">Title</label><input type="text" id="uploadTitle" required placeholder="e.g. Science Chapter 1 Notes" class="nbu-in"></div>
+                    <div id="upChapWrap"><label class="nbu-lbl" for="uploadChapter">Chapter <small>(optional)</small></label><input type="text" id="uploadChapter" placeholder="e.g. Chapter 3 - Control and Coordination" class="nbu-in"></div>
+                    <div><label class="nbu-lbl" for="uploadDesc">Description <small>(optional)</small></label><textarea id="uploadDesc" rows="2" placeholder="Brief summary..." class="nbu-in"></textarea></div>
+                </section>
+                <section class="nbu-sec">
+                    <div class="nbu-lbl"><i class="fa-solid fa-eye"></i> Who can see this?</div>
                     <div class="grid grid-cols-2 gap-2">
                         <button type="button" id="vis-upload-public" onclick="setVis('upload','public')" class="vis-btn py-2.5 rounded-xl border font-bold flex items-center justify-center gap-2"><i class="fa-solid fa-globe"></i> Public</button>
                         <button type="button" id="vis-upload-private" onclick="setVis('upload','private')" class="vis-btn py-2.5 rounded-xl border font-bold flex items-center justify-center gap-2"><i class="fa-solid fa-lock"></i> Private</button>
                     </div>
-                    <p id="vis-upload-hint" class="text-[10px] text-slate-400 mt-1"></p>
-                </div>
-                <button type="submit" class="w-full dynamic-btn text-white py-3 rounded-xl font-bold shadow mt-2">Publish Material to Cloud</button>
+                    <p id="vis-upload-hint" class="nbu-hint"></p>
+                </section>
+                <section class="nbu-opts">
+                    <label><input type="checkbox" id="upStay"> Stay on this page after publishing (add more)</label>
+                    <label><input type="checkbox" id="upRemember" checked> Remember page, class, subject and folder</label>
+                </section>
+                <div class="nbu-foot"><div id="upProg" class="nbu-prog hidden"><i></i></div><button type="submit" id="upSubmit" class="nbu-go"><i class="fa-solid fa-paper-plane"></i> <span>Publish material</span></button></div>
             </form>
         </div>
     </div>
@@ -1304,52 +1264,41 @@
     <!-- Reply Modal -->
 
     <!-- Edit uploaded item (admin) -->
-    <div id="editItemModal" dir="ltr" class="fixed inset-0 bg-black/60 z-[60] hidden flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div class="flex justify-between items-center">
-                <h3 class="font-extrabold text-lg"><i class="fa-solid fa-pen dynamic-text mr-2"></i> Edit Material</h3>
-                <button onclick="closeEditItem()" class="text-slate-400 hover:text-slate-600" aria-label="Close"><i class="fa-solid fa-xmark text-lg"></i></button>
+    <div id="editItemModal" dir="ltr" class="fixed inset-0 bg-black/60 z-[60] hidden flex items-center justify-center p-3 nbu-ov">
+        <div class="nbu-sheet" role="dialog" aria-label="Edit material">
+            <div class="nbu-head">
+                <span class="nbu-ico"><i class="fa-solid fa-pen-to-square"></i></span>
+                <div class="nbu-ht"><h3>Edit material</h3><p>Change details, move it to a folder or hide it</p></div>
+                <button type="button" onclick="closeEditItem()" class="nbu-x" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <form onsubmit="saveEditItem(event)" class="space-y-3 text-xs">
-                <div><label class="block font-medium mb-1">Category / Page</label>
-                    <select id="editType" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 focus:outline-none font-semibold"><option value="note">Class Notes (Notes Page)</option><option value="book">Reference Book (Books Page)</option><option value="pyq">Previous Year Question (PYQ Page)</option></select></div>
-                <div><label class="block font-medium mb-1">Title</label><input type="text" id="editTitle" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 focus:outline-none"></div>
-                <div><label class="block font-medium mb-1">Chapter (optional)</label><input type="text" id="editChapter" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 focus:outline-none"></div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div><label class="block font-medium mb-1">Class</label><select id="editClass" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 focus:outline-none">
-                            <option value="Class 1">Class 1</option>
-                            <option value="Class 2">Class 2</option>
-                            <option value="Class 3">Class 3</option>
-                            <option value="Class 4">Class 4</option>
-                            <option value="Class 5">Class 5</option>
-                            <option value="Class 6">Class 6</option>
-                            <option value="Class 7">Class 7</option>
-                            <option value="Class 8">Class 8</option>
-                            <option value="Class 9">Class 9</option>
-                            <option value="Class 10">Class 10</option>
-                            <option value="Class 11">Class 11</option>
-                            <option value="Class 12">Class 12</option>
-                        </select></div>
-                    <div><label class="block font-medium mb-1">Subject</label><select id="editSubject" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 focus:outline-none">
-                            <option value="Science">Science</option>
-                            <option value="Math">Math</option>
-                            <option value="Hindi">Hindi</option>
-                            <option value="English">English</option>
-                            <option value="SST">SST</option>
-                            <option value="Maithili">Maithili</option>
-                        </select></div>
-                </div>
-                <div><label class="block font-medium mb-1">Description</label><textarea id="editDesc" rows="3" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 focus:outline-none"></textarea></div>
-                <div><label class="block font-medium mb-1">Verification status</label><select id="editVerify" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 focus:outline-none font-semibold"><option value="">Not reviewed</option><option value="pending">Pending review</option><option value="verified">Verified</option><option value="needs">Needs correction</option><option value="rejected">Rejected</option></select></div>
-                <div>
-                    <label class="block font-medium mb-1">Visibility (who can see this?)</label>
+            <form onsubmit="saveEditItem(event)" class="nbu-body">
+                <section class="nbu-sec">
+                    <div class="nbu-lbl"><i class="fa-solid fa-layer-group"></i> Page</div>
+                    <div class="nbu-seg" id="edTypeSeg"><button type="button" data-v="note"><i class="fa-solid fa-book-open"></i> Notes</button><button type="button" data-v="book"><i class="fa-solid fa-book"></i> Books</button><button type="button" data-v="pyq"><i class="fa-solid fa-file-circle-question"></i> PYQ</button></div>
+                    <select id="editType" class="hidden" tabindex="-1" aria-hidden="true"><option value="note">Class Notes</option><option value="book">Reference Book</option><option value="pyq">Previous Year Question</option></select>
+                </section>
+                <section class="nbu-sec nbu-g1">
+                    <div><label class="nbu-lbl" for="editTitle">Title</label><input type="text" id="editTitle" required class="nbu-in"></div>
+                    <div><label class="nbu-lbl" for="editChapter">Chapter <small>(optional)</small></label><input type="text" id="editChapter" class="nbu-in"></div>
+                </section>
+                <section class="nbu-sec nbu-g2">
+                    <div><label class="nbu-lbl" for="editClass">Class</label><select id="editClass" class="nbu-in"><option value="Class 1">Class 1</option><option value="Class 2">Class 2</option><option value="Class 3">Class 3</option><option value="Class 4">Class 4</option><option value="Class 5">Class 5</option><option value="Class 6">Class 6</option><option value="Class 7">Class 7</option><option value="Class 8">Class 8</option><option value="Class 9">Class 9</option><option value="Class 10">Class 10</option><option value="Class 11">Class 11</option><option value="Class 12">Class 12</option></select></div>
+                    <div><label class="nbu-lbl" for="editSubject">Subject</label><select id="editSubject" class="nbu-in"><option value="Science">Science</option><option value="Math">Math</option><option value="Hindi">Hindi</option><option value="English">English</option><option value="SST">SST</option><option value="Maithili">Maithili</option></select></div>
+                </section>
+                <section class="nbu-sec"><div id="edFolderHost"></div></section>
+                <section class="nbu-sec nbu-g1">
+                    <div><label class="nbu-lbl" for="editDesc">Description</label><textarea id="editDesc" rows="3" class="nbu-in"></textarea></div>
+                    <div><label class="nbu-lbl" for="editVerify">Verification status</label><select id="editVerify" class="nbu-in"><option value="">Not reviewed</option><option value="pending">Pending review</option><option value="verified">Verified</option><option value="needs">Needs correction</option><option value="rejected">Rejected</option></select></div>
+                </section>
+                <section class="nbu-sec">
+                    <div class="nbu-lbl"><i class="fa-solid fa-eye"></i> Who can see this?</div>
                     <div class="grid grid-cols-2 gap-2">
                         <button type="button" id="vis-edit-public" onclick="setVis('edit','public')" class="vis-btn py-2.5 rounded-xl border font-bold flex items-center justify-center gap-2"><i class="fa-solid fa-globe"></i> Public</button>
                         <button type="button" id="vis-edit-private" onclick="setVis('edit','private')" class="vis-btn py-2.5 rounded-xl border font-bold flex items-center justify-center gap-2"><i class="fa-solid fa-lock"></i> Private</button>
                     </div>
-                    <p id="vis-edit-hint" class="text-[10px] text-slate-400 mt-1"></p>
-                </div>
-                <button type="submit" class="w-full dynamic-btn text-white py-3 rounded-xl font-bold shadow mt-2">Save changes</button>
+                    <p id="vis-edit-hint" class="nbu-hint"></p>
+                </section>
+                <div class="nbu-foot"><button type="submit" class="nbu-go"><i class="fa-solid fa-check"></i> <span>Save changes</span></button></div>
             </form>
         </div>
     </div>

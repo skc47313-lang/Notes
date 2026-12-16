@@ -62,9 +62,13 @@
       }
       Object.keys(folders).forEach(function (id) {
         var f = folders[id];
-        if (visible(id, 0)) pub[id] = { name: f.name, type: f.type, cls: f.cls || '', subject: f.subject || '', parentId: f.parentId || '', order: f.createdAt || 0, thumb: f.thumb || '', count: total(id, {}), files: own[id] || 0 };
+        if (visible(id, 0)) pub[id] = { name: f.name, type: f.type, cls: f.cls || '', subject: f.subject || '', parentId: f.parentId || '', order: f.createdAt || 0, thumb: f.thumb || '', color: f.color || '', count: total(id, {}), files: own[id] || 0 };
       });
-      return dbSet('notes_bazar_folderpub', Object.keys(pub).length ? pub : null);
+      var put = function (o) { return dbSet('notes_bazar_folderpub', Object.keys(o).length ? o : null); };
+      return put(pub).catch(function (e) { /* old rules without the colour field: retry without it */
+        if (!e || e.code !== 'denied') throw e;
+        Object.keys(pub).forEach(function (k) { delete pub[k].color; }); return put(pub);
+      });
     });
   }
   var OPS = {
@@ -178,7 +182,7 @@
       if (!name || TYPES.indexOf(d.type) < 0) throw E('bad-input', 'Enter a folder name.');
       var thumb = clean(d.thumb, 40000);
       if (thumb && !/^(https:\/\/[^ ]{4,400}|data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+)$/.test(thumb)) throw E('bad-input', 'Thumbnail is not valid.');
-      var cls = clean(d.cls, 20), subject = clean(d.subject, 40), id = d.id ? needId(d.id) : newId(), parent = d.parentId ? needId(d.parentId) : '';
+      var cls = clean(d.cls, 20), subject = clean(d.subject, 40), color = d.color === undefined ? undefined : (/^#[0-9a-fA-F]{6}$/.test(String(d.color)) ? String(d.color).toLowerCase() : ''), id = d.id ? needId(d.id) : newId(), parent = d.parentId ? needId(d.parentId) : '';
       if (parent === id) throw E('bad-input', 'A folder cannot be inside itself.');
       return Promise.all([dbReq('GET', 'notes_bazar_folders/' + id), dbReq('GET', 'notes_bazar_folders')]).then(function (v) {
         var old = v[0] || {}, all = v[1] || {};
@@ -187,8 +191,12 @@
           for (var c = p, n = 0; c && n < 12; n++, c = c.parentId && all[c.parentId]) if (c.parentId === id) throw E('bad-input', 'A folder cannot be moved inside its own sub-folder.');
         }
         var rec = { name: name, type: d.type, cls: cls, subject: subject, parentId: parent, thumb: thumb, order: old.order || old.createdAt || Date.now(), published: d.published === true, createdAt: old.createdAt || Date.now(), updatedAt: Date.now() };
+        rec.color = color === undefined ? (old.color || '') : color;
         var upd = {}; upd['notes_bazar_folders/' + id] = rec; auditEntry(upd, old.createdAt ? 'folder.edit' : 'folder.create', id, { name: name });
-        return dbUpdate(upd);
+        return dbUpdate(upd).catch(function (e) {
+          if (!e || e.code !== 'denied' || !rec.color) throw e;
+          delete rec.color; return dbUpdate(upd);
+        });
       }).then(rebuildPublic).then(function () { return { ok: true, id: id }; });
     },
     nbFolderDelete: function (d) {
@@ -206,7 +214,7 @@
       }).then(rebuildPublic).then(function () { return { ok: true }; });
     },
     nbItemsMove: function (d) {
-      var ids = Array.isArray(d && d.ids) ? d.ids.slice(0, 200).map(needId) : [];
+      var ids = Array.isArray(d && d.ids) ? d.ids.slice(0, 400).map(needId) : [];
       if (!ids.length) throw E('bad-input', 'Select items first.');
       var to = d.folderId ? needId(d.folderId) : null;
       return (to ? dbReq('GET', 'notes_bazar_folders/' + to) : Promise.resolve(null)).then(function (fo) {
@@ -239,8 +247,24 @@
   function when(t) { try { return new Date(t).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
 
   /* =========================================================== FOLDER MANAGEMENT */
-  var F = { type: 'note', folders: null, sel: {}, cur: '', busy: false };
+  var F = { type: 'note', folders: null, sel: {}, cur: '', busy: false, q: '', last: '' };
   var PAL = [['#ede9fe', '#6d4ff0'], ['#dbeafe', '#2b7de9'], ['#ffedd5', '#e8902a'], ['#dcfce7', '#17a34a'], ['#fce7f3', '#d6409f'], ['#fef9c3', '#ca9a04'], ['#cffafe', '#0e9bb5'], ['#fee2e2', '#e0483f'], ['#e0e7ff', '#4f5bd5'], ['#ecfccb', '#65a30d']];
+  /* 18 light, flat colours the admin can pick for a folder (no gradients) */
+  var COLORS = ['#fee2e2', '#ffd9cc', '#ffedd5', '#fde7b0', '#fef9c3', '#ecfccb', '#d4f5dd', '#ccfbf1', '#cffafe', '#d6ecff', '#dbeafe', '#e0e7ff', '#ede9fe', '#f3e8ff', '#fce7f3', '#fbd5e5', '#e5e7eb', '#f1e7da'];
+  function fgOf(hex) {
+    var r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, h = 0, sa = 0, d = mx - mn;
+    if (d) { sa = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; }
+    return 'hsl(' + Math.round(h) + ',' + Math.round(Math.min(70, Math.max(25, sa * 100))) + '%,38%)';
+  }
+  function folderPal(f) { return f && /^#[0-9a-f]{6}$/i.test(f.color || '') ? [f.color, fgOf(f.color)] : palFor(f && f.subject); }
+  /* default colour for a new folder: the colour used by the fewest existing folders (so two folders rarely look the same) */
+  function autoColor(all, name) {
+    var use = {}; COLORS.forEach(function (c) { use[c] = 0; });
+    Object.keys(all || {}).forEach(function (k) { var f = all[k]; if (!f) return; var c = folderPal(f)[0]; if (use[c] != null) use[c]++; });
+    var h = 0; String(name || '').split('').forEach(function (ch) { h = (h * 31 + ch.charCodeAt(0)) >>> 0; });
+    var best = null, bi = 0; for (var i = 0; i < COLORS.length; i++) { var c = COLORS[(i + h) % COLORS.length]; if (best === null || use[c] < use[best]) best = c; }
+    return best;
+  }
   var KNOWN = { math: 0, maths: 0, mathematics: 0, science: 3, sst: 2, 'social science': 2, english: 1, hindi: 4, physics: 6, chemistry: 7, biology: 9, sanskrit: 5, computer: 8, 'general knowledge': 5, gk: 5 };
   function palFor(sub) {
     var k = String(sub || '').toLowerCase().trim(); if (!k) return PAL[8];
@@ -288,7 +312,7 @@
     if (F.cur) { var ids = [], c = F.folders[F.cur], n = 0; while (c && n++ < 12) { ids.unshift(c.id || ''); c = c.parentId && F.folders[c.parentId]; } var cc = F.folders[F.cur]; crumb = '<div class="nbf-crumb"><button data-go="">All ' + TN[F.type] + ' folders</button>'; var chain = [], cur = F.cur; n = 0; while (cur && F.folders[cur] && n++ < 12) { chain.unshift(cur); cur = F.folders[cur].parentId; } chain.forEach(function (id) { crumb += ' › <button data-go="' + esc(id) + '">' + esc(F.folders[id].name) + '</button>'; }); }
     crumb += '</div>';
     var tiles = kids(F.cur).map(function (f) {
-      var pl = palFor(f.subject), nf = countIn(f.id), ns = kids(f.id).length;
+      var pl = folderPal(f), nf = countIn(f.id), ns = kids(f.id).length;
       var meta = nf + ' file' + (nf === 1 ? '' : 's') + (ns ? ' · ' + ns + ' folder' + (ns === 1 ? '' : 's') : '');
       var tag = [f.cls, f.subject].filter(Boolean).join(' · ');
       return '<div class="nbf-t nbf-drop" data-open="' + esc(f.id) + '" data-fid="' + esc(f.id) + '" style="background:' + pl[0] + '" role="button" tabindex="0">' +
@@ -297,7 +321,8 @@
         '<div class="nbf-menu" data-mfor="' + esc(f.id) + '"><button data-act="open" data-id="' + esc(f.id) + '">Open</button><button data-act="edit" data-id="' + esc(f.id) + '">Edit</button><button data-act="pub" data-id="' + esc(f.id) + '">' + (f.published ? 'Unpublish' : 'Publish') + '</button><button class="red" data-act="del" data-id="' + esc(f.id) + '">Delete folder</button></div></div>';
     }).join('') + '<button type="button" class="nbf-t nbf-add" data-act="new"><div class="ic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#9333ea" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v5M9.5 12.5h5"/></svg><span class="nbf-new">New</span></div><b>' + (F.cur ? 'Add sub-folder' : 'Add Folder') + '</b><small>Create your folder</small></button>';
     var all = ofType(), opts = '<option value="">Move to…</option><option value="__root">Main list (no folder)</option>' + all.map(function (f) { return '<option value="' + esc(f.id) + '">' + esc(pathOf(f.id).join(' / ')) + '</option>'; }).join('');
-    var its = items().filter(function (i) { return i.type === F.type && !i.private && (F.cur ? i.folderId === F.cur : !i.folderId); });
+    var its = items().filter(function (i) { return i.type === F.type && !i.private && (F.cur ? i.folderId === F.cur : !i.folderId) && (!F.q || (i.title + ' ' + (i.chapter || '') + ' ' + (i.subject || '') + ' ' + (i.className || '')).toLowerCase().indexOf(F.q) >= 0); });
+    F.vis = its.slice(0, 400).map(function (i) { return i.id; });
     var nsel = Object.keys(F.sel).length, parentId = F.cur && F.folders[F.cur] && F.folders[F.cur].parentId;
     var ih = its.length ? its.slice(0, 400).map(function (i) {
       return '<div class="a-row nbf-item" draggable="true" data-iid="' + esc(i.id) + '" style="align-items:center;gap:10px;flex-wrap:wrap">' +
@@ -308,8 +333,8 @@
     }).join('') : '<div class="a-empty"><i class="fa-solid fa-file-lines"></i>' + (F.cur ? 'This folder has no files yet. Open the Main list and move files here.' : 'All ' + TN[F.type] + ' files are already inside folders.') + '</div>';
     el.innerHTML = '<section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-folder-tree"></i> Folders</h3><div style="display:flex;gap:6px;flex-wrap:wrap">' + tabs + '</div></div>' + crumb + '<div class="nbf-grid">' + tiles + '</div></section>' +
       '<section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-file-lines"></i> ' + (F.cur ? esc(F.folders[F.cur].name) + ' – files' : TN[F.type] + ' in main list') + '</h3>' +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;color:var(--a-mute)">' + nsel + ' selected</span><select class="a-btn" id="nbfBulk">' + opts + '</select><button class="a-btn" data-act="bulk"' + (nsel ? '' : ' disabled') + '>Move</button></div></div>' +
-      '<p style="padding:0 14px;font-size:12px;color:var(--a-mute);margin:0 0 6px">Click a folder to open it. Drag a file onto a folder, use “Move to folder”, or tick several and press Move. Deleting a folder never deletes files.</p>' + ih + '</section>';
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="nbfQ" type="search" placeholder="Search files…" value="' + esc(F.q) + '" style="min-height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--a-line);background:var(--a-card);color:var(--a-text);width:150px"><button class="a-btn" data-act="selall"' + (its.length ? '' : ' disabled') + '>Select all (' + Math.min(its.length, 400) + ')</button><button class="a-btn" data-act="selnone"' + (nsel ? '' : ' disabled') + '>Clear</button><span style="font-size:12px;color:var(--a-mute)">' + nsel + ' selected</span><select class="a-btn" id="nbfBulk">' + opts + '</select><button class="a-btn" data-act="bulk"' + (nsel ? '' : ' disabled') + '>Move</button></div></div>' +
+      '<p style="padding:0 14px;font-size:12px;color:var(--a-mute);margin:0 0 6px">Click a folder to open it. Use “Select all” (or tick one, then Shift+tick another to select a range), choose the folder and press Move. You can also drag a file onto a folder. Deleting a folder never deletes files.</p>' + ih + '</section>';
     wireFolders(el);
   }
 
@@ -345,14 +370,21 @@
       '<label style="font-size:12px">Subject</label><select id="nbfSub" style="' + inp + '"><option value="">No subject</option>' + subs.map(function (c) { return '<option' + (curSub === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '<option value="__other"' + (isOther ? ' selected' : '') + '>Other…</option></select>' +
       '<input id="nbfSubOther" maxlength="40" placeholder="Type the subject name" style="' + inp + (isOther ? '' : ';display:none') + '" value="' + (isOther ? esc(curSub) : '') + '">' +
       '<label style="font-size:12px">Inside folder</label><select id="nbfParent" style="' + inp + '">' + parentOpts + '</select>' +
-      '<label style="font-size:12px">Thumbnail (optional – a colour icon per subject is used if you skip it)</label>' +
+      '<label style="font-size:12px">Folder colour</label><div id="nbfCols" style="display:flex;gap:7px;flex-wrap:wrap;margin:6px 0 12px"></div>' +
+      '<label style="font-size:12px">Thumbnail (optional – the folder colour icon is used if you skip it)</label>' +
       '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 12px"><div id="nbfThumbPrev" style="width:54px;height:54px;border-radius:14px;overflow:hidden;display:grid;place-items:center;flex:none"></div><input id="nbfThumb" type="file" accept="image/*" style="flex:1;min-width:0;max-width:100%"><button type="button" class="a-btn" id="nbfThumbClr">Remove</button></div>' +
       '<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:14px"><input type="checkbox" id="nbfPub"' + (f && f.published ? ' checked' : '') + '> Publish (students see it once it has at least one file)</label>' +
       '<div style="display:flex;gap:8px;justify-content:flex-end"><button class="a-btn" id="nbfCancel">Cancel</button><button class="a-btn pri" id="nbfSave">Save</button></div></div>';
     ($('adminDashboardModal') || document.body).appendChild(w);
-    var thumb = f ? f.thumb || '' : '';
+    var thumb = f ? f.thumb || '' : '', col = f && /^#[0-9a-f]{6}$/i.test(f.color || '') ? f.color : '';
+    function paintCols() {
+      $('nbfCols').innerHTML = '<button type="button" data-c="" title="Automatic (a colour not used by other folders)" style="height:30px;padding:0 10px;border-radius:999px;border:2px solid ' + (col === '' ? '#111827' : 'var(--a-line)') + ';background:var(--a-card);color:var(--a-text);font-size:12px;font-weight:700;cursor:pointer">Auto</button>' +
+        COLORS.map(function (c) { return '<button type="button" data-c="' + c + '" aria-label="Colour ' + c + '" style="width:30px;height:30px;border-radius:50%;border:' + (col === c ? '3px solid #111827' : '1px solid rgba(0,0,0,.15)') + ';background:' + c + ';cursor:pointer;padding:0"></button>'; }).join('');
+    }
+    paintCols();
+    $('nbfCols').onclick = function (e) { var b = e.target.closest('[data-c]'); if (!b) return; col = b.getAttribute('data-c'); paintCols(); prev(); };
     function subVal() { var v = $('nbfSub').value; return v === '__other' ? $('nbfSubOther').value.trim() : v; }
-    function prev() { var p = $('nbfThumbPrev'), pl = palFor(subVal()); p.style.background = pl[0]; p.innerHTML = thumb ? '<img alt="" src="' + esc(thumb) + '" style="width:100%;height:100%;object-fit:cover">' : FOLDER_SVG(pl[1]); }
+    function prev() { var p = $('nbfThumbPrev'), pl = col ? [col, fgOf(col)] : (f ? folderPal(f) : palFor(subVal())); p.style.background = pl[0]; p.innerHTML = thumb ? '<img alt="" src="' + esc(thumb) + '" style="width:100%;height:100%;object-fit:cover">' : FOLDER_SVG(pl[1]); }
     prev();
     $('nbfSub').onchange = function () { $('nbfSubOther').style.display = this.value === '__other' ? '' : 'none'; prev(); };
     $('nbfSubOther').oninput = prev;
@@ -363,7 +395,7 @@
       var name = $('nbfName').value.trim(); if (!name) { msg('Enter a folder name.'); return; }
       if ($('nbfSub').value === '__other' && !subVal()) { msg('Type the subject name.'); return; }
       $('nbfSave').disabled = true;
-      call('nbFolderSave', { id: f ? f.id : undefined, name: name, type: F.type, cls: $('nbfCls').value, subject: subVal(), parentId: $('nbfParent').value, thumb: thumb, published: $('nbfPub').checked }).then(function () { w.remove(); window.NBA.refresh && window.NBA.refresh(); reloadFolders(el); }, function (e) { $('nbfSave').disabled = false; fail(e); });
+      call('nbFolderSave', { id: f ? f.id : undefined, name: name, type: F.type, cls: $('nbfCls').value, subject: subVal(), parentId: $('nbfParent').value, thumb: thumb, color: col || (f ? (f.color || '') : autoColor(F.folders, name)), published: $('nbfPub').checked }).then(function () { w.remove(); window.NBA.refresh && window.NBA.refresh(); reloadFolders(el); }, function (e) { $('nbfSave').disabled = false; fail(e); });
     };
   }
   function delFlow(f, el) {
@@ -379,7 +411,7 @@
       var d = e.target.closest('[data-menu]');
       if (d) { e.stopPropagation(); var m = el.querySelector('[data-mfor="' + d.dataset.menu + '"]'), was = m && m.classList.contains('on'); closeMenus(el); if (m && !was) m.classList.add('on'); return; }
       var t = e.target.closest('[data-ft],[data-act],[data-go],[data-out],[data-open]'); closeMenus(el); if (!t) return;
-      if (t.dataset.ft) { F.type = t.dataset.ft; F.sel = {}; F.cur = ''; folderRender(el); return; }
+      if (t.dataset.ft) { F.type = t.dataset.ft; F.sel = {}; F.q = ''; F.cur = ''; folderRender(el); return; }
       if (t.dataset.go != null && t.hasAttribute('data-go')) { F.cur = t.dataset.go; F.sel = {}; folderRender(el); return; }
       if (t.dataset.out) { var fo = F.folders[F.cur], to = fo && fo.parentId ? fo.parentId : '__root'; doMove([t.dataset.out], to, el); return; }
       var a = t.dataset.act, id = t.dataset.id || (a ? '' : t.dataset.open), f = id && F.folders[id]; if (f) f.id = id;
@@ -388,12 +420,24 @@
       else if (a === 'new') folderForm(null, el);
       else if (a === 'edit' && f) folderForm(f, el);
       else if (a === 'del' && f) delFlow(f, el);
-      else if (a === 'pub' && f) call('nbFolderSave', { id: id, name: f.name, type: f.type, cls: f.cls || '', subject: f.subject || '', parentId: f.parentId || '', thumb: f.thumb || '', published: !f.published }).then(function () { reloadFolders(el); }, fail);
+      else if (a === 'pub' && f) call('nbFolderSave', { id: id, name: f.name, type: f.type, cls: f.cls || '', subject: f.subject || '', parentId: f.parentId || '', thumb: f.thumb || '', color: f.color || '', published: !f.published }).then(function () { reloadFolders(el); }, fail);
+      else if (a === 'selall') { (F.vis || []).forEach(function (id) { F.sel[id] = 1; }); folderRender(el); }
+      else if (a === 'selnone') { F.sel = {}; folderRender(el); }
       else if (a === 'bulk') { var to2 = $('nbfBulk').value; if (!to2) { msg('Choose where to move.'); return; } doMove(Object.keys(F.sel), to2, el); }
+    });
+    el.addEventListener('mousedown', function (e) { F.shift = !!e.shiftKey; }, true);
+    el.addEventListener('input', function (e) {
+      if (e.target.id !== 'nbfQ') return; F.q = e.target.value.trim().toLowerCase(); var pos = e.target.selectionStart; folderRender(el);
+      var q = $('nbfQ'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (x) {} }
     });
     el.addEventListener('change', function (e) {
       var t = e.target;
-      if (t.dataset && t.dataset.sel) { if (t.checked) F.sel[t.dataset.sel] = 1; else delete F.sel[t.dataset.sel]; folderRender(el); return; }
+      if (t.dataset && t.dataset.sel) {
+        var id0 = t.dataset.sel, on = t.checked, v = F.vis || [];
+        if (F.shift && F.last && v.indexOf(F.last) >= 0 && v.indexOf(id0) >= 0) { var a1 = v.indexOf(F.last), b1 = v.indexOf(id0); v.slice(Math.min(a1, b1), Math.max(a1, b1) + 1).forEach(function (x) { if (on) F.sel[x] = 1; else delete F.sel[x]; }); }
+        else if (on) F.sel[id0] = 1; else delete F.sel[id0];
+        F.last = id0; folderRender(el); return;
+      }
       if (t.dataset && t.dataset.mv && t.value) doMove([t.dataset.mv], t.value, el);
     });
     var drag = null;
@@ -420,7 +464,16 @@
   }
   setInterval(function () { if (!document.hidden) strictCard(); }, 2000);
 
-  window.NBFolders = { adminRender: folderRender, reset: function () { F.folders = null; } };
+  window.NBFolders = {
+    adminRender: folderRender, reset: function () { F.folders = null; },
+    /* used by the Upload / Edit pages */
+    COLORS: COLORS, fgOf: fgOf,
+    list: function (type) { return get('notes_bazar_folders').then(function (v) { v = v || {}; return Object.keys(v).map(function (id) { var f = v[id]; f.id = id; return f; }).filter(function (f) { return f && (!type || f.type === type); }); }); },
+    path: function (list, id) { var by = {}; list.forEach(function (f) { by[f.id] = f; }); var p = [], c = by[id], n = 0; while (c && n++ < 12) { p.unshift(c.name); c = c.parentId && by[c.parentId]; } return p.join(' / '); },
+    create: function (d) { return get('notes_bazar_folders').then(function (all) { all = all || {}; return call('nbFolderSave', Object.assign({ published: true, parentId: '' }, d, { color: d.color || autoColor(all, d.name) })); }); },
+    rebuild: function () { return rebuildPublic(); },
+    move: function (ids, folderId) { return call('nbItemsMove', { ids: ids, folderId: folderId || null }); }
+  };
 
   /* ======================================================= CONTRIBUTOR MANAGEMENT */
   var C = { tab: 'auth', q: '', users: [], next: null, loaded: false, loading: false, stats: {}, filter: 'pending', subs: null, revs: null, audit: null, open: {} };
@@ -529,4 +582,207 @@
     });
   }
   window.NBContrib = { adminRender: contribRender, _call: call };
+})();
+
+/* ===== Upload + Edit pages: folder pick / create, many files at once, modern look ===== */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var MAX = 7 * 1024 * 1024, PREF = 'nbu_pref';
+  var U = { files: [], busy: false, titleTouched: false };
+  var FOL = { up: [], ed: [] };
+  function msg(t) { try { if (window.showToast) return window.showToast(t); } catch (e) {} alert(t); }
+  function getPref() { try { return JSON.parse(localStorage.getItem(PREF) || '{}') || {}; } catch (e) { return {}; } }
+  function setPref(o) { try { localStorage.setItem(PREF, JSON.stringify(o)); } catch (e) {} }
+  function isPrivate(p) { var b = $('vis-' + p + '-private'); return !!b && /bg-amber-500/.test(b.className); }
+  function nice(name) { return String(name || '').replace(/\.[A-Za-z0-9]{1,5}$/, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120); }
+  function natural(a, b) { return a.f.name.localeCompare(b.f.name, undefined, { numeric: true, sensitivity: 'base' }); }
+  function size(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
+
+  /* segmented Page picker, synced with the hidden <select> */
+  function seg(segId, selId, onChange) {
+    var box = $(segId), sel = $(selId); if (!box || !sel) return;
+    function paint() { [].forEach.call(box.children, function (b) { b.classList.toggle('on', b.getAttribute('data-v') === sel.value); }); }
+    box.addEventListener('click', function (e) { var b = e.target.closest('[data-v]'); if (!b) return; sel.value = b.getAttribute('data-v'); paint(); if (onChange) onChange(); });
+    sel.addEventListener('change', paint); box.__paint = paint; paint();
+  }
+
+  /* folder chooser (shared by Upload and Edit) */
+  function folderHtml(p) {
+    return '<label class="nbu-lbl" for="' + p + 'Folder"><i class="fa-solid fa-folder"></i> Folder <small>(optional)</small></label>' +
+      '<select id="' + p + 'Folder" class="nbu-in"></select>' +
+      '<div id="' + p + 'FolNew" class="nbu-new hidden"><input id="' + p + 'FolName" class="nbu-in" maxlength="80" placeholder="New folder name, e.g. Real Numbers">' +
+      '<div class="nbu-lbl" style="margin-top:10px">Folder colour</div><div id="' + p + 'FolCols" class="nbu-cols"></div>' +
+      '<div class="nbu-row"><button type="button" class="nbu-b2" data-fc="' + p + '">Cancel</button><button type="button" class="nbu-b1" data-fk="' + p + '">Create folder</button></div></div>' +
+      '<p id="' + p + 'FolHint" class="nbu-hint"></p>';
+  }
+  function curType(p) { return $(p === 'up' ? 'uploadCategoryType' : 'editType').value; }
+  function loadFolders(p, want) {
+    var sel = $(p + 'Folder'); if (!sel) return Promise.resolve();
+    sel.disabled = true; sel.innerHTML = '<option value="">Loading folders…</option>';
+    return window.NBFolders.list(curType(p)).then(function (list) {
+      FOL[p] = list.sort(function (a, b) { return (a.order || a.createdAt || 0) - (b.order || b.createdAt || 0); });
+      var h = '<option value="">No folder (main list)</option>' + FOL[p].map(function (f) { return '<option value="' + esc(f.id) + '">' + esc(window.NBFolders.path(FOL[p], f.id)) + (f.published ? '' : ' (draft)') + '</option>'; }).join('') + '<option value="__new">+ Create new folder…</option>';
+      sel.innerHTML = h; sel.disabled = false; sel.value = want && FOL[p].some(function (f) { return f.id === want; }) ? want : '';
+      lockFolder(p);
+    }, function () { sel.innerHTML = '<option value="">Folders could not be loaded</option>'; sel.disabled = true; $(p + 'FolHint').textContent = 'Log in as admin again, and check that the Database Rules are published.'; });
+  }
+  function lockFolder(p) {
+    var sel = $(p + 'Folder'), priv = isPrivate(p === 'up' ? 'upload' : 'edit'), h = $(p + 'FolHint'); if (!sel || sel.options.length < 2) return;
+    sel.disabled = priv; if (priv) { sel.value = ''; $(p + 'FolNew').classList.add('hidden'); }
+    h.textContent = priv ? 'Private files stay out of folders (only you can see them).' : 'Students see the folder once it is published and has at least one file.';
+  }
+  function colsHtml(p, cur) {
+    var C = window.NBFolders.COLORS;
+    return '<button type="button" data-c="" class="nbu-auto' + (cur === '' ? ' on' : '') + '" title="Automatic: a colour other folders do not use">Auto</button>' + C.map(function (c) { return '<button type="button" data-c="' + c + '" aria-label="Colour ' + c + '" class="nbu-sw' + (cur === c ? ' on' : '') + '" style="background:' + c + '"></button>'; }).join('');
+  }
+  var newCol = { up: '', ed: '' };
+  function wireFolder(p) {
+    var host = $(p + 'FolderHost'); if (!host || host.__w) return; host.__w = true; host.innerHTML = folderHtml(p);
+    $(p + 'FolCols').innerHTML = colsHtml(p, ''); 
+    $(p + 'Folder').addEventListener('change', function () { var n = this.value === '__new'; $(p + 'FolNew').classList.toggle('hidden', !n); if (n) { $(p + 'FolName').focus(); } });
+    $(p + 'FolCols').addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (!b) return; newCol[p] = b.getAttribute('data-c'); $(p + 'FolCols').innerHTML = colsHtml(p, newCol[p]); });
+    host.addEventListener('click', function (e) {
+      if (e.target.closest('[data-fc]')) { $(p + 'Folder').value = ''; $(p + 'FolNew').classList.add('hidden'); return; }
+      var k = e.target.closest('[data-fk]'); if (!k) return;
+      var name = $(p + 'FolName').value.trim(); if (!name) { msg('Type the folder name.'); return; }
+      var cls = p === 'up' ? ($('uploadClass').value === 'Other' ? $('uploadCustomClass').value.trim() : $('uploadClass').value) : $('editClass').value;
+      var sub = p === 'up' ? ($('uploadSubject').value === 'Other' ? $('uploadCustomSubject').value.trim() : $('uploadSubject').value) : $('editSubject').value;
+      k.disabled = true; k.textContent = 'Creating…';
+      window.NBFolders.create({ name: name, type: curType(p), cls: cls, subject: sub, color: newCol[p], published: true }).then(function (r) {
+        $(p + 'FolName').value = ''; newCol[p] = ''; $(p + 'FolCols').innerHTML = colsHtml(p, ''); $(p + 'FolNew').classList.add('hidden');
+        if (window.NBFolders.reset) window.NBFolders.reset();
+        return loadFolders(p, r && r.id).then(function () { msg('Folder “' + name + '” created.'); });
+      }, function (er) { msg((er && er.message) || 'Could not create the folder.'); }).then(function () { k.disabled = false; k.textContent = 'Create folder'; });
+    });
+  }
+
+  /* many files */
+  function renderList() {
+    var box = $('upList'); if (!box) return;
+    var n = U.files.length, link = !$('linkUploadSection').classList.contains('hidden');
+    box.innerHTML = U.files.map(function (x, i) {
+      return '<div class="nbu-file"><i class="fa-solid fa-file-pdf"></i>' + (n > 1 ? '<input class="nbu-in nbu-ft" data-i="' + i + '" maxlength="120" value="' + esc(x.title) + '" aria-label="Title">' : '<span class="nbu-fn">' + esc(x.f.name) + '</span>') + '<small>' + size(x.f.size) + '</small><button type="button" data-rm="' + i + '" aria-label="Remove" title="Remove"><i class="fa-solid fa-xmark"></i></button></div>';
+    }).join('') + (n > 1 ? '<div class="nbu-hint">' + n + ' files: each one becomes its own item. Edit the titles above if needed (chapter 1 shows first).</div>' : '');
+    var multi = n > 1;
+    $('upChapWrap').classList.toggle('hidden', multi);
+    $('uploadTitle').parentNode.classList.toggle('hidden', multi && !link);
+    $('uploadTitle').required = !multi;
+    if (n === 1 && !U.titleTouched && !$('uploadTitle').value.trim()) $('uploadTitle').value = nice(U.files[0].f.name);
+    var sb = $('upSubmit'); if (sb && !U.busy) sb.querySelector('span').textContent = multi ? 'Publish ' + n + ' files' : 'Publish material';
+  }
+  function pick(list) {
+    var bad = [];
+    [].forEach.call(list || [], function (f) {
+      if (f.size > MAX) { bad.push(f.name); return; }
+      if (U.files.some(function (x) { return x.f.name === f.name && x.f.size === f.size; })) return;
+      U.files.push({ f: f, title: nice(f.name) });
+    });
+    U.files.sort(natural); if (bad.length) alert('These files are larger than 7MB (Firebase limit). Use the Google Drive link option for them:\n\n' + bad.join('\n'));
+    renderList();
+  }
+  function readB64(f) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = function () { rej(new Error('Could not read ' + f.name)); }; r.readAsDataURL(f); }); }
+
+  function submit(e) {
+    e.preventDefault(); if (U.busy) return;
+    var link = !$('linkUploadSection').classList.contains('hidden'), priv = isPrivate('upload');
+    var cls = $('uploadClass').value === 'Other' ? $('uploadCustomClass').value.trim() : $('uploadClass').value;
+    var sub = $('uploadSubject').value === 'Other' ? $('uploadCustomSubject').value.trim() : $('uploadSubject').value;
+    var type = $('uploadCategoryType').value, desc = $('uploadDesc').value, chap = ($('uploadChapter').value || '').trim();
+    var fsel = $('upFolder'), folder = !priv && fsel && !fsel.disabled && fsel.value && fsel.value !== '__new' ? fsel.value : '';
+    if (fsel && fsel.value === '__new' && !priv) { msg('Create the new folder first (press “Create folder”), or choose “No folder”.'); return; }
+    var jobs;
+    if (link) {
+      var lk = $('uploadLink').value.trim(); if (!/^https:\/\/[^ ]{4,500}$/.test(lk)) { alert('Paste a valid https:// Google Drive link.'); return; }
+      jobs = [{ title: $('uploadTitle').value.trim(), link: lk }];
+    } else {
+      if (!U.files.length) { alert('Please choose at least one file.'); return; }
+      jobs = U.files.map(function (x) { return { x: x, f: x.f, title: (U.files.length > 1 ? x.title : $('uploadTitle').value).trim() || nice(x.f.name) }; });
+    }
+    if (!jobs[0].title) { alert('Enter a title.'); return; }
+    var d = priv ? 'notes_bazar_private/items' : 'notes_bazar_data', fp = priv ? 'notes_bazar_private/files' : 'notes_bazar_files';
+    var failedJ = [], btn = $('upSubmit'), lab = btn.querySelector('span'), prog = $('upProg'), bar = prog.firstElementChild, done = [], failed = [], base = Date.now();
+    U.busy = true; btn.disabled = true; prog.classList.remove('hidden'); bar.style.width = '4%';
+    window.NBA.sdk().then(function (S) {
+      if (!S.auth.currentUser) throw new Error('Admin session expired. Log in again, then upload.');
+      var chain = Promise.resolve();
+      jobs.forEach(function (j, i) {
+        chain = chain.then(function () {
+          lab.textContent = 'Uploading ' + (i + 1) + ' of ' + jobs.length + '…'; bar.style.width = Math.max(4, Math.round(i / jobs.length * 100)) + '%';
+          var item = { type: type, title: j.title, className: cls, subject: sub, description: desc, createdAt: base + (jobs.length - i) };
+          if (chap && jobs.length === 1) item.chapter = chap;
+          if (folder) item.folderId = folder;
+          var key = S.push(S.ref(S.db, d)), put = function () { return S.set(key, item).catch(function (er) { if (!item.chapter) throw er; var c = item.chapter; delete item.chapter; item.description = 'Chapter: ' + c + ' • ' + (item.description || ''); return S.set(key, item); }); };
+          if (j.link) { item.fileLink = j.link; item.fileName = 'Drive Folder / PDF'; return put().then(function () { done.push(j.title); }, function (er) { failed.push(j.title + ' – ' + (er && (er.code || er.message))); failedJ.push(j); }); }
+          return readB64(j.f).then(function (b64) {
+            if (b64.length > 98e5) throw new Error('too large for Firebase (use the Drive link)');
+            item.hasFile = true; item.fileName = j.f.name;
+            return S.set(S.ref(S.db, fp + '/' + key.key), b64).then(put).then(function () { done.push(j.f.name); });
+          }).catch(function (er) {
+            failed.push(j.title + ' – ' + (er && (er.code || er.message))); failedJ.push(j);
+            try { S.remove(S.ref(S.db, fp + '/' + key.key)); } catch (x) {}
+          });
+        });
+      });
+      return chain;
+    }).then(function () {
+      bar.style.width = '100%';
+      var after = folder && done.length && window.NBFolders ? window.NBFolders.rebuild().catch(function () {}) : Promise.resolve();
+      return after.then(function () { return window.NBA.refresh(); });
+    }).then(function () {
+      if ($('upRemember').checked) setPref({ type: type, cls: $('uploadClass').value, sub: $('uploadSubject').value, folder: folder, stay: $('upStay').checked, rem: true }); else setPref({ rem: false });
+      var where = folder ? ' in the folder “' + (window.NBFolders.path(FOL.up, folder) || 'folder') + '”' : '';
+      if (failed.length) alert((done.length ? done.length + ' published' + where + '.\n\n' : '') + 'These could not be uploaded:\n\n' + failed.join('\n') + '\n\n(If it says permission denied, the Database Rules are not published or the admin session ended.) The failed files stay in the list so you can try again.');
+      else msg((priv ? 'Saved as private: ' : 'Published: ') + done.length + ' file' + (done.length === 1 ? '' : 's') + where + '.');
+      U.files = U.files.filter(function (x) { return failedJ.some(function (j) { return j.x === x; }); });
+      if (!failed.length) { U.files = []; $('uploadForm').reset(); U.titleTouched = false; resetUi(true); if (!$('upStay').checked) window.closeUploadModal(); }
+      renderList();
+    }).catch(function (er) { alert('Failed to publish.\n' + ((er && (er.code || er.message)) || er)); })
+      .then(function () { U.busy = false; btn.disabled = false; lab.textContent = 'Publish material'; prog.classList.add('hidden'); bar.style.width = '0'; renderList(); });
+  }
+
+  function resetUi(keep) {
+    var p = getPref();
+    if (keep && p.rem !== false) {
+      if (p.type) $('uploadCategoryType').value = p.type;
+      if (p.cls) $('uploadClass').value = p.cls; if (p.sub) $('uploadSubject').value = p.sub;
+      $('upStay').checked = !!p.stay;
+    }
+    $('upRemember').checked = p.rem !== false;
+    try { window.handleClassChange(); window.handleSubjectChange(); } catch (e) {}
+    if ($('upTypeSeg').__paint) $('upTypeSeg').__paint();
+    window.switchUploadType && window.switchUploadType('file'); syncTabs();
+    loadFolders('up', keep && p.rem !== false ? p.folder : '');
+  }
+  function syncTabs() { var f = !$('fileUploadSection').classList.contains('hidden'); $('tabFileBtn').classList.toggle('on', f); $('tabLinkBtn').classList.toggle('on', !f); $('upTitleSec').firstElementChild.classList.remove('hidden'); $('uploadTitle').required = f ? U.files.length <= 1 : true; renderList(); }
+
+  function init() {
+    if (!$('uploadModal') || !$('editItemModal') || !window.NBFolders || !window.NBA || typeof window.openUploadModal !== 'function' || typeof window.openEditItem !== 'function' || window.openUploadModal.__nbu) return false;
+    wireFolder('up'); wireFolder('ed');
+    seg('upTypeSeg', 'uploadCategoryType', function () { loadFolders('up', ''); });
+    seg('edTypeSeg', 'editType', function () { loadFolders('ed', ''); });
+    var fi = $('uploadFile'); fi.addEventListener('change', function () { pick(fi.files); fi.value = ''; });
+    var dz = $('upDrop');
+    ['dragenter', 'dragover'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add('over'); }); });
+    ['dragleave', 'drop'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove('over'); }); });
+    dz.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files) pick(e.dataTransfer.files); });
+    $('upList').addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (!b) return; U.files.splice(+b.getAttribute('data-rm'), 1); renderList(); });
+    $('upList').addEventListener('input', function (e) { var t = e.target.closest('[data-i]'); if (t) U.files[+t.getAttribute('data-i')].title = t.value; });
+    $('uploadTitle').addEventListener('input', function () { U.titleTouched = true; });
+    ['tabFileBtn', 'tabLinkBtn'].forEach(function (id) { $(id).addEventListener('click', function () { setTimeout(syncTabs, 0); }); });
+    ['upload', 'edit'].forEach(function (v) { [$('vis-' + v + '-public'), $('vis-' + v + '-private')].forEach(function (b) { b.addEventListener('click', function () { setTimeout(function () { lockFolder(v === 'upload' ? 'up' : 'ed'); }, 0); }); }); });
+    var oOpen = window.openUploadModal; window.openUploadModal = function () { var r = oOpen.apply(this, arguments); U.files = []; U.titleTouched = false; try { $('uploadForm').reset(); } catch (e) {} resetUi(true); setTimeout(function () { lockFolder('up'); }, 0); return r; };
+    window.openUploadModal.__nbu = true;
+    var oEdit = window.openEditItem; window.openEditItem = function (id) {
+      var r = oEdit.apply(this, arguments);
+      try { var it = (window.NBA.ctx().items || []).filter(function (x) { return x.id === id; })[0] || {}; if ($('edTypeSeg').__paint) $('edTypeSeg').__paint(); $('edFolderHost').scrollTop = 0; loadFolders('ed', it.folderId || '').then(function () { lockFolder('ed'); }); } catch (e) {}
+      return r;
+    };
+    $('upSubmit').closest('form').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'url') e.preventDefault(); });
+    window.NBUp = { submit: submit, pick: pick };
+    return true;
+  }
+  var n = 0, iv = setInterval(function () { if (init() || ++n > 80) clearInterval(iv); }, 250);
+  window.NBUp = window.NBUp || { submit: function (e) { e.preventDefault(); alert('Please reload the page once (Ctrl+Shift+R), then try again.'); } };
 })();
