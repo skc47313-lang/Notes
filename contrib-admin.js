@@ -106,18 +106,25 @@
     },
     nbSubApprove: function (d) {
       var sid = needId(d && d.sid);
+      var ov = (d && d.edit) || null, priv = !!(ov && ov.visibility === 'private');
       return dbReq('GET', 'notes_bazar_submissions/' + sid).then(function (sub) {
         if (!sub || sub.status === 'approved') throw E('bad-input', 'This upload is already approved or missing.');
+        if (ov) {
+          sub = Object.assign({}, sub);
+          ['title', 'className', 'subject', 'description'].forEach(function (k) { if (typeof ov[k] === 'string') sub[k] = ov[k].trim(); });
+          if (typeof ov.chapter === 'string') { if (ov.chapter.trim()) sub.chapter = ov.chapter.trim(); else delete sub.chapter; }
+          if (TYPES.indexOf(ov.type) >= 0) { sub.type = ov.type; delete sub.customType; }
+        }
         var item = cleanItem(sub, d.asType);
         var dupP = sub.hash ? dbReq('GET', 'notes_bazar_hashidx/' + sub.hash) : Promise.resolve(null);
         return dupP.then(function (dup) {
           if (dup && dup !== sid) throw E('exists', 'This file was already uploaded (duplicate).');
-          if (d.folderId) item.folderId = needId(d.folderId);
+          if (d.folderId && !priv) item.folderId = needId(d.folderId);
           return item.hasFile ? dbReq('GET', 'notes_bazar_subfiles/' + sid) : null;
         }).then(function (f) {
           var upd = {};
-          if (item.hasFile) { if (typeof f !== 'string' || !f) throw E('bad-input', 'The uploaded file is missing.'); upd['notes_bazar_files/' + sid] = f; }
-          upd['notes_bazar_data/' + sid] = item;
+          if (item.hasFile) { if (typeof f !== 'string' || !f) throw E('bad-input', 'The uploaded file is missing.'); upd[(priv ? 'notes_bazar_private/files/' : 'notes_bazar_files/') + sid] = f; }
+          upd[(priv ? 'notes_bazar_private/items/' : 'notes_bazar_data/') + sid] = item;
           upd['notes_bazar_submissions/' + sid + '/status'] = 'approved';
           upd['notes_bazar_submissions/' + sid + '/itemId'] = sid;
           upd['notes_bazar_submissions/' + sid + '/updatedAt'] = Date.now();
@@ -144,7 +151,7 @@
       return dbReq('GET', 'notes_bazar_submissions/' + sid).then(function (sub) {
         if (!sub) return { ok: true };
         var upd = {}; upd['notes_bazar_submissions/' + sid] = null; upd['notes_bazar_subfiles/' + sid] = null; upd['notes_bazar_revisions/' + sid] = null;
-        if (sub.status === 'approved') { upd['notes_bazar_data/' + sid] = null; upd['notes_bazar_files/' + sid] = null; }
+        if (sub.status === 'approved') { upd['notes_bazar_data/' + sid] = null; upd['notes_bazar_files/' + sid] = null; upd['notes_bazar_private/items/' + sid] = null; upd['notes_bazar_private/files/' + sid] = null; }
         if (sub.hash) upd['notes_bazar_hashidx/' + sub.hash] = null;
         auditEntry(upd, 'submission.delete', sid, { was: sub.status });
         return dbUpdate(upd).then(function () { return { ok: true }; });
@@ -152,16 +159,16 @@
     },
     nbRevApprove: function (d) {
       var sid = needId(d && d.sid);
-      return Promise.all([dbReq('GET', 'notes_bazar_revisions/' + sid), dbReq('GET', 'notes_bazar_submissions/' + sid), dbReq('GET', 'notes_bazar_data/' + sid)]).then(function (v) {
-        var rev = v[0], sub = v[1], cur = v[2];
+      return Promise.all([dbReq('GET', 'notes_bazar_revisions/' + sid), dbReq('GET', 'notes_bazar_submissions/' + sid), dbReq('GET', 'notes_bazar_data/' + sid), dbReq('GET', 'notes_bazar_private/items/' + sid)]).then(function (v) {
+        var rev = v[0], sub = v[1], cur = v[2], pcur = !cur && v[3], PI = pcur ? 'notes_bazar_private/items/' : 'notes_bazar_data/', PF = pcur ? 'notes_bazar_private/files/' : 'notes_bazar_files/'; if (pcur) cur = pcur;
         if (!rev || !sub || sub.status !== 'approved') throw E('bad-input', 'Nothing to approve.');
         var item = cleanItem(Object.assign({}, sub, rev), cur && cur.type);
         if (cur && cur.folderId) item.folderId = cur.folderId;
         if (cur && cur.createdAt) item.createdAt = cur.createdAt;
-        var upd = {}; upd['notes_bazar_data/' + sid] = item; upd['notes_bazar_revisions/' + sid] = null;
-        if (item.fileLink) upd['notes_bazar_files/' + sid] = null;
+        var upd = {}; upd[PI + sid] = item; upd['notes_bazar_revisions/' + sid] = null;
+        if (item.fileLink) upd[PF + sid] = null;
         return (item.hasFile ? dbReq('GET', 'notes_bazar_subfiles/' + sid) : Promise.resolve(null)).then(function (f) {
-          if (typeof f === 'string' && f) { upd['notes_bazar_files/' + sid] = f; upd['notes_bazar_subfiles/' + sid] = null; }
+          if (typeof f === 'string' && f) { upd[PF + sid] = f; upd['notes_bazar_subfiles/' + sid] = null; }
           auditEntry(upd, 'revision.approve', sid, { title: item.title });
           return dbUpdate(upd);
         });
@@ -481,7 +488,8 @@
   function contribRender(el) {
     el = el || $('adminPanel-contrib'); if (!el) return;
     var tabs = '<div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap"><button class="a-btn' + (C.tab === 'auth' ? ' pri' : '') + '" data-ct="auth"><i class="fa-solid fa-user-check"></i> Authorize Students</button><button class="a-btn' + (C.tab === 'appr' ? ' pri' : '') + '" data-ct="appr"><i class="fa-solid fa-clipboard-check"></i> Notes Approval</button></div>';
-    el.innerHTML = tabs + '<div id="nbcBody"></div>';
+    el.innerHTML = '<div id="nbcOpenSw"></div>' + tabs + '<div id="nbcBody"></div>';
+    openSwitch();
     wireContrib(el);
     if (C.tab === 'auth') authBody(); else apprBody();
   }
@@ -534,15 +542,15 @@
     var link = s.fileLink ? '<a href="' + esc(s.fileLink) + '" target="_blank" rel="noopener noreferrer">Open link</a>' : '<button class="a-btn" data-view="' + esc(s.id) + '">View file</button>';
     var acts = '';
     if (s._rev) acts = '<button class="a-btn pri" data-ra="' + esc(s.id) + '">Approve edit</button><button class="a-btn" data-rr="' + esc(s.id) + '">Reject edit</button>';
-    else if (s.status === 'pending') acts = '<button class="a-btn pri" data-ap="' + esc(s.id) + '">Approve</button><button class="a-btn" data-rj="' + esc(s.id) + '">Reject</button>';
-    else if (s.status === 'rejected') acts = '<button class="a-btn pri" data-ap="' + esc(s.id) + '">Approve anyway</button>';
+    else if (s.status === 'pending') acts = '<button class="a-btn pri" data-rv="' + esc(s.id) + '"><i class="fa-solid fa-pen-to-square"></i> Review &amp; approve</button><button class="a-btn" data-ap="' + esc(s.id) + '">Quick approve</button><button class="a-btn" data-rj="' + esc(s.id) + '">Reject</button>';
+    else if (s.status === 'rejected') acts = '<button class="a-btn pri" data-rv="' + esc(s.id) + '">Review &amp; approve</button>';
     acts += '<button class="a-btn" data-dl="' + esc(s.id) + '"><i class="fa-solid fa-trash-can"></i></button>';
     return '<div class="a-row" style="flex-direction:column;align-items:stretch;gap:6px"><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div class="tx" style="flex:1;min-width:180px"><b>' + esc(s.title) + (s._rev ? ' <small>(edit)</small>' : '') + '</b><span>' + (s.type === 'other' ? 'Other: ' + esc(s.customType || '') : (TN[s.type] || '')) + ' · ' + esc(s.className || '') + ' · ' + esc(s.subject || '') + ' · by @' + esc(s.uname || '?') + ' · ' + when(s.createdAt) + '</span>' +
       (s.description ? '<span>' + esc(s.description) + '</span>' : '') + (s.status === 'rejected' && s.reason ? '<span style="color:#dc2626">Reason: ' + esc(s.reason) + '</span>' : '') + '</div>' + '<div style="display:flex;gap:6px;flex-wrap:wrap">' + link + acts + '</div></div>' +
       '<button class="a-btn" style="align-self:flex-start;font-size:11px" data-hist="' + esc(s.id) + '">History (' + hist.length + ')</button>' +
       (open ? '<div style="font-size:12px;color:var(--a-mute)">' + (hist.length ? hist.map(function (h) { return '<div>' + when(h.t) + ' – ' + esc(h.action) + (h.reason ? ': ' + esc(h.reason) : '') + '</div>'; }).join('') : 'No history yet.') + '</div>' : '') + '</div>';
   }
-  function after(p) { p.then(function () { C.subs = null; contribRender(); window.NBA.refresh && window.NBA.refresh(); }, fail); }
+  function after(p) { p.then(function () { return window.NBFolders && window.NBFolders.rebuild ? window.NBFolders.rebuild().catch(function () {}) : null; }).then(function () { C.subs = null; contribRender(); window.NBA.refresh && window.NBA.refresh(); }, fail); }
   function viewFile(id) {
     get('notes_bazar_subfiles/' + id).then(function (d) {
       if (!d) { msg('No file stored.'); return; }
@@ -569,6 +577,7 @@
         call('nbSetContributor', { uid: d.set, on: on }).then(function () { if (u) u.contributor = on; authBody(); msg(on ? 'Authorized.' : 'Access removed.'); }, fail); return;
       }
       if (d.view) { viewFile(d.view); return; }
+      if (d.rv) { reviewModal(d.rv); return; }
       if (d.ap) {
         var sb = (C.subs && C.subs[d.ap]) || {}, asType;
         if (sb.type === 'other') { var pk = prompt('Custom type: "' + (sb.customType || 'Other') + '"\nShow it on which page?\n1 = Notes\n2 = Books\n3 = PYQ', '1'); asType = { '1': 'note', '2': 'book', '3': 'pyq' }[String(pk || '').trim()]; if (!asType) return; }
@@ -581,6 +590,75 @@
       if (d.dl) { if (confirm('Delete this upload permanently? If it is published, it is removed from the site too.')) after(call('nbSubDelete', { sid: d.dl })); }
     });
   }
+
+  /* ---------- review & edit before approving ---------- */
+  var RV_CSS = '#nbRv{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:grid;place-items:center;padding:12px}#nbRv .b{width:min(560px,100%);max-height:94vh;overflow:auto;background:var(--a-card,#fff);color:var(--a-text,#0f172a);border-radius:20px;padding:18px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}#nbRv h3{margin:0 0 2px;font-size:18px;font-weight:800}#nbRv p.s{margin:0 0 12px;font-size:12px;color:var(--a-mute,#64748b)}#nbRv label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px}#nbRv input,#nbRv select,#nbRv textarea{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--a-line,#e2e8f0);background:var(--a-bg,#f8fafc);color:inherit;font:inherit;font-size:14px;box-sizing:border-box}#nbRv .seg{display:flex;gap:4px;background:var(--a-bg,#f1f5f9);padding:4px;border-radius:12px}#nbRv .seg button{flex:1;border:0;border-radius:9px;padding:9px 6px;font-weight:700;font-size:13px;background:transparent;color:inherit;cursor:pointer}#nbRv .seg button.on{background:#4f46e5;color:#fff}#nbRv .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}#nbRv .ft{display:flex;gap:8px;margin-top:16px;justify-content:flex-end;flex-wrap:wrap}#nbRv .by{font-size:12px;background:var(--a-bg,#f1f5f9);border-radius:10px;padding:8px 10px;margin-bottom:4px}';
+  function reviewModal(sid) {
+    var s = C.subs && C.subs[sid]; if (!s) return;
+    if (!$('nbRvCss')) { var st = document.createElement('style'); st.id = 'nbRvCss'; st.textContent = RV_CSS; document.head.appendChild(st); }
+    var old = $('nbRv'); if (old) old.remove();
+    var type = s.type === 'other' ? 'note' : s.type, vis = 'public';
+    var m = document.createElement('div'); m.id = 'nbRv';
+    var seg = function (id, arr, cur) { return '<div class="seg" id="' + id + '">' + arr.map(function (x) { return '<button type="button" data-v="' + x[0] + '"' + (x[0] === cur ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>'; };
+    m.innerHTML = '<div class="b" role="dialog" aria-modal="true"><h3>Review &amp; approve</h3><p class="s">Change anything you want. Nothing is visible to students until you press Approve.</p>' +
+      '<div class="by">Uploaded by <b>@' + esc(s.uname || 'student') + '</b>' + (s.type === 'other' ? ' · custom type “' + esc(s.customType || '') + '”' : '') + (s.fileLink ? ' · link' : ' · file ' + esc(s.fileName || '')) + '</div>' +
+      '<label>Page</label>' + seg('rvType', [['note', 'Notes'], ['book', 'Books'], ['pyq', 'PYQ']], type) +
+      '<label>Title</label><input id="rvTitle" maxlength="120" value="' + esc(s.title) + '">' +
+      '<div class="g2"><div><label>Class</label><input id="rvClass" maxlength="60" value="' + esc(s.className) + '"></div><div><label>Subject</label><input id="rvSubj" maxlength="80" value="' + esc(s.subject) + '"></div></div>' +
+      '<label>Chapter (optional)</label><input id="rvChap" maxlength="120" value="' + esc(s.chapter) + '">' +
+      '<label>Description (optional)</label><textarea id="rvDesc" rows="3" maxlength="1000">' + esc(s.description) + '</textarea>' +
+      '<label>Folder (optional)</label><select id="rvFolder"><option value="">No folder</option></select>' +
+      '<label>Visibility</label>' + seg('rvVis', [['public', 'Public – students see it'], ['private', 'Private – only me']], vis) +
+      '<div class="ft"><button type="button" class="a-btn" id="rvCancel">Cancel</button><button type="button" class="a-btn" id="rvFile">View file</button><button type="button" class="a-btn pri" id="rvGo">Approve &amp; publish</button></div></div>';
+    document.body.appendChild(m);
+    var state = { type: type, vis: vis };
+    function loadFolders() {
+      var sel = $('rvFolder'); if (!sel) return;
+      if (!window.NBFolders || !NBFolders.list) return;
+      NBFolders.list(state.type).then(function (list) {
+        var cur = sel.value;
+        sel.innerHTML = '<option value="">No folder</option>' + list.map(function (f) { return '<option value="' + esc(f.id) + '">' + esc(NBFolders.path(list, f.id) || f.name) + (f.cls ? ' · ' + esc(f.cls) : '') + '</option>'; }).join('');
+        if (cur) sel.value = cur;
+      }, function () {});
+    }
+    function syncVis() { var sel = $('rvFolder'); sel.disabled = state.vis === 'private'; if (sel.disabled) sel.value = ''; }
+    loadFolders();
+    m.addEventListener('click', function (e) {
+      if (e.target === m) { m.remove(); return; }
+      var t = e.target.closest('button'); if (!t) return;
+      if (t.id === 'rvCancel') { m.remove(); return; }
+      if (t.id === 'rvFile') { if (s.fileLink) window.open(s.fileLink, '_blank', 'noopener'); else viewFile(sid); return; }
+      var sg = t.closest('.seg');
+      if (sg) { sg.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b === t); }); if (sg.id === 'rvType') { state.type = t.dataset.v; $('rvFolder').value = ''; loadFolders(); } else { state.vis = t.dataset.v; syncVis(); } return; }
+      if (t.id === 'rvGo') {
+        var title = $('rvTitle').value.trim(), cls = $('rvClass').value.trim(), subj = $('rvSubj').value.trim();
+        if (!title || !cls || !subj) { msg('Title, class and subject are needed.'); return; }
+        t.disabled = true;
+        var edit = { type: state.type, title: title, className: cls, subject: subj, chapter: $('rvChap').value, description: $('rvDesc').value, visibility: state.vis };
+        var folderId = state.vis === 'public' ? $('rvFolder').value : '';
+        m.remove();
+        after(call('nbSubApprove', { sid: sid, asType: state.type, edit: edit, folderId: folderId || undefined }));
+      }
+    });
+  }
+
+  /* ---------- everyone-can-upload switch ---------- */
+  function openSwitch() {
+    var box = $('nbcOpenSw'); if (!box) return;
+    function paintSw(on) {
+      box.innerHTML = '<section class="a-card" style="margin-bottom:12px"><div class="a-row" style="align-items:center;gap:12px;flex-wrap:wrap"><div class="tx" style="flex:1;min-width:200px"><b><i class="fa-solid fa-cloud-arrow-up"></i> Student uploads: ' + (on ? '<span style="color:#059669">Everyone</span>' : '<span style="color:#b45309">Only authorized students</span>') + '</b><span>' + (on ? 'Every logged-in student can send notes. Nothing goes live until you approve it.' : 'Only the students you authorize below can send notes.') + '</span></div>' +
+        '<button type="button" id="nbcSw" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" style="width:58px;height:32px;border-radius:999px;border:0;cursor:pointer;position:relative;background:' + (on ? '#10b981' : '#cbd5e1') + ';flex:none"><span style="position:absolute;top:4px;left:' + (on ? '30px' : '4px') + ';width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)"></span></button></div></section>';
+      $('nbcSw').onclick = function () {
+        var next = !on;
+        if (!confirm(next ? 'Let EVERY logged-in student upload notes? You still approve each one.' : 'Only authorized students will be able to upload from now on. Continue?')) return;
+        dbReq('PUT', 'notes_bazar_cfg/openUpload', next).then(function () { C.openUp = next; paintSw(next); msg(next ? 'Everyone can upload now.' : 'Only authorized students can upload.'); }, function () { msg('Could not change it. Publish the new Database Rules first.'); });
+      };
+    }
+    if (typeof C.openUp === 'boolean') { paintSw(C.openUp); return; }
+    box.innerHTML = '';
+    fetch(((window.NB_SEC_CONFIG || {}).firebase || {}).databaseURL + '/notes_bazar_cfg/openUpload.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (v) { C.openUp = v === true; paintSw(C.openUp); });
+  }
+
   window.NBContrib = { adminRender: contribRender, _call: call };
 })();
 
