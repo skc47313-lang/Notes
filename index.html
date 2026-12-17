@@ -198,7 +198,7 @@
     (function(){try{if(localStorage.getItem('nb_strict')==='0')window.nbStrict=false}catch(e){}
     fetch('https://notes-market-d309b-default-rtdb.firebaseio.com/notes_bazar_cfg/strict.json').then(function(r){return r.ok?r.json():null}).then(function(v){window.nbStrict=(v!==false);try{localStorage.setItem('nb_strict',v===false?'0':'1')}catch(e){}}).catch(function(){});})();
     </script>
-    <script src="contrib-admin.js?v=20261217c" defer></script>
+    <script src="contrib-admin.js?v=20261217d" defer></script>
     <script src="contrib-boot.js?v=20261217c" defer></script>
     <script src="folders-student.js?v=20261216a" defer></script>
     <script src="concept.js?v=20261207a" defer></script>

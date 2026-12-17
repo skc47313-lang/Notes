@@ -142,7 +142,8 @@
       return dbReq('GET', 'notes_bazar_submissions/' + sid).then(function (sub) {
         if (!sub || sub.status === 'approved') throw E('bad-input', 'Cannot reject this upload.');
         var upd = {}; upd['notes_bazar_submissions/' + sid + '/status'] = 'rejected'; upd['notes_bazar_submissions/' + sid + '/reason'] = reason; upd['notes_bazar_submissions/' + sid + '/updatedAt'] = Date.now();
-        auditEntry(upd, 'submission.reject', sid, { reason: reason });
+        upd['notes_bazar_subfiles/' + sid] = null; /* free the cloud storage: a rejected file is deleted, the student keeps the record + reason */
+        auditEntry(upd, 'submission.reject', sid, { reason: reason, fileDeleted: !!sub.hasFile });
         return dbUpdate(upd);
       }).then(function () { return { ok: true }; });
     },
@@ -179,7 +180,7 @@
       if (!reason) throw E('bad-input', 'Please write a reason.');
       return dbReq('GET', 'notes_bazar_revisions/' + sid).then(function (rev) {
         if (!rev) throw E('bad-input', 'Nothing to reject.');
-        var upd = {}; upd['notes_bazar_revisions/' + sid + '/status'] = 'rejected'; upd['notes_bazar_revisions/' + sid + '/reason'] = reason;
+        var upd = {}; upd['notes_bazar_revisions/' + sid + '/status'] = 'rejected'; upd['notes_bazar_revisions/' + sid + '/reason'] = reason; upd['notes_bazar_subfiles/' + sid] = null;
         auditEntry(upd, 'revision.reject', sid, { reason: reason });
         return dbUpdate(upd);
       }).then(function () { return { ok: true }; });
@@ -526,7 +527,7 @@
     var all = Object.keys(C.subs).map(function (k) { var s = C.subs[k]; s.id = k; return s; }).sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
     var cnt = { pending: 0, approved: 0, rejected: 0 }; all.forEach(function (s) { if (cnt[s.status] !== undefined) cnt[s.status]++; });
     var revIds = Object.keys(C.revs).filter(function (k) { return C.revs[k] && C.revs[k].status === 'pending' && C.subs[k]; });
-    var seg = ['pending', 'approved', 'rejected'].map(function (s) { return '<button class="a-btn' + (C.filter === s ? ' pri' : '') + '" data-cf="' + s + '">' + s.charAt(0).toUpperCase() + s.slice(1) + ' (' + cnt[s] + ')</button>'; }).join(' ') + ' <button class="a-btn' + (C.filter === 'edits' ? ' pri' : '') + '" data-cf="edits">Edit requests (' + revIds.length + ')</button>';
+    var seg = ['pending', 'approved', 'rejected'].map(function (s) { return '<button class="a-btn' + (C.filter === s ? ' pri' : '') + '" data-cf="' + s + '">' + s.charAt(0).toUpperCase() + s.slice(1) + ' (' + cnt[s] + ')</button>'; }).join(' ') + ' <button class="a-btn' + (C.filter === 'edits' ? ' pri' : '') + '" data-cf="edits">Edit requests (' + revIds.length + ')</button>' + (C.filter === 'rejected' && cnt.rejected ? ' <button class="a-btn" id="nbcClrRej" style="color:#dc2626"><i class="fa-solid fa-trash-can"></i> Delete all rejected</button>' : '');
     var list = '';
     if (C.filter === 'edits') {
       list = revIds.length ? revIds.map(function (k) { return card(Object.assign({ id: k }, C.revs[k], { uname: C.subs[k].uname, _rev: true }), C.subs[k]); }).join('') : '<div class="a-empty"><i class="fa-solid fa-pen"></i>No edit requests.</div>';
@@ -543,7 +544,7 @@
     var acts = '';
     if (s._rev) acts = '<button class="a-btn pri" data-ra="' + esc(s.id) + '">Approve edit</button><button class="a-btn" data-rr="' + esc(s.id) + '">Reject edit</button>';
     else if (s.status === 'pending') acts = '<button class="a-btn pri" data-rv="' + esc(s.id) + '"><i class="fa-solid fa-pen-to-square"></i> Review &amp; approve</button><button class="a-btn" data-ap="' + esc(s.id) + '">Quick approve</button><button class="a-btn" data-rj="' + esc(s.id) + '">Reject</button>';
-    else if (s.status === 'rejected') acts = '<button class="a-btn pri" data-rv="' + esc(s.id) + '">Review &amp; approve</button>';
+    else if (s.status === 'rejected') acts = s.fileLink ? '<button class="a-btn pri" data-rv="' + esc(s.id) + '">Review &amp; approve</button>' : '<span style="font-size:11px;color:var(--a-mute)">File deleted from storage. Student must upload again.</span>';
     acts += '<button class="a-btn" data-dl="' + esc(s.id) + '"><i class="fa-solid fa-trash-can"></i></button>';
     return '<div class="a-row" style="flex-direction:column;align-items:stretch;gap:6px"><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div class="tx" style="flex:1;min-width:180px"><b>' + esc(s.title) + (s._rev ? ' <small>(edit)</small>' : '') + '</b><span>' + (s.type === 'other' ? 'Other: ' + esc(s.customType || '') : (TN[s.type] || '')) + ' · ' + esc(s.className || '') + ' · ' + esc(s.subject || '') + ' · by @' + esc(s.uname || '?') + ' · ' + when(s.createdAt) + '</span>' +
       (s.description ? '<span>' + esc(s.description) + '</span>' : '') + (s.status === 'rejected' && s.reason ? '<span style="color:#dc2626">Reason: ' + esc(s.reason) + '</span>' : '') + '</div>' + '<div style="display:flex;gap:6px;flex-wrap:wrap">' + link + acts + '</div></div>' +
@@ -569,6 +570,12 @@
       if (t.id === 'nbcMore') { loadUsers(false); return; }
       if (t.id === 'nbcReload') { C.subs = null; apprBody(); return; }
       if (d.cf) { C.filter = d.cf; apprBody(); return; }
+      if (t.id === 'nbcClrRej') {
+        var rej = Object.keys(C.subs || {}).filter(function (k) { return C.subs[k].status === 'rejected'; });
+        if (!rej.length) { msg('No rejected uploads.'); return; }
+        if (!confirm('Delete all ' + rej.length + ' rejected uploads permanently?')) return;
+        after(rej.reduce(function (p, k) { return p.then(function () { return call('nbSubDelete', { sid: k }); }); }, Promise.resolve())); return;
+      }
       if (d.hist) { C.open[d.hist] = !C.open[d.hist]; apprBody(); return; }
       if (d.st) { call('nbStudentStats', { uid: d.st }).then(function (r) { C.stats[d.st] = r; authBody(); }, fail); return; }
       if (d.set) {

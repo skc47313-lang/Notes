@@ -61,6 +61,7 @@
     var e = S.edit || null, hasNew = !!S.file;
     if (link && !/^https:\/\/[^ ]{4,500}$/.test(link)) return err('The link must start with https://');
     if (!e && !hasNew && !link) return err('Choose a file or paste a link.');
+    if (e && e.status === 'rejected' && !hasNew && !link && !e.fileLink) return err('Rejected files are deleted from the server. Please attach the file again.');
     if (hasNew && S.file.size > 7 * 1024 * 1024) return err('File is too large (max 7 MB). Use a Drive link instead.');
     if (hasNew && !/^(application\/pdf|image\/)/.test(S.file.type)) return err('Only PDF or image files.');
     var rec = { uid: null, uname: acc && acc.userId ? String(acc.userId).slice(0, 40) : '', type: $('cuType').value, title: $('cuTitle').value.trim(), className: $('cuClass').value.trim(), subject: $('cuSubj').value.trim(), description: $('cuDesc').value.trim(), createdAt: e && e.createdAt ? e.createdAt : Date.now(), updatedAt: Date.now(), status: 'pending' };

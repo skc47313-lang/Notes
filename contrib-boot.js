@@ -18,7 +18,7 @@
         var on = (v[0] === true || v[1] === true) ? true : null;
         if (on === true && !done) {
           done = true;
-          var s = document.createElement('script'); s.src = 'contrib-user.js?v=20261217c'; s.defer = true; document.head.appendChild(s);
+          var s = document.createElement('script'); s.src = 'contrib-user.js?v=20261217d'; s.defer = true; document.head.appendChild(s);
         }
       });
     }).catch(function () {}).then(function () { busy = false; });
