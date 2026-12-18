@@ -238,3 +238,18 @@ html.dark .nbu-drop{background:#0f172a;border-color:#475569}.nbu-drop i{font-siz
 .nbu-foot{position:sticky;bottom:-14px;margin:0 -14px -14px;padding:12px 14px;background:linear-gradient(180deg,transparent,#f6f7fb 30%)}html.dark .nbu-foot{background:linear-gradient(180deg,transparent,#0f172a 30%)}
 .nbu-go{width:100%;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:800;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--b),var(--b2));display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 10px 22px -8px var(--b)}.nbu-go:disabled{opacity:.7;cursor:progress}
 .nbu-prog{height:6px;border-radius:99px;background:#e2e8f0;margin-bottom:8px;overflow:hidden}.nbu-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--b),var(--b2));transition:width .3s}
+
+/* v91: "Clear all filters" button removed on Notes/Books/PYQ */
+.nb-clr{display:none!important}
+
+/* v95: compact hero (phone + small windows) */
+@media(max-width:700px){
+#heroSlider .hs-slide{padding:14px 14px 26px!important;min-height:0!important}
+#heroSlider .hs-slide.hs-photo:not(.hs-only){min-height:150px!important}
+#heroSlider .hs-badge{margin-bottom:6px!important;padding:3px 9px!important;font-size:10px!important}
+#heroSlider .hs-h{font-size:clamp(15px,4.8vw,20px)!important;line-height:1.25!important;margin:0 0 5px!important}
+#heroSlider .hs-p{font-size:12px!important;line-height:1.4!important;margin:0 0 9px!important}
+#heroSlider .hs-b1,#heroSlider .hs-b2{padding:7px 16px!important;font-size:12px!important;border-radius:12px!important}
+#heroSlider .hs-btns{gap:8px!important}
+#heroSlider .hs-deco{font-size:90px!important;right:-12px!important;bottom:-16px!important}
+}

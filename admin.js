@@ -124,8 +124,17 @@
     /* true only when the CURRENT sign-in is an admin (not a student account) - so an auto log-out can never sign a student out */
     var A = window.NBA; if (!A || !A.token) return Promise.resolve(false);
     return authReady().then(function () { return A.token(); }).then(function (t) {
-      try { var p = JSON.parse(atob(String(t).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return !!p.email && !/@users\.notesbazar\.app$/i.test(p.email); } catch (e) { return false; }
+      var p = payload(t); if (!p || !p.email || /@users\.notesbazar\.app$/i.test(p.email)) return false;
+      /* only the account that really opened the admin dashboard on this device counts as admin - a student who signs in with an ordinary e-mail never does */
+      var mine = store.get('nbag_adm_uid'); return !!mine && mine === (p.user_id || p.sub);
     }, function () { return false; });
+  }
+  function payload(t) { try { return JSON.parse(atob(String(t).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) { return null; } }
+  function rememberAdmin() {
+    var A = window.NBA; if (!A || !A.token) return Promise.resolve();
+    return authReady().then(function () { return A.token(); }).then(function (t) {
+      var p = payload(t); if (p && p.email && !/@users\.notesbazar\.app$/i.test(p.email)) store.set('nbag_adm_uid', p.user_id || p.sub);
+    }, function () {});
   }
   function toast(m) { try { if (window.NB && NB.toast) return NB.toast(m, 6000); } catch (e) {} try { alert(m); } catch (e) {} }
 
@@ -177,8 +186,9 @@
     });
   }
   function ticker() { store.set('nbag_last', String(Date.now())); store.remove('nbag_away'); } /* a live page is never "away" */
-  function start() {
+  function start(fromDash) {
     if (started || ending) return;
+    if (fromDash) rememberAdmin();
     started = true; store.set('nbag_on', '1'); ticker(); store.remove('nbag_away');
     clearInterval(timers.last); timers.last = setInterval(ticker, 5000);
     begin().then(function () { clearInterval(timers.beat); timers.beat = setInterval(beat, BEAT_MS); beat(); }, function (e) {
@@ -226,7 +236,7 @@
   }
   function hookDashboard() {
     if (typeof window.openAdminDashboard !== 'function' || window.openAdminDashboard.__g) return false;
-    var o = window.openAdminDashboard, w = function () { var r = o.apply(this, arguments); try { start(); } catch (e) {} return r; }; w.__g = true; window.openAdminDashboard = w; return true;
+    var o = window.openAdminDashboard, w = function () { var r = o.apply(this, arguments); try { start(true); } catch (e) {} return r; }; w.__g = true; window.openAdminDashboard = w; return true;
   }
 
   /* ---------- 3. auto log-out: left the site (closed tab / Back) for 1 minute ---------- */
@@ -334,7 +344,13 @@
     var a = hookLogin(), b = hookLogout(), c = hookDashboard();
     if ((a && b && c) || tries > 60) {
       clearInterval(iv);
-      if (isOn()) { if (awayCheck()) { forceLogout('timeout'); } else { start(); } }
+      if (isOn()) {
+        /* a leftover flag in a browser where the signed-in user is not the admin (e.g. a student): drop it silently, never log anybody out or show a message */
+        adminTok().then(function (isAdm) {
+          if (!isAdm) { cleanup(); return; }
+          if (awayCheck()) { forceLogout('timeout'); } else { start(); }
+        });
+      }
       else {
         /* an admin sign-in that Firebase kept from an earlier visit, but this browser has no running admin session
            (tab was closed, or it predates this protection): sign it out so the admin has to log in again */
