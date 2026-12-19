@@ -798,6 +798,7 @@
           var item = { type: type, title: j.title, className: cls, subject: sub, description: desc, createdAt: base + (jobs.length - i) };
           if (chap && jobs.length === 1) item.chapter = chap;
           if (folder) item.folderId = folder;
+          if (window.NBCover && window.NBCover.up) item.cover = window.NBCover.up;
           var key = S.push(S.ref(S.db, d)), put = function () { return S.set(key, item).catch(function (er) { if (!item.chapter) throw er; var c = item.chapter; delete item.chapter; item.description = 'Chapter: ' + c + ' • ' + (item.description || ''); return S.set(key, item); }); };
           if (j.link) { item.fileLink = j.link; item.fileName = 'Drive Folder / PDF'; return put().then(function () { done.push(j.title); }, function (er) { failed.push(j.title + ' – ' + (er && (er.code || er.message))); failedJ.push(j); }); }
           return readB64(j.f).then(function (b64) {
