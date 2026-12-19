@@ -234,9 +234,26 @@
     var w = function () { var self = this, args = arguments; if (ending) return; ending = true; var s = sid, p = s ? db('PATCH', BASE + '/' + s, { state: 'out', end: Date.now(), seen: Date.now() }, true).catch(function () {}) : Promise.resolve(); return Promise.race([p, new Promise(function (r) { setTimeout(r, 1200); })]).then(function () { cleanup(); ending = false; hideAlerts(); return origLogout.apply(self, args); }); };
     w.__g = true; window.adminLogout = w; return true;
   }
+  /* The student and the admin share ONE Firebase sign-in per browser. If a student logs in / out in another tab, the admin sign-in is gone but the dashboard would stay open showing "Please log in again" everywhere.
+     So while the dashboard is open we check that the signed-in account is still the admin; if not (3 checks in a row) we close the dashboard screen - WITHOUT signing anybody out. */
+  var watching = false;
+  function watchSession() {
+    if (watching) return; watching = true; var bad = 0;
+    var iv = setInterval(function () {
+      var m = document.getElementById('adminDashboardModal');
+      if (!m || m.classList.contains('hidden')) { clearInterval(iv); watching = false; return; }
+      adminTok().then(function (ok) {
+        bad = ok ? 0 : bad + 1; if (bad < 3) return;
+        clearInterval(iv); watching = false; cleanup();
+        m.classList.add('hidden'); document.body.classList.remove('a-open');
+        try { window.nbLookScope && window.nbLookScope(false); } catch (e) {}
+        toast('Your admin login ended (this browser was signed in or out as another account). Open the site with #admin at the end of the address and log in again.');
+      });
+    }, 3000);
+  }
   function hookDashboard() {
     if (typeof window.openAdminDashboard !== 'function' || window.openAdminDashboard.__g) return false;
-    var o = window.openAdminDashboard, w = function () { var r = o.apply(this, arguments); try { start(true); } catch (e) {} return r; }; w.__g = true; window.openAdminDashboard = w; return true;
+    var o = window.openAdminDashboard, w = function () { var r = o.apply(this, arguments); try { start(true); } catch (e) {} try { watchSession(); } catch (e) {} return r; }; w.__g = true; window.openAdminDashboard = w; return true;
   }
 
   /* ---------- 3. auto log-out: left the site (closed tab / Back) for 1 minute ---------- */
