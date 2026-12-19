@@ -274,3 +274,17 @@ html.dark #nbAsk .nbask-b{background:#0f172a;color:#e2e8f0}html.dark #nbAsk butt
 .nbu-dupbox{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:10px 12px;border-radius:12px;background:#fffbeb;border:1px solid #fcd34d;font-size:12.5px;color:#78350f}
 .nbu-dupbox input{margin-top:3px}.nbu-dupwhy{color:#92400e}
 .nbu-dirbtn{margin-top:8px;width:100%;padding:11px;border-radius:12px;border:1px dashed #a5b4fc;background:#eef2ff;color:#3730a3;font-weight:700;font-size:13px;cursor:pointer}
+
+/* v104: cover = 3D book on a soft panel (desktop); phone keeps the small cover on the left */
+.nb-hascover>.nb-cover .nb-book{display:block;width:100%;height:100%}
+.nb-hascover>.nb-cover .nb-book img{width:100%;height:100%;object-fit:cover;display:block}
+@media(min-width:768px){
+ .nb-hascover{grid-template-columns:190px minmax(0,1fr)!important;column-gap:22px!important}
+ .nb-hascover>.nb-cover{position:relative;width:auto!important;aspect-ratio:auto!important;align-self:stretch;min-height:250px;display:grid;place-items:center;background:linear-gradient(160deg,#f5f3ff,#e0f2fe);border-radius:16px;box-shadow:none!important;overflow:hidden}
+ .nb-hascover>.nb-cover:before{content:"";position:absolute;inset:-24px;background:var(--cv) center/cover;filter:blur(22px) saturate(1.25);opacity:.42}
+ .nb-hascover>.nb-cover .nb-book{position:relative;width:118px;height:auto;transform:perspective(620px) rotateY(-14deg);transform-origin:left center;filter:drop-shadow(10px 12px 10px rgba(15,23,42,.38));transition:transform .25s}
+ .nb-hascover>.nb-cover:hover .nb-book{transform:perspective(620px) rotateY(-6deg) scale(1.04)}
+ .nb-hascover>.nb-cover .nb-book:before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;z-index:1;background:linear-gradient(90deg,rgba(0,0,0,.38),rgba(255,255,255,.2),transparent);border-radius:3px 0 0 3px}
+ .nb-hascover>.nb-cover .nb-book img{height:auto;aspect-ratio:3/4;border-radius:3px 8px 8px 3px}
+}
+html.dark .nb-hascover>.nb-cover{background:linear-gradient(160deg,#1e1b4b,#0c4a6e)}
