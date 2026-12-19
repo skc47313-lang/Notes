@@ -241,6 +241,21 @@
     try { if (!OPS[name]) return Promise.reject(E('nofn', 'Unknown action.')); return Promise.resolve(OPS[name](data || {})); }
     catch (e) { return Promise.reject(e); }
   }
+  /* in-page confirm box (the browser's own confirm() can be blocked and then nothing happens) */
+  function ask(text, okLabel, danger) {
+    return new Promise(function (res) {
+      var old = document.getElementById('nbAsk'); if (old) old.remove();
+      var w = document.createElement('div'); w.id = 'nbAsk';
+      w.innerHTML = '<div class="nbask-b" role="dialog" aria-modal="true"><div class="nbask-t"></div><div class="nbask-r"><button type="button" class="nbask-c">Cancel</button><button type="button" class="nbask-o' + (danger ? ' d' : '') + '"></button></div></div>';
+      w.querySelector('.nbask-t').textContent = text; w.querySelector('.nbask-o').textContent = okLabel || 'OK';
+      function done(v) { document.removeEventListener('keydown', key, true); w.remove(); res(v); }
+      function key(e) { if (e.key === 'Escape') { e.stopPropagation(); done(false); } }
+      w.querySelector('.nbask-c').onclick = function () { done(false); }; w.querySelector('.nbask-o').onclick = function () { done(true); };
+      w.addEventListener('click', function (e) { if (e.target === w) done(false); });
+      document.addEventListener('keydown', key, true); document.body.appendChild(w); w.querySelector('.nbask-o').focus();
+    });
+  }
+  window.nbAsk = ask;
   function msg(t) { try { if (window.showToast) return window.showToast(t); } catch (e) {} alert(t); }
   function fail(e) { msg((e && e.message) || 'Something went wrong.'); }
   function get(path, q) {
@@ -409,8 +424,10 @@
   function delFlow(f, el) {
     var n = countIn(f.id), k = kids(f.id).length, up = f.parentId && F.folders[f.parentId] ? '"' + F.folders[f.parentId].name + '"' : 'the main list';
     var m = 'Delete the folder "' + f.name + '"?\n\nOnly the folder is deleted. ' + (n ? n + ' file(s) ' : '') + (n && k ? 'and ' : '') + (k ? k + ' sub-folder(s) ' : '') + (n || k ? 'will move to ' + up + '.' : 'It is empty.') + '\nNo file is deleted.';
-    if (!confirm(m)) return;
-    call('nbFolderDelete', { id: f.id, mode: 'up' }).then(function () { if (F.cur === f.id) F.cur = f.parentId || ''; window.NBA.refresh && window.NBA.refresh(); reloadFolders(el); }, fail);
+    ask(m, 'Delete folder', true).then(function (yes) {
+      if (!yes) return;
+      call('nbFolderDelete', { id: f.id, mode: 'up' }).then(function () { if (F.cur === f.id) F.cur = f.parentId || ''; window.NBA.refresh && window.NBA.refresh(); reloadFolders(el); msg('Folder deleted.'); }, fail);
+    });
   }
   function closeMenus(el) { [].forEach.call(el.querySelectorAll('.nbf-menu.on'), function (m) { m.classList.remove('on'); }); }
   function wireFolders(el) {
@@ -573,28 +590,26 @@
       if (t.id === 'nbcClrRej') {
         var rej = Object.keys(C.subs || {}).filter(function (k) { return C.subs[k].status === 'rejected'; });
         if (!rej.length) { msg('No rejected uploads.'); return; }
-        if (!confirm('Delete all ' + rej.length + ' rejected uploads permanently?')) return;
-        after(rej.reduce(function (p, k) { return p.then(function () { return call('nbSubDelete', { sid: k }); }); }, Promise.resolve())); return;
+        ask('Delete all ' + rej.length + ' rejected uploads permanently?', 'Delete all', true).then(function (y) { if (y) after(rej.reduce(function (p, k) { return p.then(function () { return call('nbSubDelete', { sid: k }); }); }, Promise.resolve())); }); return;
       }
       if (d.hist) { C.open[d.hist] = !C.open[d.hist]; apprBody(); return; }
       if (d.st) { call('nbStudentStats', { uid: d.st }).then(function (r) { C.stats[d.st] = r; authBody(); }, fail); return; }
       if (d.set) {
         var u = C.users.filter(function (x) { return x.uid === d.set; })[0], on = d.on === '1';
-        if (!confirm((on ? 'Give' : 'Remove') + ' upload access ' + (on ? 'to ' : 'from ') + (u ? u.name + ' (@' + u.userId + ')' : 'this student') + '?')) return;
-        call('nbSetContributor', { uid: d.set, on: on }).then(function () { if (u) u.contributor = on; authBody(); msg(on ? 'Authorized.' : 'Access removed.'); }, fail); return;
+        ask((on ? 'Give' : 'Remove') + ' upload access ' + (on ? 'to ' : 'from ') + (u ? u.name + ' (@' + u.userId + ')' : 'this student') + '?', on ? 'Give access' : 'Remove access', !on).then(function (y) { if (y) call('nbSetContributor', { uid: d.set, on: on }).then(function () { if (u) u.contributor = on; authBody(); msg(on ? 'Authorized.' : 'Access removed.'); }, fail); }); return;
       }
       if (d.view) { viewFile(d.view); return; }
       if (d.rv) { reviewModal(d.rv); return; }
       if (d.ap) {
         var sb = (C.subs && C.subs[d.ap]) || {}, asType;
         if (sb.type === 'other') { var pk = prompt('Custom type: "' + (sb.customType || 'Other') + '"\nShow it on which page?\n1 = Notes\n2 = Books\n3 = PYQ', '1'); asType = { '1': 'note', '2': 'book', '3': 'pyq' }[String(pk || '').trim()]; if (!asType) return; }
-        else if (!confirm('Approve and publish this upload on the site?')) return;
+        else { ask('Approve and publish this upload on the site?', 'Approve').then(function (y) { if (y) after(call('nbSubApprove', { sid: d.ap, asType: undefined })); }); return; }
         after(call('nbSubApprove', { sid: d.ap, asType: asType })); return;
       }
       if (d.rj) { var r = prompt('Reason for rejection (the student will see this):'); if (r && r.trim()) after(call('nbSubReject', { sid: d.rj, reason: r.trim() })); return; }
-      if (d.ra) { if (confirm('Apply this edit to the live note?')) after(call('nbRevApprove', { sid: d.ra })); return; }
+      if (d.ra) { ask('Apply this edit to the live note?', 'Apply').then(function (y) { if (y) after(call('nbRevApprove', { sid: d.ra })); }); return; }
       if (d.rr) { var r2 = prompt('Reason for rejecting the edit:'); if (r2 && r2.trim()) after(call('nbRevReject', { sid: d.rr, reason: r2.trim() })); return; }
-      if (d.dl) { if (confirm('Delete this upload permanently? If it is published, it is removed from the site too.')) after(call('nbSubDelete', { sid: d.dl })); }
+      if (d.dl) { ask('Delete this upload permanently? If it is published, it is removed from the site too.', 'Delete', true).then(function (y) { if (y) after(call('nbSubDelete', { sid: d.dl })); }); }
     });
   }
 
@@ -657,8 +672,7 @@
         '<button type="button" id="nbcSw" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" style="width:58px;height:32px;border-radius:999px;border:0;cursor:pointer;position:relative;background:' + (on ? '#10b981' : '#cbd5e1') + ';flex:none"><span style="position:absolute;top:4px;left:' + (on ? '30px' : '4px') + ';width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)"></span></button></div></section>';
       $('nbcSw').onclick = function () {
         var next = !on;
-        if (!confirm(next ? 'Let EVERY logged-in student upload notes? You still approve each one.' : 'Only authorized students will be able to upload from now on. Continue?')) return;
-        dbReq('PUT', 'notes_bazar_cfg/openUpload', next).then(function () { C.openUp = next; paintSw(next); msg(next ? 'Everyone can upload now.' : 'Only authorized students can upload.'); }, function () { msg('Could not change it. Publish the new Database Rules first.'); });
+        ask(next ? 'Let EVERY logged-in student upload notes? You still approve each one.' : 'Only authorized students will be able to upload from now on. Continue?', 'Continue').then(function (y) { if (y) dbReq('PUT', 'notes_bazar_cfg/openUpload', next).then(function () { C.openUp = next; paintSw(next); msg(next ? 'Everyone can upload now.' : 'Only authorized students can upload.'); }, function () { msg('Could not change it. Publish the new Database Rules first.'); }); });
       };
     }
     if (typeof C.openUp === 'boolean') { paintSw(C.openUp); return; }
@@ -683,6 +697,23 @@
   function isPrivate(p) { var b = $('vis-' + p + '-private'); return !!b && /bg-amber-500/.test(b.className); }
   function nice(name) { return String(name || '').replace(/\.[A-Za-z0-9]{1,5}$/, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120); }
   function natural(a, b) { return a.f.name.localeCompare(b.f.name, undefined, { numeric: true, sensitivity: 'base' }); }
+  function norm(t) { return String(t || '').toLowerCase().replace(/\.(pdf|docx?|pptx?)$/, '').replace(/[^a-z0-9\u0900-\u097f]+/g, ''); }
+  function hashFile(f) {
+    try { return f.arrayBuffer().then(function (b) { return crypto.subtle.digest('SHA-256', b); }).then(function (d) { return Array.prototype.map.call(new Uint8Array(d).slice(0, 16), function (b) { return (b < 16 ? '0' : '') + b.toString(16); }).join(''); }).catch(function () { return ''; }); } catch (e) { return Promise.resolve(''); }
+  }
+  /* is this file / title already on the site (or twice in the list)? returns a short reason or '' */
+  function dupOf(x, idx, type) {
+    var nt = norm(x.title), its = window.NBA && window.NBA.ctx ? ((window.NBA.ctx() || {}).items || []) : [];
+    for (var k = 0; k < its.length; k++) {
+      var it = its[k]; if (!it || it.type !== type) continue;
+      if (x.fh && it.fh && it.fh === x.fh) return 'Same file is already on the site: \u201c' + it.title + '\u201d';
+      if (x.f && it.fileName && it.fileName === x.f.name) return 'Same file name is already on the site: \u201c' + it.title + '\u201d';
+      if (nt && norm(it.title) === nt) return 'Same title is already on the site';
+      if (x.link && it.fileLink && it.fileLink === x.link) return 'Same link is already on the site: \u201c' + it.title + '\u201d';
+    }
+    for (var j = 0; j < idx; j++) { var o = U.files[j]; if (o && ((x.fh && o.fh === x.fh) || (nt && norm(o.title) === nt))) return 'Repeated in this list'; }
+    return '';
+  }
   function size(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
 
   /* segmented Page picker, synced with the hidden <select> */
@@ -746,10 +777,12 @@
   /* many files */
   function renderList() {
     var box = $('upList'); if (!box) return;
-    var n = U.files.length, link = !$('linkUploadSection').classList.contains('hidden');
+    var n = U.files.length, link = !$('linkUploadSection').classList.contains('hidden'), ty = $('uploadCategoryType') ? $('uploadCategoryType').value : '';
+    U.files.forEach(function (x, i) { x.dup = dupOf(x, i, ty); });
+    var nd = U.files.filter(function (x) { return x.dup; }).length;
     box.innerHTML = U.files.map(function (x, i) {
-      return '<div class="nbu-file"><i class="fa-solid fa-file-pdf"></i>' + (n > 1 ? '<input class="nbu-in nbu-ft" data-i="' + i + '" maxlength="120" value="' + esc(x.title) + '" aria-label="Title">' : '<span class="nbu-fn">' + esc(x.f.name) + '</span>') + '<small>' + size(x.f.size) + '</small><button type="button" data-rm="' + i + '" aria-label="Remove" title="Remove"><i class="fa-solid fa-xmark"></i></button></div>';
-    }).join('') + (n > 1 ? '<div class="nbu-hint">' + n + ' files: each one becomes its own item. Edit the titles above if needed (chapter 1 shows first).</div>' : '');
+      return '<div class="nbu-file"><i class="fa-solid fa-file-pdf"></i>' + (n > 1 ? '<input class="nbu-in nbu-ft" data-i="' + i + '" maxlength="120" value="' + esc(x.title) + '" aria-label="Title">' : '<span class="nbu-fn">' + esc(x.f.name) + '</span>') + '<small>' + size(x.f.size) + '</small>' + (x.dup ? '<em class="nbu-dup" title="' + esc(x.dup) + '"><i class="fa-solid fa-triangle-exclamation"></i> Already uploaded</em>' : '') + '<button type="button" data-rm="' + i + '" aria-label="Remove" title="Remove"><i class="fa-solid fa-xmark"></i></button></div>';
+    }).join('') + (nd ? '<label class="nbu-dupbox"><input type="checkbox" id="upDupOk"' + (U.dupOk ? ' checked' : '') + '> <span><b>' + nd + ' of ' + n + ' look like duplicates</b> and will be skipped. Tick to upload them anyway.</span></label>' + U.files.filter(function (x) { return x.dup; }).slice(0, 6).map(function (x) { return '<div class="nbu-hint nbu-dupwhy">' + esc(x.title) + ' \u2013 ' + esc(x.dup) + '</div>'; }).join('') : '') + (n > 1 ? '<div class="nbu-hint">' + n + ' files: each one becomes its own item. Edit the titles above if needed (chapter 1 shows first).</div>' : '');
     var multi = n > 1;
     $('upChapWrap').classList.toggle('hidden', multi);
     $('uploadTitle').parentNode.classList.toggle('hidden', multi && !link);
@@ -760,9 +793,11 @@
   function pick(list) {
     var bad = [];
     [].forEach.call(list || [], function (f) {
+      if (!/\.(pdf|docx?|pptx?)$/i.test(f.name)) return;
       if (f.size > MAX) { bad.push(f.name); return; }
       if (U.files.some(function (x) { return x.f.name === f.name && x.f.size === f.size; })) return;
-      U.files.push({ f: f, title: nice(f.name) });
+      var o = { f: f, title: nice(f.name), fh: undefined }; U.files.push(o);
+      hashFile(f).then(function (h) { o.fh = h || ''; renderList(); });
     });
     U.files.sort(natural); if (bad.length) alert('These files are larger than 7MB (Firebase limit). Use the Google Drive link option for them:\n\n' + bad.join('\n'));
     renderList();
@@ -777,7 +812,8 @@
     var type = $('uploadCategoryType').value, desc = $('uploadDesc').value, chap = ($('uploadChapter').value || '').trim();
     var fsel = $('upFolder'), folder = !priv && fsel && !fsel.disabled && fsel.value && fsel.value !== '__new' ? fsel.value : '';
     if (fsel && fsel.value === '__new' && !priv) { msg('Create the new folder first (press “Create folder”), or choose “No folder”.'); return; }
-    var jobs;
+    if (!link && U.files.some(function (x) { return x.fh === undefined; })) { Promise.all(U.files.map(function (x) { return x.fh === undefined ? hashFile(x.f).then(function (h) { x.fh = h || ''; }) : 0; })).then(function () { renderList(); submit({ preventDefault: function () {} }); }); return; }
+    var jobs, skipped = [];
     if (link) {
       var lk = $('uploadLink').value.trim(); if (!/^https:\/\/[^ ]{4,500}$/.test(lk)) { alert('Paste a valid https:// Google Drive link.'); return; }
       jobs = [{ title: $('uploadTitle').value.trim(), link: lk }];
@@ -786,6 +822,9 @@
       jobs = U.files.map(function (x) { return { x: x, f: x.f, title: (U.files.length > 1 ? x.title : $('uploadTitle').value).trim() || nice(x.f.name) }; });
     }
     if (!jobs[0].title) { alert('Enter a title.'); return; }
+    jobs.forEach(function (j) { var dx = j.x ? j.x : { title: j.title, link: j.link, f: null }; j.dup = dupOf(dx, j.x ? U.files.indexOf(j.x) : 0, type); });
+    if (!U.dupOk) { skipped = jobs.filter(function (j) { return j.dup; }); jobs = jobs.filter(function (j) { return !j.dup; }); }
+    if (!jobs.length) { msg(skipped.length === 1 ? 'Not uploaded: ' + skipped[0].dup + '. Tick \u201cupload anyway\u201d to add it again.' : 'All ' + skipped.length + ' files look like duplicates, so nothing was uploaded. Tick \u201cupload anyway\u201d to add them again.'); renderList(); return; }
     var d = priv ? 'notes_bazar_private/items' : 'notes_bazar_data', fp = priv ? 'notes_bazar_private/files' : 'notes_bazar_files';
     var failedJ = [], btn = $('upSubmit'), lab = btn.querySelector('span'), prog = $('upProg'), bar = prog.firstElementChild, done = [], failed = [], base = Date.now();
     U.busy = true; btn.disabled = true; prog.classList.remove('hidden'); bar.style.width = '4%';
@@ -796,6 +835,7 @@
         chain = chain.then(function () {
           lab.textContent = 'Uploading ' + (i + 1) + ' of ' + jobs.length + '…'; bar.style.width = Math.max(4, Math.round(i / jobs.length * 100)) + '%';
           var item = { type: type, title: j.title, className: cls, subject: sub, description: desc, createdAt: base + (jobs.length - i) };
+          if (j.x && j.x.fh) item.fh = j.x.fh;
           if (chap && jobs.length === 1) item.chapter = chap;
           if (folder) item.folderId = folder;
           if (window.NBCover && window.NBCover.up) item.cover = window.NBCover.up;
@@ -821,8 +861,9 @@
       var where = folder ? ' in the folder “' + (window.NBFolders.path(FOL.up, folder) || 'folder') + '”' : '';
       if (failed.length) alert((done.length ? done.length + ' published' + where + '.\n\n' : '') + 'These could not be uploaded:\n\n' + failed.join('\n') + '\n\n(If it says permission denied, the Database Rules are not published or the admin session ended.) The failed files stay in the list so you can try again.');
       else msg((priv ? 'Saved as private: ' : 'Published: ') + done.length + ' file' + (done.length === 1 ? '' : 's') + where + '.');
-      U.files = U.files.filter(function (x) { return failedJ.some(function (j) { return j.x === x; }); });
-      if (!failed.length) { U.files = []; $('uploadForm').reset(); U.titleTouched = false; resetUi(true); if (!$('upStay').checked) window.closeUploadModal(); }
+      U.files = U.files.filter(function (x) { return failedJ.some(function (j) { return j.x === x; }) || skipped.some(function (j) { return j.x === x; }); });
+      if (skipped.length && !failed.length) msg('Skipped ' + skipped.length + ' duplicate' + (skipped.length === 1 ? '' : 's') + ' (they stay in the list).');
+      if (!failed.length && !skipped.length) { U.files = []; $('uploadForm').reset(); U.titleTouched = false; resetUi(true); if (!$('upStay').checked) window.closeUploadModal(); }
       renderList();
     }).catch(function (er) { alert('Failed to publish.\n' + ((er && (er.code || er.message)) || er)); })
       .then(function () { U.busy = false; btn.disabled = false; lab.textContent = 'Publish material'; prog.classList.add('hidden'); bar.style.width = '0'; renderList(); });
@@ -849,11 +890,20 @@
     seg('upTypeSeg', 'uploadCategoryType', function () { loadFolders('up', ''); });
     seg('edTypeSeg', 'editType', function () { loadFolders('ed', ''); });
     var fi = $('uploadFile'); fi.addEventListener('change', function () { pick(fi.files); fi.value = ''; });
+    fi.setAttribute('accept', '.pdf,.doc,.docx,.ppt,.pptx');
+    var dzb = $('upDrop'); if (dzb && !$('upDirBtn')) {
+      var db = document.createElement('button'); db.type = 'button'; db.id = 'upDirBtn'; db.className = 'nbu-dirbtn'; db.innerHTML = '<i class="fa-solid fa-folder-open"></i> Choose a whole folder from your computer';
+      var di = document.createElement('input'); di.type = 'file'; di.id = 'upDirIn'; di.className = 'hidden'; di.multiple = true; di.setAttribute('webkitdirectory', ''); di.setAttribute('directory', '');
+      dzb.parentNode.insertBefore(db, dzb.nextSibling); dzb.parentNode.insertBefore(di, db.nextSibling);
+      db.onclick = function () { di.click(); }; di.addEventListener('change', function () { pick(di.files); di.value = ''; });
+    }
     var dz = $('upDrop');
     ['dragenter', 'dragover'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add('over'); }); });
     ['dragleave', 'drop'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove('over'); }); });
     dz.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files) pick(e.dataTransfer.files); });
     $('upList').addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (!b) return; U.files.splice(+b.getAttribute('data-rm'), 1); renderList(); });
+    $('upList').addEventListener('change', function (e) { if (e.target && e.target.id === 'upDupOk') { U.dupOk = e.target.checked; } });
+    if ($('upTypeSeg')) $('upTypeSeg').addEventListener('click', function () { setTimeout(renderList, 0); });
     $('upList').addEventListener('input', function (e) { var t = e.target.closest('[data-i]'); if (t) U.files[+t.getAttribute('data-i')].title = t.value; });
     $('uploadTitle').addEventListener('input', function () { U.titleTouched = true; });
     ['tabFileBtn', 'tabLinkBtn'].forEach(function (id) { $(id).addEventListener('click', function () { setTimeout(syncTabs, 0); }); });
