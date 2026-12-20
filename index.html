@@ -1,7 +1,7 @@
  <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>(function(){try{if(localStorage.getItem('nbMaintOn')==='1'&&!localStorage.getItem('nbag_adm_uid')&&!/admin/i.test(location.hash))document.documentElement.classList.add('nb-maint-pre')}catch(e){}})()</script>
+<script>(function(){try{if(localStorage.getItem('nbMaintOn')==='1'&&!/admin/i.test(location.hash))document.documentElement.classList.add('nb-maint-pre')}catch(e){}})()</script>
 <style>html.nb-maint-pre{background:#070b18}html.nb-maint-pre body>*:not(#nbMaint){visibility:hidden!important}</style>
 
     <meta charset="UTF-8">
@@ -191,10 +191,10 @@
         })();
     </script>
     <script src="security-config.js?v=20261207a"></script>
-    <script src="maintenance.js?v=20261219d" defer></script>
+    <script src="maintenance.js?v=20261221a" defer></script>
     <script src="covers.js?v=20261219b" defer></script>
-    <script src="security.js?v=20261207a" defer></script>
-    <script type="module" src="app.js?v=20261219g"></script>
+    <script src="security.js?v=20261221a" defer></script>
+    <script type="module" src="app.js?v=20261221a"></script>
     <script src="bseb-chapters.js?v=20261101e" defer></script>
     <script src="drive.js?v=20261213a" defer></script>
     <script src="sources.js?v=20261118a" defer></script>
@@ -209,7 +209,7 @@
     <script src="concept.js?v=20261207a" defer></script>
     <script src="resultcard.js?v=20261207a" defer></script>
     <script>try{localStorage.removeItem('nb_fab_xy');localStorage.removeItem('nb_fab_until')}catch(e){}</script>
-    <script src="extras.js?v=20261220a" defer></script>
+    <script src="extras.js?v=20261221a" defer></script>
     <script src="yt.js?v=20261201a" defer></script>
     <script src="fx.js?v=20261107b" defer></script>
     <script src="motion.js?v=20261107c" defer></script>
@@ -232,14 +232,14 @@
     <link rel="stylesheet" href="community.css?v=20261103d">
     <link rel="stylesheet" href="dash2.css?v=20261104b">
     <link rel="stylesheet" href="planner.css?v=20261104e">
-    <link rel="stylesheet" href="classic.css?v=20261220b">
+    <link rel="stylesheet" href="classic.css?v=20261221a">
 <script>(function(){var R=document.documentElement;function open(){var a=document.getElementById('nbAuth');return a&&a.classList.contains('open')}function locked(){return R.classList.contains('nb-strict-on')&&open()&&!(window.NB&&NB.loggedIn&&NB.loggedIn())}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&locked()){e.preventDefault();e.stopImmediatePropagation()}},true);
 ['mousedown','click','pointerdown','touchstart'].forEach(function(t){document.addEventListener(t,function(e){if(e.target&&e.target.id==='nbAuth'&&locked()){e.preventDefault();e.stopImmediatePropagation()}},true)})})()</script>
 <script>/* Create-account: the 12 class buttons become one drop-down menu (the buttons stay, hidden, so the existing sign-up code keeps working) */
 (function(){function build(){var g=document.getElementById('nbaCls');if(!g||g.__sel)return;g.__sel=1;
 var s=document.createElement('select');s.id='nbaClsSel';s.className='nbo-in';s.setAttribute('aria-label','Class');
-s.innerHTML='<option value="" disabled selected>Choose your class</option>'+[1,2,3,4,5,6,7,8,9,10,11,12].map(function(n){return '<option value="Class '+n+'">Class '+n+'</option>'}).join('');
+s.innerHTML='<option value="" disabled selected>Choose your class</option>'+[1,2,3,4,5,6,7,8,9,10,11,12].map(function(n){return '<option value="Class '+n+'">Class '+n+'</option>'}).join('')+'<option value="Other">Other (show all classes)</option>';
 g.parentNode.insertBefore(s,g);
 s.addEventListener('change',function(){var b=g.querySelector('[data-cls="'+s.value+'"]');if(b)b.click()});
 function sync(){var on=g.querySelector('[aria-pressed="true"]');s.value=on?on.dataset.cls:''}
@@ -1168,7 +1168,7 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
             <header class="bz-head">
                 <button type="button" class="bz-ib" id="bzMenuBtn" onclick="bzMenuTgl(event)" aria-label="Menu" aria-expanded="false" title="Menu"><i class="fa-solid fa-bars"></i></button>
                 <div id="aiHeadBot" class="bz-bot-av shrink-0"></div>
-                <div class="bz-ttl"><h3>Bazar AI</h3><p><span class="bz-dot"></span> online &bull; <i class="fa-solid fa-brain"></i> memory on</p></div>
+                <div class="bz-ttl"><h3>Bazar AI</h3><p><span class="bz-dot"></span> online</p></div>
                 <button type="button" onclick="NB.openLive()" title="Talk live with Bazar AI" class="nb-livebtn"><i class="fa-solid fa-wave-square"></i> Live</button>
                 <button type="button" class="bz-ib" onclick="bzThemeTgl()" title="Chat colour" aria-label="Chat colour"><i class="fa-solid fa-palette"></i></button>
                 <button type="button" class="bz-ib" onclick="clearAiChat()" title="New chat" aria-label="New chat"><i class="fa-solid fa-pen-to-square"></i></button>

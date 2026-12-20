@@ -123,7 +123,7 @@
     var go = document.getElementById('nbaGo'), terms = document.getElementById('nbaTerms'), age = document.getElementById('nbaAge'), box = document.getElementById('nbAuth');
     if (!go || !terms || !box) return;
     var signup = !!box.querySelector('.nba-tabs [data-m="signup"][aria-selected="true"]');
-    go.disabled = !(terms.checked && (!signup || (age && age.checked)));
+    go.disabled = signup && !(terms.checked && age && age.checked);
   }
   document.addEventListener('change', function (e) { if (e.target && (e.target.id === 'nbaTerms' || e.target.id === 'nbaAge')) sync(); });
   document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('.nba-tabs')) setTimeout(sync, 0); });

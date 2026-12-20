@@ -325,3 +325,30 @@ html.dark #nbAuth .nbo-go,html.dark #nbAuth #nbaGo{background:#a8c7fa!important;
 #nbAuth .nbo-sub{margin:8px 0 2px!important}
 #nbAuth .nb-av-lg{background:#f1f3f4!important;color:#5f6368!important;border:1px dashed #c4c7c5!important}
 html.dark #nbAuth .nb-av-lg{background:#2d2f31!important;color:#c4c7c5!important}
+.nbo-cls button[data-cls="Other"]{grid-column:1/-1}
+/* login / sign-up polish */
+#nbAuth .nba-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 2px}
+#nbAuth .nba-row.nb-hide{display:none!important}
+#nbAuth .nba-rem{display:flex;align-items:center;gap:7px;font-size:13px;color:#3c4043;cursor:pointer}
+#nbAuth .nba-rem input{width:16px;height:16px;accent-color:#0b57d0}
+#nbAuth .nba-fgl{font-size:13px;font-weight:600;color:#0b57d0;text-decoration:none}
+#nbAuth .nba-fgl:hover{text-decoration:underline}
+#nbAuth .nba-fg{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#f0f4f9;color:#3c4043;font-size:12.5px;line-height:1.5}
+#nbAuth .nba-fg b{display:block;color:#1f1f1f;margin-bottom:2px}
+#nbAuth .nba-trust{display:flex;gap:10px;align-items:flex-start;margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:#e8f0fe;color:#2b3a55;font-size:12.5px;line-height:1.5}
+#nbAuth .nba-trust.nb-hide{display:none!important}
+#nbAuth .nba-trust i{color:#0b57d0;font-size:18px;margin-top:2px}
+#nbAuth .nba-trust b{display:block;color:#0b3a8f;font-size:13px;margin-bottom:2px}
+#nbAuth .nba-pass{margin:10px 0 2px;text-align:center;font-size:12px;line-height:1.5;color:#5f6368}
+#nbAuth .nba-pass a{color:#0b57d0;text-decoration:none;font-weight:600}
+html.dark #nbAuth .nba-rem{color:#c4c7c5}
+html.dark #nbAuth .nba-fg{background:#242526;color:#c4c7c5}
+html.dark #nbAuth .nba-fg b{color:#e3e3e3}
+html.dark #nbAuth .nba-trust{background:#1d2a44;color:#c9d6f0}
+html.dark #nbAuth .nba-trust b{color:#a8c7fa}
+html.dark #nbAuth .nba-trust i,html.dark #nbAuth .nba-fgl,html.dark #nbAuth .nba-pass a{color:#8ab4f8}
+html.dark #nbAuth .nba-pass{color:#9aa0a6}
+/* Bazar AI readability */
+#aiModal .bz-bot,#aiModal .bz-chat .bz-bot{font-family:Inter,"Segoe UI","Noto Sans Devanagari",system-ui,sans-serif!important;font-size:15px!important;line-height:1.7!important}
+#aiModal .bz-chat .dynamic-bg{font-size:15px!important}
+#aiModal .bz-bot strong{font-weight:700}
