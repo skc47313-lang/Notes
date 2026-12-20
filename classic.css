@@ -278,3 +278,37 @@ html.dark #nbAsk .nbask-b{background:#0f172a;color:#e2e8f0}html.dark #nbAsk butt
 .nbu-dupbox{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:10px 12px;border-radius:12px;background:#fffbeb;border:1px solid #fcd34d;font-size:12.5px;color:#78350f}
 .nbu-dupbox input{margin-top:3px}.nbu-dupwhy{color:#92400e}
 .nbu-dirbtn{margin-top:8px;width:100%;padding:11px;border-radius:12px;border:1px dashed #a5b4fc;background:#eef2ff;color:#3730a3;font-weight:700;font-size:13px;cursor:pointer}
+
+/* v106: Account required ON -> the login box has no way out (no skip, no X, no back) */
+html.nb-strict-on #nbAuth #nbaSkip,html.nb-strict-on #nbAuth .nbo-x,html.nb-strict-on #nbAuth .nbo-bk,html.nb-strict-on #nbAuth #nbaX{display:none!important}
+
+/* v106: login box in a clean white theme (two soft whites, like Google sign-in) */
+#nbAuth{background:#f0f4f9!important}
+#nbAuth::before,#nbAuth::after{display:none!important}
+#nbAuth .nbo-card{background:#fff!important;border:1px solid #e3e8ef;border-radius:28px;padding:26px 22px 20px!important;box-shadow:0 1px 2px rgba(60,64,67,.12),0 8px 28px -6px rgba(60,64,67,.18)!important}
+#nbAuth .nbo-card::before{display:none!important}
+#nbAuth .nba-brand{position:static!important;margin:0 0 16px!important;color:#1f1f1f!important}
+#nbAuth .nba-brand b{color:#1f1f1f!important;text-shadow:none!important;font-size:20px}
+#nbAuth .nba-brand svg{filter:none!important;background:none!important;padding:0!important}
+#nbAuth .nbo-x,#nbAuth .nbo-bk{background:#f1f3f4!important;color:#444746!important;backdrop-filter:none!important}
+#nbAuth .nba-tabs{margin-top:0!important;background:#f0f4f9!important;border:0!important;box-shadow:none!important;border-radius:999px!important;padding:4px!important}
+#nbAuth .nba-tabs button{border-radius:999px!important;color:#5f6368;background:transparent!important;box-shadow:none!important}
+#nbAuth .nba-tabs button[aria-selected=true]{background:#fff!important;color:#0b57d0!important;box-shadow:0 1px 3px rgba(60,64,67,.28)!important}
+#nbAuth .nbo-sub{color:#5f6368}
+#nbAuth .nbo-l{color:#1f1f1f}
+#nbAuth .nbo-in{background:#fff!important;border:1px solid #c4c7c5!important;border-radius:12px!important}
+#nbAuth .nbo-in:focus{border-color:#0b57d0!important;box-shadow:0 0 0 3px rgba(11,87,208,.16)!important}
+#nbAuth .nba-consent{background:#f8fafd!important;border:1px solid #e3e8ef!important}
+#nbAuth .nbo-go,#nbAuth #nbaGo,#nbAuth button[type=submit]{background:#0b57d0!important;box-shadow:none!important;border-radius:999px!important;height:48px;color:#fff!important}
+#nbAuth #nbaGo:disabled{background:#0b57d0!important;opacity:.45!important}
+#nbAuth #nbaSkip{color:#0b57d0!important;opacity:1}
+#nbAuth .nbo-note{color:#5f6368}
+#nbAuth a{color:#0b57d0}
+html.dark #nbAuth{background:#131314!important}
+html.dark #nbAuth .nbo-card{background:#1e1f20!important;border-color:#2d2f31}
+html.dark #nbAuth .nba-brand,html.dark #nbAuth .nba-brand b,html.dark #nbAuth .nbo-l{color:#e3e3e3!important}
+html.dark #nbAuth .nba-tabs{background:#131314!important}
+html.dark #nbAuth .nba-tabs button[aria-selected=true]{background:#2d2f31!important;color:#a8c7fa!important}
+html.dark #nbAuth .nbo-in{background:#1e1f20!important;border-color:#444746!important;color:#e3e3e3}
+html.dark #nbAuth .nba-consent{background:#242526!important;border-color:#2d2f31!important}
+html.dark #nbAuth .nbo-go,html.dark #nbAuth #nbaGo{background:#a8c7fa!important;color:#062e6f!important}

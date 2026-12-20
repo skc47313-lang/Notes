@@ -200,8 +200,8 @@
     <script src="sources.js?v=20261118a" defer></script>
     <script>
     /* site switch (admin > Settings): strict = nothing works without an account. Default and offline fallback = strict. */
-    (function(){try{if(localStorage.getItem('nb_strict')==='0')window.nbStrict=false}catch(e){}
-    fetch('https://notes-market-d309b-default-rtdb.firebaseio.com/notes_bazar_cfg/strict.json').then(function(r){return r.ok?r.json():null}).then(function(v){window.nbStrict=(v!==false);try{localStorage.setItem('nb_strict',v===false?'0':'1')}catch(e){}}).catch(function(){});})();
+    (function(){var R=document.documentElement;R.classList.add('nb-strict-on');try{if(localStorage.getItem('nb_strict')==='0'){window.nbStrict=false;R.classList.remove('nb-strict-on')}}catch(e){}
+    fetch('https://notes-market-d309b-default-rtdb.firebaseio.com/notes_bazar_cfg/strict.json').then(function(r){return r.ok?r.json():null}).then(function(v){window.nbStrict=(v!==false);R.classList.toggle('nb-strict-on',v!==false);try{localStorage.setItem('nb_strict',v===false?'0':'1')}catch(e){}}).catch(function(){});})();
     </script>
     <script src="contrib-admin.js?v=20261219f" defer></script>
     <script src="contrib-boot.js?v=20261217c" defer></script>
@@ -209,7 +209,7 @@
     <script src="concept.js?v=20261207a" defer></script>
     <script src="resultcard.js?v=20261207a" defer></script>
     <script>try{localStorage.removeItem('nb_fab_xy');localStorage.removeItem('nb_fab_until')}catch(e){}</script>
-    <script src="extras.js?v=20261219e" defer></script>
+    <script src="extras.js?v=20261220a" defer></script>
     <script src="yt.js?v=20261201a" defer></script>
     <script src="fx.js?v=20261107b" defer></script>
     <script src="motion.js?v=20261107c" defer></script>
@@ -232,7 +232,10 @@
     <link rel="stylesheet" href="community.css?v=20261103d">
     <link rel="stylesheet" href="dash2.css?v=20261104b">
     <link rel="stylesheet" href="planner.css?v=20261104e">
-    <link rel="stylesheet" href="classic.css?v=20261219h">
+    <link rel="stylesheet" href="classic.css?v=20261220a">
+<script>(function(){var R=document.documentElement;function open(){var a=document.getElementById('nbAuth');return a&&a.classList.contains('open')}function locked(){return R.classList.contains('nb-strict-on')&&open()&&!(window.NB&&NB.loggedIn&&NB.loggedIn())}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&locked()){e.preventDefault();e.stopImmediatePropagation()}},true);
+['mousedown','click','pointerdown','touchstart'].forEach(function(t){document.addEventListener(t,function(e){if(e.target&&e.target.id==='nbAuth'&&locked()){e.preventDefault();e.stopImmediatePropagation()}},true)})})()</script>
 </head>
 <body class="max-w-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-300 relative overflow-x-hidden">
 <noscript><div style="max-width:760px;margin:24px auto;padding:16px;font-family:system-ui,sans-serif;line-height:1.6"><h1>Notes Bazar &ndash; Class 1-12 Notes, Books &amp; PYQ</h1><p>Notes Bazar is a free student study hub with Class 1&ndash;12 notes, reference books and previous year questions (PYQ) in Science, Math, Hindi, English, SST and Maithili, plus tests, quizzes and an AI study helper. Please turn on JavaScript to use the site.</p><p><a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms &amp; Conditions</a></p></div></noscript>
