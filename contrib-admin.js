@@ -270,7 +270,7 @@
   function when(t) { try { return new Date(t).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
 
   /* =========================================================== FOLDER MANAGEMENT */
-  var F = { type: 'note', folders: null, sel: {}, cur: '', busy: false, q: '', last: '' };
+  var F = { type: 'note', folders: null, sel: {}, cur: '', busy: false, q: '', last: '', fc: '', fs: '' };
   var PAL = [['#ede9fe', '#6d4ff0'], ['#dbeafe', '#2b7de9'], ['#ffedd5', '#e8902a'], ['#dcfce7', '#17a34a'], ['#fce7f3', '#d6409f'], ['#fef9c3', '#ca9a04'], ['#cffafe', '#0e9bb5'], ['#fee2e2', '#e0483f'], ['#e0e7ff', '#4f5bd5'], ['#ecfccb', '#65a30d']];
   /* 18 light, flat colours the admin can pick for a folder (no gradients) */
   var COLORS = ['#fee2e2', '#ffd9cc', '#ffedd5', '#fde7b0', '#fef9c3', '#ecfccb', '#d4f5dd', '#ccfbf1', '#cffafe', '#d6ecff', '#dbeafe', '#e0e7ff', '#ede9fe', '#f3e8ff', '#fce7f3', '#fbd5e5', '#e5e7eb', '#f1e7da'];
@@ -305,6 +305,7 @@
     '.nbf-menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:9px 12px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;color:inherit}.nbf-menu button:hover{background:#f3f4f6}.nbf-menu .red{color:#dc2626}' +
     '.nbf-add{background:#f3e8ff;color:#6b21a8}.nbf-new{font-size:11px;font-weight:800;background:#e9d5ff;color:#6b21a8;border-radius:999px;padding:4px 10px}' +
     '.nbf-crumb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:4px 14px 8px;font-size:13px}.nbf-crumb button{border:0;background:transparent;color:var(--a-text);font-weight:700;cursor:pointer;padding:4px 6px;border-radius:8px}.nbf-crumb button:hover{background:var(--a-hover)}' +
+    '.nbf-flt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:0 14px 8px}.nbf-flt select{min-height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--a-line);background:var(--a-card);color:var(--a-text)}' +
     '@media(max-width:520px){.nbf-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:6px 10px 14px}.nbf-t{padding:14px 12px;min-height:120px;border-radius:18px}.nbf-t b{font-size:16px}}';
   try { (document.head || document.documentElement).appendChild(css); } catch (e) {}
 
@@ -322,6 +323,16 @@
   }
   function classList() { var a = []; for (var i = 1; i <= 12; i++) a.push('Class ' + i); return a; }
 
+  function fmatch(f) { return (!F.q || String(f.name || '').toLowerCase().indexOf(F.q) >= 0) && (!F.fc || f.cls === F.fc) && (!F.fs || f.subject === F.fs); }
+  function fltRow() {
+    var subs = {}; subjectList().forEach(function (s) { subs[s] = 1; });
+    ofType().forEach(function (f) { if (f.subject) subs[f.subject] = 1; });
+    items().forEach(function (i) { if (i.type === F.type && i.subject) subs[i.subject] = 1; });
+    var sh = Object.keys(subs).sort().map(function (s) { return '<option value="' + esc(s) + '"' + (F.fs === s ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('');
+    var ch = classList().map(function (c) { return '<option value="' + c + '"' + (F.fc === c ? ' selected' : '') + '>' + c + '</option>'; }).join('');
+    return '<div class="nbf-flt"><select id="nbfFC" aria-label="Filter by class"><option value="">All classes</option>' + ch + '</select><select id="nbfFS" aria-label="Filter by subject"><option value="">All subjects</option>' + sh + '</select>' + (F.fc || F.fs || F.q ? '<button type="button" class="a-btn" data-act="fclear">Clear filters</button>' : '') + '</div>';
+  }
+
   function folderRender(el) {
     el = el || $('adminPanel-folders'); if (!el) return;
     if (F.folders === null) {
@@ -333,8 +344,8 @@
     var tabs = ['note', 'book', 'pyq'].map(function (t) { return '<button type="button" class="a-btn' + (t === F.type ? ' pri' : '') + '" data-ft="' + t + '">' + TN[t] + '</button>'; }).join(' ');
     var crumb = '<div class="nbf-crumb"><button data-go="">All ' + TN[F.type] + ' folders</button>';
     if (F.cur) { var ids = [], c = F.folders[F.cur], n = 0; while (c && n++ < 12) { ids.unshift(c.id || ''); c = c.parentId && F.folders[c.parentId]; } var cc = F.folders[F.cur]; crumb = '<div class="nbf-crumb"><button data-go="">All ' + TN[F.type] + ' folders</button>'; var chain = [], cur = F.cur; n = 0; while (cur && F.folders[cur] && n++ < 12) { chain.unshift(cur); cur = F.folders[cur].parentId; } chain.forEach(function (id) { crumb += ' › <button data-go="' + esc(id) + '">' + esc(F.folders[id].name) + '</button>'; }); }
-    crumb += '</div>';
-    var tiles = kids(F.cur).map(function (f) {
+    crumb += '</div>' + fltRow();
+    var tiles = kids(F.cur).filter(fmatch).map(function (f) {
       var pl = folderPal(f), nf = countIn(f.id), ns = kids(f.id).length;
       var meta = nf + ' file' + (nf === 1 ? '' : 's') + (ns ? ' · ' + ns + ' folder' + (ns === 1 ? '' : 's') : '');
       var tag = [f.cls, f.subject].filter(Boolean).join(' · ');
@@ -344,7 +355,7 @@
         '<div class="nbf-menu" data-mfor="' + esc(f.id) + '"><button data-act="open" data-id="' + esc(f.id) + '">Open</button><button data-act="edit" data-id="' + esc(f.id) + '">Edit</button><button data-act="pub" data-id="' + esc(f.id) + '">' + (f.published ? 'Unpublish' : 'Publish') + '</button><button class="red" data-act="del" data-id="' + esc(f.id) + '">Delete folder</button></div></div>';
     }).join('') + '<button type="button" class="nbf-t nbf-add" data-act="new"><div class="ic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#9333ea" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v5M9.5 12.5h5"/></svg><span class="nbf-new">New</span></div><b>' + (F.cur ? 'Add sub-folder' : 'Add Folder') + '</b><small>Create your folder</small></button>';
     var all = ofType(), opts = '<option value="">Move to…</option><option value="__root">Main list (no folder)</option>' + all.map(function (f) { return '<option value="' + esc(f.id) + '">' + esc(pathOf(f.id).join(' / ')) + '</option>'; }).join('');
-    var its = items().filter(function (i) { return i.type === F.type && !i.private && (F.cur ? i.folderId === F.cur : !i.folderId) && (!F.q || (i.title + ' ' + (i.chapter || '') + ' ' + (i.subject || '') + ' ' + (i.className || '')).toLowerCase().indexOf(F.q) >= 0); });
+    var its = items().filter(function (i) { return i.type === F.type && !i.private && (F.cur ? i.folderId === F.cur : !i.folderId) && (!F.q || (i.title + ' ' + (i.chapter || '') + ' ' + (i.subject || '') + ' ' + (i.className || '')).toLowerCase().indexOf(F.q) >= 0) && (!F.fc || i.className === F.fc) && (!F.fs || i.subject === F.fs); });
     F.vis = its.slice(0, 400).map(function (i) { return i.id; });
     var nsel = Object.keys(F.sel).length, parentId = F.cur && F.folders[F.cur] && F.folders[F.cur].parentId;
     var ih = its.length ? its.slice(0, 400).map(function (i) {
@@ -356,7 +367,7 @@
     }).join('') : '<div class="a-empty"><i class="fa-solid fa-file-lines"></i>' + (F.cur ? 'This folder has no files yet. Open the Main list and move files here.' : 'All ' + TN[F.type] + ' files are already inside folders.') + '</div>';
     el.innerHTML = '<section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-folder-tree"></i> Folders</h3><div style="display:flex;gap:6px;flex-wrap:wrap">' + tabs + '</div></div>' + crumb + '<div class="nbf-grid">' + tiles + '</div></section>' +
       '<section class="a-card"><div class="a-ch"><h3><i class="fa-solid fa-file-lines"></i> ' + (F.cur ? esc(F.folders[F.cur].name) + ' – files' : TN[F.type] + ' in main list') + '</h3>' +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="nbfQ" type="search" placeholder="Search files…" value="' + esc(F.q) + '" style="min-height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--a-line);background:var(--a-card);color:var(--a-text);width:150px"><button class="a-btn" data-act="selall"' + (its.length ? '' : ' disabled') + '>Select all (' + Math.min(its.length, 400) + ')</button><button class="a-btn" data-act="selnone"' + (nsel ? '' : ' disabled') + '>Clear</button><span style="font-size:12px;color:var(--a-mute)">' + nsel + ' selected</span><select class="a-btn" id="nbfBulk">' + opts + '</select><button class="a-btn" data-act="bulk"' + (nsel ? '' : ' disabled') + '>Move</button></div></div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="nbfQ" type="search" placeholder="Search folders and files…" value="' + esc(F.q) + '" style="min-height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--a-line);background:var(--a-card);color:var(--a-text);width:150px"><button class="a-btn" data-act="selall"' + (its.length ? '' : ' disabled') + '>Select all (' + Math.min(its.length, 400) + ')</button><button class="a-btn" data-act="selnone"' + (nsel ? '' : ' disabled') + '>Clear</button><span style="font-size:12px;color:var(--a-mute)">' + nsel + ' selected</span><select class="a-btn" id="nbfBulk">' + opts + '</select><button class="a-btn" data-act="bulk"' + (nsel ? '' : ' disabled') + '>Move</button></div></div>' +
       '<p style="padding:0 14px;font-size:12px;color:var(--a-mute);margin:0 0 6px">Click a folder to open it. Use “Select all” (or tick one, then Shift+tick another to select a range), choose the folder and press Move. You can also drag a file onto a folder. Deleting a folder never deletes files.</p>' + ih + '</section>';
     wireFolders(el);
   }
@@ -448,6 +459,7 @@
       else if (a === 'pub' && f) call('nbFolderSave', { id: id, name: f.name, type: f.type, cls: f.cls || '', subject: f.subject || '', parentId: f.parentId || '', thumb: f.thumb || '', color: f.color || '', published: !f.published }).then(function () { reloadFolders(el); }, fail);
       else if (a === 'selall') { (F.vis || []).forEach(function (id) { F.sel[id] = 1; }); folderRender(el); }
       else if (a === 'selnone') { F.sel = {}; folderRender(el); }
+      else if (a === 'fclear') { F.fc = ''; F.fs = ''; F.q = ''; F.sel = {}; folderRender(el); }
       else if (a === 'bulk') { var to2 = $('nbfBulk').value; if (!to2) { msg('Choose where to move.'); return; } doMove(Object.keys(F.sel), to2, el); }
     });
     el.addEventListener('mousedown', function (e) { F.shift = !!e.shiftKey; }, true);
@@ -457,6 +469,7 @@
     });
     el.addEventListener('change', function (e) {
       var t = e.target;
+      if (t.id === 'nbfFC' || t.id === 'nbfFS') { if (t.id === 'nbfFC') F.fc = t.value; else F.fs = t.value; F.sel = {}; folderRender(el); return; }
       if (t.dataset && t.dataset.sel) {
         var id0 = t.dataset.sel, on = t.checked, v = F.vis || [];
         if (F.shift && F.last && v.indexOf(F.last) >= 0 && v.indexOf(id0) >= 0) { var a1 = v.indexOf(F.last), b1 = v.indexOf(id0); v.slice(Math.min(a1, b1), Math.max(a1, b1) + 1).forEach(function (x) { if (on) F.sel[x] = 1; else delete F.sel[x]; }); }
