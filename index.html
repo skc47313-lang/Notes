@@ -129,8 +129,10 @@
         (function () { try { var l = localStorage.getItem('nb_layout'); if (/^(glass|dark|grad|min|eleg|nbpro)$/.test(l)) { var e = document.documentElement; e.setAttribute('data-layout', l); if (l === 'dark') e.classList.add('dark'); else e.classList.remove('dark'); } } catch (e) {} })();
         /* start fetching the published look right now (layouts.js reuses it) so every device ends on the same theme without waiting for the big scripts */
         (function () { try { var p = fetch('https://notes-market-d309b-default-rtdb.firebaseio.com/notes_bazar_layout.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); p.catch(function () {}); window.__nbLxP = p; } catch (e) {} })();
-        /* ...and the list of note ids (tiny), so the notes can start loading one by one right away */
-        (function () { try { var k = fetch('https://notes-market-d309b-default-rtdb.firebaseio.com/notes_bazar_data.json?shallow=true').then(function (r) { if (!r.ok) throw 0; return r.json(); }); k.catch(function () {}); window.__nbKeysP = k; } catch (e) {} })();
+        /* one JSON reader shared by the page and app.js: streams the answer, gives up if it is unexpectedly huge (old notes with files inside) or stalls */
+        window.nbJson = function (u, max, ms) { return new Promise(function (res, rej) { var ac = typeof AbortController !== 'undefined' ? new AbortController() : null, tm = ac ? setTimeout(function () { try { ac.abort(); } catch (e) {} }, ms || 15000) : 0; fetch(u, ac ? { signal: ac.signal } : undefined).then(function (r) { if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; } if (!r.body || !r.body.getReader) return r.text(); var rd = r.body.getReader(), dec = new TextDecoder(), n = 0, s = ''; return (function pump() { return rd.read().then(function (d) { if (d.done) return s + dec.decode(); n += d.value.length; if (max && n > max) { try { rd.cancel(); if (ac) ac.abort(); } catch (e) {} var b = new Error('big'); b.big = 1; throw b; } s += dec.decode(d.value, { stream: true }); return pump(); }); })(); }).then(function (t) { clearTimeout(tm); res(JSON.parse(t)); }, function (e) { clearTimeout(tm); rej(e); }); }); };
+        /* the newest 12 notes in ONE request, started right now while the big scripts are still downloading (app.js uses it; 13 = 12 + 1 to know if there are more) */
+        (function () { try { var p = nbJson('https://notes-market-d309b-default-rtdb.firebaseio.com/notes_bazar_data.json?orderBy=%22%24key%22&limitToLast=13', 1500000, 15000); p.catch(function () {}); window.__nbFirst = { t: Date.now(), p: p }; } catch (e) {} })();
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
@@ -191,10 +193,10 @@
         })();
     </script>
     <script src="security-config.js?v=20261207a"></script>
-    <script src="maintenance.js?v=20261221a" defer></script>
+    <script src="maintenance.js?v=20261221b" defer></script>
     <script src="covers.js?v=20261219b" defer></script>
     <script src="security.js?v=20261221a" defer></script>
-    <script type="module" src="app.js?v=20261221c"></script>
+    <script type="module" src="app.js?v=20261221d"></script>
     <script src="bseb-chapters.js?v=20261101e" defer></script>
     <script src="drive.js?v=20261213a" defer></script>
     <script src="sources.js?v=20261118a" defer></script>

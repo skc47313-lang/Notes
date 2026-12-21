@@ -1,5 +1,5 @@
 /* Notes Bazar service worker – app shell + offline support */
-const VER = 'v112';
+const VER = 'v113';
 const SHELL = 'nb-shell-' + VER;      // index.html, manifest, icons
 const STATIC = 'nb-static-' + VER;    // font-awesome, firebase sdk, fonts
 const DATA = 'nb-data-' + VER;        // lists + opened files (so they open offline)
@@ -50,7 +50,18 @@ self.addEventListener('fetch', e => {
     e.respondWith(networkFirst(req, SHELL, 3500, isApp ? './index.html' : undefined).catch(() => caches.match(isApp ? './index.html' : req).then(r => r || caches.match('./index.html'))));
     return;
   }
-  // 2a) own code (css/js): network-first so a new deploy is picked up immediately
+  // 2a) own code (css/js). Files with ?v=... are versioned: serve the saved copy at once and refresh it quietly in the background (no waiting on the network at every start)
+  if (url.origin === location.origin && /\.(css|js)$/.test(url.pathname) && !url.pathname.endsWith('/sw.js') && url.search.indexOf('v=') > -1) {
+    e.respondWith((async () => {
+      const cache = await caches.open(SHELL);
+      const hit = await cache.match(req.url);
+      const net = fetch(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' })).then(res => { if (res && res.ok) cache.put(req.url, res.clone()); return res; }).catch(() => null);
+      e.waitUntil(net);
+      return hit || (await net) || Response.error();
+    })());
+    return;
+  }
+  // 2a') other own code (css/js): network-first so a new deploy is picked up immediately
   if (url.origin === location.origin && /\.(css|js)$/.test(url.pathname) && !url.pathname.endsWith('/sw.js')) {
     e.respondWith(networkFirst(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }), SHELL, 3500, req.url));   // no-cache: skip the browser's HTTP cache too
     return;
@@ -79,7 +90,7 @@ self.addEventListener('fetch', e => {
       return;
     }
     if (url.pathname.startsWith('/notes_bazar_data') || url.pathname.startsWith('/notes_bazar_stats')) {   // list: network-first
-      e.respondWith(networkFirst(req, DATA, 4000));
+      e.respondWith(networkFirst(req, DATA, 9000).then(r => { (async () => { try { const c = await caches.open(DATA), ks = (await c.keys()).filter(k => !k.url.includes('/notes_bazar_files/')); for (let i = 0; i < ks.length - 60; i++) await c.delete(ks[i]); } catch (x) {} })(); return r; }));
       return;
     }
   }
