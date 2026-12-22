@@ -376,3 +376,15 @@ html:has(body.a-open){overflow:hidden}
 @media (prefers-reduced-motion:reduce){#nbAuth .nba-panda .pe{animation:none}}
 
 #nbAuth .nba-panda .pe{transition:opacity .15s}#nbAuth .nba-panda.cover .pe{opacity:0}
+
+/* v118: footer - brand (largest), legal links, copyright, credit (smallest) */
+#nbFooter{padding:20px 16px calc(22px + env(safe-area-inset-bottom,0px))}
+#nbFooter .nbf-brand{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}
+#nbFooter .nbf-brand b{font-size:19px;font-weight:800;letter-spacing:-.01em}
+#nbFooter .nbf-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;max-width:420px;margin:0 auto 10px}
+#nbFooter .nbf-links a{font-size:13px;font-weight:600;color:inherit;text-decoration:none}
+#nbFooter .nbf-links a:hover{text-decoration:underline}
+#nbFooter .nbf-copy{font-size:12px;margin:0 0 2px}
+#nbFooter .nbf-dev{font-size:11px;margin:0;opacity:.85}
+#nbFooter .nbf-dev a{font-weight:700;text-decoration:underline}
+@media (max-width:480px){#nbFooter .nbf-links{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;max-width:360px}#nbFooter .nbf-links a{padding:6px 2px;font-size:12.5px;white-space:nowrap}}

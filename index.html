@@ -235,7 +235,7 @@
     <link rel="stylesheet" href="community.css?v=20261103d">
     <link rel="stylesheet" href="dash2.css?v=20261104b">
     <link rel="stylesheet" href="planner.css?v=20261104e">
-    <link rel="stylesheet" href="classic.css?v=20261222d">
+    <link rel="stylesheet" href="classic.css?v=20261222e">
 <script>(function(){var R=document.documentElement;function open(){var a=document.getElementById('nbAuth');return a&&a.classList.contains('open')}function locked(){return R.classList.contains('nb-strict-on')&&open()&&!(window.NB&&NB.loggedIn&&NB.loggedIn())}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&locked()){e.preventDefault();e.stopImmediatePropagation()}},true);
 ['mousedown','click','pointerdown','touchstart'].forEach(function(t){document.addEventListener(t,function(e){if(e.target&&e.target.id==='nbAuth'&&locked()){e.preventDefault();e.stopImmediatePropagation()}},true)})})()</script>
@@ -650,19 +650,11 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
     </main>
 
     <!-- Footer -->
-    <footer id="nbFooter" class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-6 mt-12 text-center text-xs text-slate-500">
-        <div class="flex items-center justify-center gap-2 mb-2"><svg width="24" height="24" class="w-6 h-6" viewBox="0 0 64 64" aria-hidden="true"><use href="#nbLogo"/></svg><b class="dynamic-text text-sm">Notes Bazar</b></div>
-        <p>© 2026 Notes Bazar. All rights reserved.</p>
-        <p class="mt-1"><a href="privacy.html" class="underline hover:opacity-80">Privacy Policy</a> &middot; <a href="terms.html" class="underline hover:opacity-80">Terms &amp; Conditions</a> &middot; <a href="dmca.html" class="underline hover:opacity-80">DMCA Disclaimer</a> &middot; <a href="community-guidelines.html" class="underline hover:opacity-80">Community Guidelines</a></p>
-        <p class="mt-0.5">
-  Developed by
-  <a href="https://www.instagram.com/_shailesh_136/"
-     target="_blank"
-     rel="noopener noreferrer"
-     class="underline hover:opacity-80 font-semibold">
-    Shailesh Kumar
-  </a>.
-</p>
+    <footer id="nbFooter" class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-8 text-center text-slate-500">
+        <div class="nbf-brand"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><use href="#nbLogo"/></svg><b class="dynamic-text">Notes Bazar</b></div>
+        <nav class="nbf-links" aria-label="Legal"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="dmca.html">DMCA Disclaimer</a><a href="community-guidelines.html">Community Guidelines</a></nav>
+        <p class="nbf-copy">&copy; 2026 Notes Bazar. All rights reserved.</p>
+        <p class="nbf-dev">Developed by <a href="https://www.instagram.com/_shailesh_136/" target="_blank" rel="noopener noreferrer">Shailesh Kumar</a></p>
     </footer>
 
     <!-- ================= MODALS & DRAWERS ================= -->
