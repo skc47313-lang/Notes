@@ -17,16 +17,17 @@
     var k = 0; setTimeout(function step() { if (!node.isConnected) return; node.textContent = txt.slice(0, ++k); if (k < txt.length) setTimeout(step, 85); }, 1150);
   }
   function paint() {
-    var show = st.on && (!isAdm || pv);
+    var show = st.on;   /* ON = shut down for EVERYONE (admin reaches the panel only via #admin) */
     document.documentElement.classList.toggle('nb-maint', show); document.documentElement.classList.remove('nb-maint-pre'); try { localStorage.setItem('nbMaintOn', st.on ? '1' : '0'); } catch (e) {}
     if (show) {
       if (!el) { el = document.createElement('div'); el.id = 'nbMaint'; document.body.appendChild(el); }
       if (!el.firstChild) { var T = 'We\u2019ll be back soon!', d = 900, h = ''; T.split(' ').forEach(function (w) { h += '<span class="w">'; w.split('').forEach(function (ch) { h += '<span class="c" style="animation-delay:' + d + 'ms,2600ms">' + ch + '</span>'; d += 55; }); h += '</span>'; d += 70; }); el.innerHTML = '<div class="bl b1"></div><div class="bl b2"></div><div class="bl b3"></div><div class="gr"></div><div class="in"><div class="orb"><i class="r1"></i><i class="r2"></i><i class="r3"></i><b></b></div><h1 aria-label="' + T + '">' + h + '</h1><div class="ln"></div></div>'; }
+      if (!el.querySelector('#nbMaintAdm')) { var ab = document.createElement('button'); ab.type = 'button'; ab.id = 'nbMaintAdm'; ab.textContent = 'Admin'; ab.onclick = function () { try { window.openAdminLogin && window.openAdminLogin(); } catch (e) {} }; el.appendChild(ab); }
     } else if (el) { el.remove(); el = null; }
-    var rb = st.on && isAdm && !pv;
+    var rb = false;
     if (rb && !rib) { rib = document.createElement('div'); rib.id = 'nbMaintRib'; rib.innerHTML = 'Maintenance mode is ON \u2013 visitors see the maintenance page <button type="button" id="nbMaintPv">See as visitor</button>'; document.body.appendChild(rib); rib.querySelector('button').onclick = function () { setPv(true); }; }
     else if (!rb && rib) { rib.remove(); rib = null; }
-    var px = st.on && isAdm && pv;
+    var px = false;
     if (px && !pvx) { pvx = document.createElement('button'); pvx.id = 'nbMaintPvX'; pvx.type = 'button'; pvx.textContent = 'Exit visitor preview'; pvx.onclick = function () { setPv(false); }; document.body.appendChild(pvx); }
     else if (!px && pvx) { pvx.remove(); pvx = null; }
   }
@@ -50,8 +51,8 @@
     el2.innerHTML = '<div class="a-empty"><i class="fa-solid fa-spinner fa-spin"></i>Loading\u2026</div>';
     load().then(function () {
       var on = !!st.on;
-      el2.innerHTML = '<div class="a-head"><h2>Maintenance Mode</h2><p>Turn this on and every visitor sees only \u201cWe\u2019ll be back soon!\u201d. You (logged in as admin) can still use everything. To log in while it is ON, open your site address followed by #admin.</p></div>' +
-        '<section class="a-card"><div class="a-row" style="align-items:center;gap:12px;flex-wrap:wrap"><div class="tx" style="flex:1;min-width:200px"><b>Site is: ' + (on ? '<span style="color:#dc2626">UNDER MAINTENANCE</span>' : '<span style="color:#059669">LIVE</span>') + '</b><span>' + (on ? 'Visitors cannot use the site right now.' : 'Everyone can use the site normally.') + '</span></div>' +
+      el2.innerHTML = '<div class="a-head"><h2>Maintenance Mode</h2><p>Turn this on and EVERYONE (visitors, students and you) sees only \u201cWe\u2019ll be back soon!\u201d. The website is fully shut down. To turn it OFF, open your site, press the small \u201cAdmin\u201d link at the bottom of the maintenance page (or add #admin to the address) and log in.</p></div>' +
+        '<section class="a-card"><div class="a-row" style="align-items:center;gap:12px;flex-wrap:wrap"><div class="tx" style="flex:1;min-width:200px"><b>Site is: ' + (on ? '<span style="color:#dc2626">UNDER MAINTENANCE</span>' : '<span style="color:#059669">LIVE</span>') + '</b><span>' + (on ? 'The whole website is shut down for everyone right now.' : 'Everyone can use the site normally.') + '</span></div>' +
         '<button type="button" id="nbmSw" role="switch" aria-checked="' + on + '" style="width:58px;height:32px;border-radius:999px;border:0;cursor:pointer;position:relative;background:' + (on ? '#ef4444' : '#cbd5e1') + ';flex:none"><span style="position:absolute;top:4px;left:' + (on ? '30px' : '4px') + ';width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)"></span></button></div></section>' ;
       function save(next) {
         var A = window.NBA; if (!A || !A.sdk) return Promise.reject(new Error('no sdk'));
@@ -59,7 +60,7 @@
         function go(s) { return s.set(s.ref(s.db, 'notes_bazar_cfg/maintenance'), { on: next, at: Date.now() }); }
       }
       $('nbmSw').onclick = function () {
-        var next = !on; if (!confirm(next ? 'Show the maintenance page to ALL visitors now?' : 'Open the site for everyone again?')) return;
+        var next = !on; if (!confirm(next ? 'Shut down the whole website for EVERYONE (including you) now?' : 'Open the site for everyone again?')) return;
         Promise.resolve(save(next)).then(function () { window.NBMaint.adminRender(el2); }, function () { alert('Could not save. Publish the new Database Rules first, then try again.'); });
       };
     });

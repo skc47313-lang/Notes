@@ -121,7 +121,19 @@
       var p = payload(t); if (p && p.email && !/@users\.notesbazar\.app$/i.test(p.email)) store.set('nbag_adm_uid', p.user_id || p.sub);
     }, function () {});
   }
-  function toast(m) { try { if (window.NB && NB.toast) return NB.toast(m, 6000); } catch (e) {} try { alert(m); } catch (e) {} }
+  /* admin-only notices: shown only while the admin login box or the admin panel is open (never to students), then vanish after ~3.5 s */
+  function adminCtx() { try { var l = document.getElementById('adminLoginModal'); return document.body.classList.contains('a-open') || (l && !l.classList.contains('hidden')); } catch (e) { return false; } }
+  var tQ = [], tBox = null, tPoll = null;
+  function toast(m) { tQ.push(String(m)); if (!tPoll) tPoll = setInterval(flushToast, 600); flushToast(); }
+  function flushToast() {
+    if (!tQ.length) { clearInterval(tPoll); tPoll = null; return; }
+    if (tQ.length > 3) tQ = tQ.slice(-3);
+    if (!adminCtx() || tBox) return;
+    var m = tQ.shift(); tBox = document.createElement('div'); tBox.setAttribute('role', 'status');
+    tBox.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:2147483600;max-width:min(440px,calc(100vw - 24px));background:#0f172a;color:#fff;padding:11px 16px;border-radius:12px;font:600 13px/1.4 inherit;box-shadow:0 12px 32px rgba(15,23,42,.3)';
+    tBox.textContent = m; document.body.appendChild(tBox);
+    setTimeout(function () { if (tBox && tBox.parentNode) tBox.parentNode.removeChild(tBox); tBox = null; }, 3500);
+  }
 
   /* ---------- 1. wrong-login limit ---------- */
   var LIM_MSG = 'Too many wrong admin logins on this device today. Please try again tomorrow.';
@@ -262,7 +274,7 @@
   function hideAlerts() { if (alertBox && alertBox.parentNode) alertBox.parentNode.removeChild(alertBox); alertBox = null; }
   function showAlerts(all) {
     var list = newDevices(all, dev, +store.get('nbag_ack') || 0, Date.now()).filter(function (x) { return !dismissed[x.id]; });
-    if (!list.length) { hideAlerts(); return; }
+    if (!list.length || !adminCtx()) { hideAlerts(); return; }
     if (!alertBox) {
       alertBox = document.createElement('div'); alertBox.id = 'nbagAlert'; alertBox.setAttribute('role', 'alert');
       alertBox.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483600;width:min(440px,calc(100vw - 24px));display:flex;flex-direction:column;gap:8px;font-family:inherit';
@@ -274,6 +286,7 @@
         b.closest('.nbag-i').remove(); if (!alertBox.children.length) hideAlerts();
       });
       document.body.appendChild(alertBox);
+      setTimeout(function () { list.forEach(function (x) { dismissed[x.id] = 1; ack((x.rec && x.rec.start) || Date.now()); }); hideAlerts(); }, 4000);
     }
     alertBox.innerHTML = list.slice(0, 3).map(function (x) {
       var r = x.rec, live = status(r, Date.now()) === 'active';

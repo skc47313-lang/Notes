@@ -835,6 +835,8 @@
       jobs = U.files.map(function (x) { return { x: x, f: x.f, title: (U.files.length > 1 ? x.title : $('uploadTitle').value).trim() || nice(x.f.name) }; });
     }
     if (!jobs[0].title) { alert('Enter a title.'); return; }
+    var tl = { note: 'Notes', book: 'Books', pyq: 'PYQ' }[type] || type, fnm = folder && fsel.selectedIndex >= 0 ? fsel.options[fsel.selectedIndex].text : 'No folder';
+    if (!confirm('Please confirm before publishing ' + jobs.length + ' file' + (jobs.length === 1 ? '' : 's') + ':\n\nPage: ' + tl + '\nClass: ' + cls + '\nSubject: ' + sub + '\nFolder: ' + fnm + '\nVisible to: ' + (priv ? 'Only me (private)' : 'Everyone (public)'))) return;
     jobs.forEach(function (j) { var dx = j.x ? j.x : { title: j.title, link: j.link, f: null }; j.dup = dupOf(dx, j.x ? U.files.indexOf(j.x) : 0, type); });
     if (!U.dupOk) { skipped = jobs.filter(function (j) { return j.dup; }); jobs = jobs.filter(function (j) { return !j.dup; }); }
     if (!jobs.length) { msg(skipped.length === 1 ? 'Not uploaded: ' + skipped[0].dup + '. Tick \u201cupload anyway\u201d to add it again.' : 'All ' + skipped.length + ' files look like duplicates, so nothing was uploaded. Tick \u201cupload anyway\u201d to add them again.'); renderList(); return; }
@@ -884,16 +886,16 @@
 
   function resetUi(keep) {
     var p = getPref();
-    if (keep && p.rem !== false) {
+    if (keep && p.rem === true) {
       if (p.type) $('uploadCategoryType').value = p.type;
       if (p.cls) $('uploadClass').value = p.cls; if (p.sub) $('uploadSubject').value = p.sub;
       $('upStay').checked = !!p.stay;
     }
-    $('upRemember').checked = p.rem !== false;
+    $('upRemember').checked = p.rem === true;
     try { window.handleClassChange(); window.handleSubjectChange(); } catch (e) {}
     if ($('upTypeSeg').__paint) $('upTypeSeg').__paint();
     window.switchUploadType && window.switchUploadType('file'); syncTabs();
-    loadFolders('up', keep && p.rem !== false ? p.folder : '');
+    loadFolders('up', keep && p.rem === true ? p.folder : '');
   }
   function syncTabs() { var f = !$('fileUploadSection').classList.contains('hidden'); $('tabFileBtn').classList.toggle('on', f); $('tabLinkBtn').classList.toggle('on', !f); $('upTitleSec').firstElementChild.classList.remove('hidden'); $('uploadTitle').required = f ? U.files.length <= 1 : true; renderList(); }
 
@@ -934,4 +936,20 @@
   }
   var n = 0, iv = setInterval(function () { if (init() || ++n > 80) clearInterval(iv); }, 250);
   window.NBUp = window.NBUp || { submit: function (e) { e.preventDefault(); alert('Please reload the page once (Ctrl+Shift+R), then try again.'); } };
+})();
+
+/* v114: separate "Bulk Upload" entry (opens the upload box in many-files mode and the file chooser) */
+(function () {
+  function sheetH(bulk) {
+    var h = document.querySelector('#uploadModal .nbu-ht'); if (!h) return;
+    h.querySelector('h3').textContent = bulk ? 'Bulk upload' : 'Upload study material';
+    h.querySelector('p').textContent = bulk ? 'Choose many files at once. Each file becomes its own item with the same page, class, subject and folder.' : 'One file, or a whole book chapter by chapter';
+  }
+  window.openBulkUpload = function () {
+    if (typeof window.openUploadModal !== 'function') return;
+    window.openUploadModal(); sheetH(true);
+    setTimeout(function () { try { window.switchUploadType && window.switchUploadType('file'); var f = document.getElementById('uploadFile'); f && f.click(); } catch (e) {} }, 250);
+  };
+  function watch() { var m = document.getElementById('uploadModal'); if (!m) return setTimeout(watch, 500); new MutationObserver(function () { if (m.classList.contains('hidden')) sheetH(false); }).observe(m, { attributes: true, attributeFilter: ['class'] }); }
+  watch();
 })();

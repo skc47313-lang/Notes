@@ -80,9 +80,16 @@
     if (box.__sig === sig) return; box.__sig = sig;
     var bar = '';
     if (o) bar = '<div class="nbfs-bar"><button type="button" data-f="' + esc(o.parentId || '') + '"><i class="fa-solid fa-arrow-left"></i> ' + (o.parentId && pub[o.parentId] ? esc(pub[o.parentId].name) : 'All ' + LBL[type]) + '</button><b>' + esc(o.name) + '</b></div>';
-    hideEmpty(grid, !o && tiles.length > 0);
+    hideEmpty(grid, tiles.length > 0);
     box.innerHTML = bar + (tiles.length ? '<div class="nbfs-grid">' + tiles.map(tile).join('') + '</div>' : '');
   }
+  /* page title number = every file in the folders shown (all levels) + loose files; inside a folder = that folder's files */
+  window.nbFolderCount = function (type, loose, searching) {
+    if (searching || !Object.keys(pub).length) return null;
+    var o = open[type] && pub[open[type]], n;
+    if (o) n = +o.count || 0; else n = list(type, '').reduce(function (s, f) { return s + (+f.count || 0); }, loose);
+    return String(n) + (!o && window.hasMore ? '+' : '');
+  };
   function all() { ['note', 'book', 'pyq'].forEach(strip); }
 
   function hook() {

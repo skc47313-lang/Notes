@@ -352,3 +352,27 @@ html.dark #nbAuth .nba-pass{color:#9aa0a6}
 #aiModal .bz-bot,#aiModal .bz-chat .bz-bot{font-family:Inter,"Segoe UI","Noto Sans Devanagari",system-ui,sans-serif!important;font-size:15px!important;line-height:1.7!important}
 #aiModal .bz-chat .dynamic-bg{font-size:15px!important}
 #aiModal .bz-bot strong{font-weight:700}
+
+/* ---- v114: login panda, modal scroll lock ---- */
+html.nb-lock,html.nb-lock body{overflow:hidden!important}
+.nbo,.nbo .nbo-card,#adminLoginModal,#adminDashboardModal,#adminReplyModal,#uploadModal,#editItemModal{overscroll-behavior:contain}
+html:has(body.a-open){overflow:hidden}
+#nbAuth .nbo-bk,#nbAuth .nbo-x{display:none!important}
+#nbAuth .nba-panda{display:flex;justify-content:center;height:188px;margin:-6px 0 6px}
+@media (max-height:760px){#nbAuth .nba-panda{height:150px}#nbAuth .nba-panda svg{width:240px;height:150px}}
+#nbAuth .nba-panda svg{display:block;overflow:visible}
+#nbAuth .nba-panda .pp{transition:cx .08s linear,cy .08s linear}
+#nbAuth .nba-panda .pw{transform:translateY(0);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
+#nbAuth .nba-panda.cover .pw{transform:translateY(-76px)}
+#nbAuth .nba-panda.cover .pe{opacity:0}
+#nbAuth .nba-brand{margin-top:0}
+.nbu-foot{position:static!important;margin:6px 0 0!important;padding:0!important;background:none!important}
+#nbMaintAdm{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:none;border:0;color:rgba(255,255,255,.38);font:600 12px/1 inherit;letter-spacing:.08em;cursor:pointer;padding:8px 14px;border-radius:99px}
+#nbMaintAdm:hover{color:#fff;background:rgba(255,255,255,.1)}
+
+#nbAuth .nba-panda .pe{transform-box:fill-box;transform-origin:center;animation:nbBlink 3.6s infinite}
+#nbAuth .nba-panda .pe+.pe{animation-delay:0s}
+@keyframes nbBlink{0%,91%,100%{transform:scaleY(1)}95%{transform:scaleY(.06)}}
+@media (prefers-reduced-motion:reduce){#nbAuth .nba-panda .pe{animation:none}}
+
+#nbAuth .nba-panda .pe{transition:opacity .15s}#nbAuth .nba-panda.cover .pe{opacity:0}
