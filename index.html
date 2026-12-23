@@ -235,7 +235,7 @@
     <link rel="stylesheet" href="community.css?v=20261103d">
     <link rel="stylesheet" href="dash2.css?v=20261104b">
     <link rel="stylesheet" href="planner.css?v=20261104e">
-    <link rel="stylesheet" href="classic.css?v=20261224a">
+    <link rel="stylesheet" href="classic.css?v=20261224b">
 <script>(function(){var R=document.documentElement;function open(){var a=document.getElementById('nbAuth');return a&&a.classList.contains('open')}function locked(){return R.classList.contains('nb-strict-on')&&open()&&!(window.NB&&NB.loggedIn&&NB.loggedIn())}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&locked()){e.preventDefault();e.stopImmediatePropagation()}},true);
 ['mousedown','click','pointerdown','touchstart'].forEach(function(t){document.addEventListener(t,function(e){if(e.target&&e.target.id==='nbAuth'&&locked()){e.preventDefault();e.stopImmediatePropagation()}},true)})})()</script>
@@ -738,14 +738,14 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
                 </details>
             </div>
             <div class="nbm-foot">
-                <div id="nbAppCard" class="nbm-app" hidden>
+                <div id="nbAppCard" class="nbm-app">
                     <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><use href="#nbLogo"/></svg>
                     <div class="nbm-app-t"><b>Get the app</b><small><i class="fa-brands fa-android"></i> Android &middot; <i class="fa-brands fa-apple"></i> iPhone</small></div>
                     <button type="button" onclick="closeModal('mobileMenuModal');nbInstall()"><i class="fa-solid fa-download"></i> Install</button>
                 </div>
                 <button type="button" id="nbmLogout" class="nbm-logout nb-hide" onclick="NB.ui.askLogout()"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></button>
                 <button type="button" id="nbmLogin" class="nbo-save" onclick="NB.openLogin()"><i class="fa-solid fa-right-to-bracket"></i> Log in / Create account</button>
-                <div class="nbm-ver">Notes Bazar v3.1</div><script>(function(){try{var c=document.getElementById("nbAppCard"),st=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true,ins=localStorage.getItem("nb_installed")==="1";if(c&&!st&&!ins)c.hidden=!1}catch(e){}})();</script>
+                <div class="nbm-ver">Notes Bazar v3.1</div>
             </div>
         </aside>
     </div>
