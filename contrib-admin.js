@@ -836,8 +836,7 @@
     }
     if (!jobs[0].title) { alert('Enter a title.'); return; }
     var tl = { note: 'Notes', book: 'Books', pyq: 'PYQ' }[type] || type, fnm = folder && fsel.selectedIndex >= 0 ? fsel.options[fsel.selectedIndex].text : 'No folder';
-    if (!confirm('Please confirm before publishing ' + jobs.length + ' file' + (jobs.length === 1 ? '' : 's') + ':\n\nPage: ' + tl + '\nClass: ' + cls + '\nSubject: ' + sub + '\nFolder: ' + fnm + '\nVisible to: ' + (priv ? 'Only me (private)' : 'Everyone (public)'))) return;
-    jobs.forEach(function (j) { var dx = j.x ? j.x : { title: j.title, link: j.link, f: null }; j.dup = dupOf(dx, j.x ? U.files.indexOf(j.x) : 0, type); });
+        jobs.forEach(function (j) { var dx = j.x ? j.x : { title: j.title, link: j.link, f: null }; j.dup = dupOf(dx, j.x ? U.files.indexOf(j.x) : 0, type); });
     if (!U.dupOk) { skipped = jobs.filter(function (j) { return j.dup; }); jobs = jobs.filter(function (j) { return !j.dup; }); }
     if (!jobs.length) { msg(skipped.length === 1 ? 'Not uploaded: ' + skipped[0].dup + '. Tick \u201cupload anyway\u201d to add it again.' : 'All ' + skipped.length + ' files look like duplicates, so nothing was uploaded. Tick \u201cupload anyway\u201d to add them again.'); renderList(); return; }
     var d = priv ? 'notes_bazar_private/items' : 'notes_bazar_data', fp = priv ? 'notes_bazar_private/files' : 'notes_bazar_files';

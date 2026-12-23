@@ -376,8 +376,5 @@ html:has(body.a-open){overflow:hidden}
 
 #nbAuth .nba-panda .pe{transition:opacity .15s}#nbAuth .nba-panda.cover .pe{opacity:0}
 
-/* v119: Publish / Save button - big and always visible at the bottom of the upload sheet */
-.nbu-foot{position:sticky!important;bottom:-14px!important;z-index:5;margin:0 -14px -14px!important;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))!important;background:linear-gradient(180deg,rgba(246,247,251,0),#f6f7fb 28%)!important;border-top:1px solid rgba(15,23,42,.06)}
-html.dark .nbu-foot{background:linear-gradient(180deg,rgba(15,23,42,0),#0f172a 28%)!important;border-top-color:rgba(255,255,255,.08)}
-.nbu-foot .nbu-go{min-height:60px;padding:18px 16px;font-size:18px;border-radius:16px;letter-spacing:.01em;box-shadow:0 14px 28px -10px var(--b),0 -6px 18px rgba(246,247,251,.9)}
-.nbu-foot .nbu-go i{font-size:18px}
+/* v121: Publish / Save button - sits below the form, normal flow (does not cover the form) */
+.nbu-foot{position:static!important;margin:14px 0 0!important;padding:0!important;background:none!important;border:0!important}

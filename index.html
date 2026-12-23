@@ -206,7 +206,7 @@
     (function(){var R=document.documentElement;R.classList.add('nb-strict-on');try{if(localStorage.getItem('nb_strict')==='0'){window.nbStrict=false;R.classList.remove('nb-strict-on')}}catch(e){}
     fetch('https://notes-market-d309b-default-rtdb.firebaseio.com/notes_bazar_cfg/strict.json').then(function(r){return r.ok?r.json():null}).then(function(v){window.nbStrict=(v!==false);R.classList.toggle('nb-strict-on',v!==false);try{localStorage.setItem('nb_strict',v===false?'0':'1')}catch(e){}}).catch(function(){});})();
     </script>
-    <script src="contrib-admin.js?v=20261222a" defer></script>
+    <script src="contrib-admin.js?v=20261223a" defer></script>
     <script src="contrib-boot.js?v=20261217c" defer></script>
     <script src="folders-student.js?v=20261222a" defer></script>
     <script src="concept.js?v=20261207a" defer></script>
@@ -235,7 +235,7 @@
     <link rel="stylesheet" href="community.css?v=20261103d">
     <link rel="stylesheet" href="dash2.css?v=20261104b">
     <link rel="stylesheet" href="planner.css?v=20261104e">
-    <link rel="stylesheet" href="classic.css?v=20261223a">
+    <link rel="stylesheet" href="classic.css?v=20261223b">
 <script>(function(){var R=document.documentElement;function open(){var a=document.getElementById('nbAuth');return a&&a.classList.contains('open')}function locked(){return R.classList.contains('nb-strict-on')&&open()&&!(window.NB&&NB.loggedIn&&NB.loggedIn())}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&locked()){e.preventDefault();e.stopImmediatePropagation()}},true);
 ['mousedown','click','pointerdown','touchstart'].forEach(function(t){document.addEventListener(t,function(e){if(e.target&&e.target.id==='nbAuth'&&locked()){e.preventDefault();e.stopImmediatePropagation()}},true)})})()</script>
