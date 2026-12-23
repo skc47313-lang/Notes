@@ -38,13 +38,15 @@ tb.innerHTML='<div data-tools style="display:flex;align-items:center;gap:2px;ove
 +'<span data-p style="color:#0f172a;font:700 12px Inter,system-ui,sans-serif;min-width:44px;text-align:center;flex:0 0 auto">100%</span>'
 +'<button type="button" data-a="in" title="Zoom in" aria-label="Zoom in"><i class="fa-solid fa-plus"></i></button><span class="zsep"></span>'
 +'<button type="button" data-a="fit" title="Fit to width" aria-label="Fit to width"><i class="fa-solid fa-arrows-left-right"></i></button>'
-+'<button type="button" data-a="rot" title="Rotate" aria-label="Rotate"><i class="fa-solid fa-rotate-right"></i></button></div>';
++'<button type="button" data-a="rot" title="Rotate" aria-label="Rotate"><i class="fa-solid fa-rotate-right"></i></button>'
++'<button type="button" data-a="fitpg" title="Fit whole page" aria-label="Fit whole page"><i class="fa-solid fa-compress"></i></button>'
++'<button type="button" data-a="fs" title="Full screen" aria-label="Full screen"><i class="fa-solid fa-expand"></i></button></div>';
 sc.appendChild(inner);ov.appendChild(bar);ov.appendChild(sc);ov.appendChild(tb);document.body.appendChild(ov);
 const oflow=document.body.style.overflow;document.body.style.overflow="hidden";
 let z=1,rot=0,dark=!1,items=[],frame=null,rT=0,gen=0,blob=null,blobUrl="",docRef=null,isPdf=!1,isImg=!1,dlHref="",curPg=1;
 const q=s=>ov.querySelector(s),pct=q("[data-p]"),pgIn=q("[data-pg]"),tot=q("[data-tot]");
 const BW=()=>Math.max(240,Math.min(sc.clientWidth-12,1000));
-function close(){gen++;document.removeEventListener("keydown",kd,!0);ov.remove();document.body.style.overflow=oflow;try{blobUrl&&URL.revokeObjectURL(blobUrl)}catch{}}
+function close(){try{document.fullscreenElement&&document.exitFullscreen()}catch{}gen++;document.removeEventListener("keydown",kd,!0);ov.remove();document.body.style.overflow=oflow;try{blobUrl&&URL.revokeObjectURL(blobUrl)}catch{}}
 function asp(it){return it.page?(rot%180?it.w1/it.h1:it.h1/it.w1):it.a}
 function layout(){const w=BW()*z;items.forEach(it=>{it.el.style.width=w+"px";it.el.style.height=w*asp(it)+"px"});pct.textContent=Math.round(z*100)+"%"}
 function setZoom(nz,cx,cy){
@@ -73,13 +75,15 @@ async function doSearch(){const v=q("[data-q]").value.trim().toLowerCase(),lab=q
 function stepSearch(d){if(!hits.length)return;hi=(hi+d+hits.length)%hits.length;goPg(hits[hi].pg);q("[data-sc]").textContent=hits.reduce((a,h)=>a+h.n,0)+" found · page "+hits[hi].pg}
 function applyDark(){sc.style.background=dark?"#0b1220":"#e9edf3";const f=dark?"invert(1) hue-rotate(180deg)":"none";inner.querySelectorAll("canvas,img").forEach(c=>{c.style.filter=f})}
 function kd(e){if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)){if(e.key==="Escape")e.target.blur();return}
- e.key==="Escape"?(e.stopImmediatePropagation(),close()):e.key==="+"||e.key==="="?setZoom(z*1.25):e.key==="-"?setZoom(z/1.25):e.key==="0"?setZoom(1):e.key==="ArrowRight"||e.key==="PageDown"?(e.key==="PageDown"&&e.preventDefault(),goPg(curPg+1)):(e.key==="ArrowLeft"||e.key==="PageUp")&&goPg(curPg-1)}
+ e.key==="Escape"?(e.stopImmediatePropagation(),close()):e.key==="+"||e.key==="="?setZoom(z*1.25):e.key==="-"?setZoom(z/1.25):e.key==="0"?setZoom(1):e.key==="Home"?(e.preventDefault(),goPg(1)):e.key==="End"?(e.preventDefault(),goPg(items.length)):e.key==="ArrowRight"||e.key==="PageDown"?(e.key==="PageDown"&&e.preventDefault(),goPg(curPg+1)):(e.key==="ArrowLeft"||e.key==="PageUp")&&goPg(curPg-1)}
 document.addEventListener("keydown",kd,!0);
 function doPrint(){try{if(!blobUrl&&blob)blobUrl=URL.createObjectURL(blob);if(!blobUrl){window.open(src,"_blank");return}const f=document.createElement("iframe");f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";f.src=blobUrl;f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch{window.open(blobUrl,"_blank")}setTimeout(()=>f.remove(),60000)};document.body.appendChild(f)}catch{window.open(src,"_blank")}}
 function doDl(){let h=dlHref;if(!h&&blob){if(!blobUrl)blobUrl=URL.createObjectURL(blob);h=blobUrl}if(!h)h=src;const a=document.createElement("a");a.href=h;a.download=(title.replace(/[^\w\- ]+/g,"").trim()||"file")+(isPdf?".pdf":"");a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
 ov.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
  if(a==="close")close();else if(a==="in")setZoom(z*1.25);else if(a==="out")setZoom(z/1.25);else if(a==="fit"){setZoom(1);sc.scrollLeft=0}
  else if(a==="prev")goPg(curPg-1);else if(a==="next")goPg(curPg+1);
+ else if(a==="fitpg"){const it=items[0];if(it&&!frame){const h=sc.clientHeight-24,w=BW()*asp(it);setZoom(Math.max(.5,Math.min(5,h/w)));sc.scrollLeft=0;goPg(curPg)}else setZoom(1)}
+ else if(a==="fs"){try{document.fullscreenElement?document.exitFullscreen():ov.requestFullscreen&&ov.requestFullscreen()}catch{}}
  else if(a==="rot"){if(!isPdf)return;rot=(rot+90)%360;layout();sched()}
  else if(a==="dark"){dark=!dark;applyDark();b.classList.toggle("on",dark)}
  else if(a==="dl")doDl();else if(a==="print")doPrint();
@@ -87,7 +91,7 @@ ov.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[dat
  else if(a==="snext")stepSearch(1);else if(a==="sprev")stepSearch(-1)});
 pgIn.addEventListener("change",()=>goPg(+pgIn.value||1));
 q("[data-q]").addEventListener("keydown",e=>{if(e.key==="Enter")(hits.length&&e.shiftKey)?stepSearch(-1):(hits.length&&q("[data-q]").dataset.last===q("[data-q]").value)?stepSearch(1):(q("[data-q]").dataset.last=q("[data-q]").value,doSearch())});
-sc.addEventListener("wheel",e=>{if(e.shiftKey&&!e.ctrlKey&&!e.metaKey)return;e.preventDefault();setZoom(z*(e.deltaY<0?1.12:1/1.12),e.clientX,e.clientY)},{passive:!1});const dz=(x,y)=>{z>1.05?(setZoom(1,x,y),sc.scrollLeft=0):setZoom(2.5,x,y)};sc.addEventListener("dblclick",e=>{if(e.target.closest&&e.target.closest("button,input"))return;e.preventDefault();dz(e.clientX,e.clientY)});let lt=0,lx=0,ly=0;sc.addEventListener("touchend",e=>{if(e.touches.length||e.changedTouches.length!==1)return;const c=e.changedTouches[0],t=Date.now();if(t-lt<320&&Math.hypot(c.clientX-lx,c.clientY-ly)<30){lt=0;dz(c.clientX,c.clientY)}else{lt=t;lx=c.clientX;ly=c.clientY}},{passive:!0});
+sc.addEventListener("wheel",e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();setZoom(z*(e.deltaY<0?1.12:1/1.12),e.clientX,e.clientY)},{passive:!1});const dz=(x,y)=>{z>1.05?(setZoom(1,x,y),sc.scrollLeft=0):setZoom(2.5,x,y)};let lt=0,lx=0,ly=0;sc.addEventListener("touchend",e=>{if(e.touches.length||e.changedTouches.length!==1)return;const c=e.changedTouches[0],t=Date.now();if(t-lt<320&&Math.hypot(c.clientX-lx,c.clientY-ly)<30){lt=0;dz(c.clientX,c.clientY)}else{lt=t;lx=c.clientX;ly=c.clientY}},{passive:!0});
 sc.addEventListener("scroll",sched,{passive:!0});
 let p0=0,z0=1,raf=0;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
 sc.addEventListener("touchstart",e=>{if(e.touches.length===2){p0=dist(e.touches);z0=z}},{passive:!0});
