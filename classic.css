@@ -378,3 +378,24 @@ html:has(body.a-open){overflow:hidden}
 
 /* v121: Publish / Save button - sits below the form, normal flow (does not cover the form) */
 .nbu-foot{position:static!important;margin:14px 0 0!important;padding:0!important;background:none!important;border:0!important}
+
+/* v122: home menu slides in from the left and slides back out to the left */
+#mobileMenuModal{transition:background-color .3s ease,visibility 0s}
+#mobileMenuModal .nbm{animation:none!important;transform:translateX(0);transition:transform .32s cubic-bezier(.22,.8,.3,1)}
+#mobileMenuModal.hidden{display:flex!important;visibility:hidden;pointer-events:none;background-color:rgba(0,0,0,0)!important;transition:background-color .3s ease,visibility 0s linear .34s}
+#mobileMenuModal.hidden .nbm{transform:translateX(calc(-100% - 20px))}
+
+/* v124: Download App row inside the home menu (above Logout) */
+.nbm-app{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:8px 8px 8px 10px;border-radius:14px;background:#f5f3ff;border:1px solid #e0e7ff}
+.nbm-app[hidden]{display:none}
+.nbm-app svg{flex:0 0 auto}
+.nbm-app-t{flex:1 1 auto;min-width:0;line-height:1.2}
+.nbm-app-t b{display:block;font-size:12.5px;color:#0f172a}
+.nbm-app-t small{display:block;margin-top:1px;font-size:10.5px;color:#64748b;font-weight:600}
+.nbm-app-t small i{color:#4f46e5}.nbm-app-t small i:first-child{color:#22c55e}
+.nbm-app button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;border:0;cursor:pointer;color:#fff;font:700 12px Inter,system-ui,sans-serif;background:linear-gradient(135deg,#4f46e5,#7c3aed)}
+html.dark .nbm-app{background:#1e1b4b;border-color:#334155}html.dark .nbm-app-t b{color:#f1f5f9}html.dark .nbm-app-t small{color:#94a3b8}
+/* keep the menu slide even in Lite mode (it is only a cheap transform) */
+html.lite #mobileMenuModal .nbm{transition:transform .32s cubic-bezier(.22,.8,.3,1)!important}
+html.lite #mobileMenuModal{transition:background-color .3s ease,visibility 0s!important}
+html.lite #mobileMenuModal.hidden{transition:background-color .3s ease,visibility 0s linear .34s!important}

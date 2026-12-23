@@ -197,7 +197,7 @@
     <script src="maintenance.js?v=20261222b" defer></script>
     <script src="covers.js?v=20261219b" defer></script>
     <script src="security.js?v=20261221a" defer></script>
-    <script type="module" src="app.js?v=20261222a"></script>
+    <script type="module" src="app.js?v=20261223a"></script>
     <script src="bseb-chapters.js?v=20261101e" defer></script>
     <script src="drive.js?v=20261213a" defer></script>
     <script src="sources.js?v=20261118a" defer></script>
@@ -235,7 +235,7 @@
     <link rel="stylesheet" href="community.css?v=20261103d">
     <link rel="stylesheet" href="dash2.css?v=20261104b">
     <link rel="stylesheet" href="planner.css?v=20261104e">
-    <link rel="stylesheet" href="classic.css?v=20261223b">
+    <link rel="stylesheet" href="classic.css?v=20261224a">
 <script>(function(){var R=document.documentElement;function open(){var a=document.getElementById('nbAuth');return a&&a.classList.contains('open')}function locked(){return R.classList.contains('nb-strict-on')&&open()&&!(window.NB&&NB.loggedIn&&NB.loggedIn())}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&locked()){e.preventDefault();e.stopImmediatePropagation()}},true);
 ['mousedown','click','pointerdown','touchstart'].forEach(function(t){document.addEventListener(t,function(e){if(e.target&&e.target.id==='nbAuth'&&locked()){e.preventDefault();e.stopImmediatePropagation()}},true)})})()</script>
@@ -524,7 +524,7 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
         </div>
         <!-- ===== Home: trending ===== -->
         <section id="homeTrendingSection" class="hidden">
-            <h3 class="sec-title text-slate-800 dark:text-slate-100"><i class="fa-solid fa-fire text-orange-500 mr-2.5"></i><span>Trending Notes</span></h3>
+            <h3 class="sec-title text-slate-800 dark:text-slate-100"><i class="fa-solid fa-fire text-orange-500 mr-2.5"></i><span>Trending Now</span></h3>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Most viewed and downloaded</p>
             <div id="homeTrending" class="hm-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-5"></div>
             <button type="button" class="hm-more" id="homeTrendingMore" aria-expanded="false" aria-controls="homeTrending" onclick="toggleHomeMore('homeTrending')">
@@ -534,7 +534,7 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
 
         <!-- ===== Home: latest uploads ===== -->
         <section id="homeLatestSection">
-            <h3 class="sec-title text-slate-800 dark:text-slate-100"><i class="fa-solid fa-clock-rotate-left dynamic-text mr-2.5"></i><span>Latest Uploads</span></h3>
+            <h3 class="sec-title text-slate-800 dark:text-slate-100"><i class="fa-solid fa-clock-rotate-left dynamic-text mr-2.5"></i><span>Just Added</span></h3>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Newly added study material</p>
             <div id="homeLatest" class="hm-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-5"></div>
             <button type="button" class="hm-more" id="homeLatestMore" aria-expanded="false" aria-controls="homeLatest" onclick="toggleHomeMore('homeLatest')">
@@ -651,12 +651,14 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
 
     <!-- Footer -->
     <footer id="nbFooter" class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-6 mt-12 text-center text-xs text-slate-500">
+        
         <div class="flex items-center justify-center gap-2 mb-2"><svg width="24" height="24" class="w-6 h-6" viewBox="0 0 64 64" aria-hidden="true"><use href="#nbLogo"/></svg><b class="dynamic-text text-sm">Notes Bazar</b></div>
         <p>© 2026 Notes Bazar. All rights reserved.</p>
         <p class="mt-1"><a href="privacy.html" class="underline hover:opacity-80">Privacy Policy</a> &middot; <a href="terms.html" class="underline hover:opacity-80">Terms &amp; Conditions</a></p>
         <p class="mt-0.5"><a href="dmca.html" class="underline hover:opacity-80">DMCA Disclaimer</a> &middot; <a href="community-guidelines.html" class="underline hover:opacity-80">Community Guidelines</a></p>
         <p class="mt-0.5">Developed by <a href="https://www.instagram.com/_shailesh_136/" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-80 font-semibold">Shailesh Kumar</a>.</p>
     </footer>
+
 
     <!-- ================= MODALS & DRAWERS ================= -->
 
@@ -736,9 +738,14 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
                 </details>
             </div>
             <div class="nbm-foot">
+                <div id="nbAppCard" class="nbm-app" hidden>
+                    <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><use href="#nbLogo"/></svg>
+                    <div class="nbm-app-t"><b>Get the app</b><small><i class="fa-brands fa-android"></i> Android &middot; <i class="fa-brands fa-apple"></i> iPhone</small></div>
+                    <button type="button" onclick="closeModal('mobileMenuModal');nbInstall()"><i class="fa-solid fa-download"></i> Install</button>
+                </div>
                 <button type="button" id="nbmLogout" class="nbm-logout nb-hide" onclick="NB.ui.askLogout()"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></button>
                 <button type="button" id="nbmLogin" class="nbo-save" onclick="NB.openLogin()"><i class="fa-solid fa-right-to-bracket"></i> Log in / Create account</button>
-                <div class="nbm-ver">Notes Bazar v3.1</div>
+                <div class="nbm-ver">Notes Bazar v3.1</div><script>(function(){try{var c=document.getElementById("nbAppCard"),st=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true,ins=localStorage.getItem("nb_installed")==="1";if(c&&!st&&!ins)c.hidden=!1}catch(e){}})();</script>
             </div>
         </aside>
     </div>
@@ -928,13 +935,6 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
                     <button type="button" class="a-iconbtn a-side-x" onclick="NBAdmin.drawer(false)" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button>
                 </div>
                 <nav class="a-nav" id="aNav" aria-label="Sections"></nav>
-                <div class="a-promo" id="aPromo">
-                    <div class="a-promo-ic"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
-                    <b>Home Hero Slider</b>
-                    <p>Change banners, text &amp; buttons shown on Home.</p>
-                    <button type="button" class="a-promo-btn" onclick="NBAdmin.hero()"><i class="fa-solid fa-pen-ruler"></i><span>Customize Hero</span></button>
-                    <svg class="a-promo-wave" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 28c30-22 60-22 100-4s70 10 100-12v28H0z" fill="rgba(59,111,245,.55)"/></svg>
-                </div>
             </aside>
 
             <!-- ============ Main column ============ -->
