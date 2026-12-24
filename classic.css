@@ -399,12 +399,3 @@ html.dark .nbm-app{background:#1e1b4b;border-color:#334155}html.dark .nbm-app-t 
 html.lite #mobileMenuModal .nbm{transition:transform .32s cubic-bezier(.22,.8,.3,1)!important}
 html.lite #mobileMenuModal{transition:background-color .3s ease,visibility 0s!important}
 html.lite #mobileMenuModal.hidden{transition:background-color .3s ease,visibility 0s linear .34s!important}
-
-/* v128: "Kya naya aaya" - short dated notes written by the owner (updates.json) */
-.nbup{padding:16px 18px;border-radius:18px;background:#fffdf8;border:1px solid #ece4d4}
-.nbup-h{margin:0 0 8px;font-size:15px;font-weight:800;color:#3b3224}
-.nbup-l{list-style:none;margin:0;padding:0}
-.nbup-l li{display:flex;gap:12px;align-items:baseline;padding:6px 0;border-top:1px dashed #e8dfcc;font-size:13.5px;color:#4a4236;line-height:1.45}
-.nbup-l li:first-child{border-top:0}
-.nbup-l b{flex:0 0 auto;min-width:46px;font-size:12px;color:#a8481f}
-html.dark .nbup{background:#1b1f2a;border-color:#2b3040}html.dark .nbup-h{color:#ebe7df}html.dark .nbup-l li{color:#cfc9bd;border-color:#2b3040}html.dark .nbup-l b{color:#f0a070}

@@ -235,7 +235,7 @@
     <link rel="stylesheet" href="community.css?v=20261103d">
     <link rel="stylesheet" href="dash2.css?v=20261104b">
     <link rel="stylesheet" href="planner.css?v=20261104e">
-    <link rel="stylesheet" href="classic.css?v=20261224d">
+    <link rel="stylesheet" href="classic.css?v=20261224e">
 <script>(function(){var R=document.documentElement;function open(){var a=document.getElementById('nbAuth');return a&&a.classList.contains('open')}function locked(){return R.classList.contains('nb-strict-on')&&open()&&!(window.NB&&NB.loggedIn&&NB.loggedIn())}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&locked()){e.preventDefault();e.stopImmediatePropagation()}},true);
 ['mousedown','click','pointerdown','touchstart'].forEach(function(t){document.addEventListener(t,function(e){if(e.target&&e.target.id==='nbAuth'&&locked()){e.preventDefault();e.stopImmediatePropagation()}},true)})})()</script>
@@ -523,10 +523,6 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
             </div>
         </div>
         <!-- ===== Home: trending ===== -->
-        <section id="nbUpdates" class="nbup hidden" aria-label="Latest updates">
-            <h3 class="nbup-h">Kya naya aaya</h3>
-            <ul id="nbUpdList" class="nbup-l"></ul>
-        </section>
         <section id="homeTrendingSection" class="hidden">
             <h3 class="sec-title text-slate-800 dark:text-slate-100"><i class="fa-solid fa-fire text-orange-500 mr-2.5"></i><span>Trending Now</span></h3>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Most viewed and downloaded</p>
@@ -1539,6 +1535,5 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
 })();
 </script>
-    <script>(function(){try{fetch("updates.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():[]}).then(function(a){if(!Array.isArray(a)||!a.length)return;a.sort(function(x,y){return String(y.date).localeCompare(String(x.date))});var ul=document.getElementById("nbUpdList"),M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];a.slice(0,5).forEach(function(u){var d=new Date(u.date+"T00:00:00"),li=document.createElement("li"),b=document.createElement("b"),t=document.createElement("span");b.textContent=isNaN(d)?"":d.getDate()+" "+M[d.getMonth()];t.textContent=u.text||"";li.appendChild(b);li.appendChild(t);ul.appendChild(li)});document.getElementById("nbUpdates").classList.remove("hidden")}).catch(function(){})}catch(e){}})();</script>
 </body>
 </html>
