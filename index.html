@@ -197,7 +197,7 @@
     <script src="maintenance.js?v=20261222b" defer></script>
     <script src="covers.js?v=20261219b" defer></script>
     <script src="security.js?v=20261221a" defer></script>
-    <script type="module" src="app.js?v=20261224a"></script>
+    <script type="module" src="app.js?v=20261224b"></script>
     <script src="bseb-chapters.js?v=20261101e" defer></script>
     <script src="drive.js?v=20261213a" defer></script>
     <script src="sources.js?v=20261118a" defer></script>
@@ -212,7 +212,7 @@
     <script src="concept.js?v=20261207a" defer></script>
     <script src="resultcard.js?v=20261207a" defer></script>
     <script>try{localStorage.removeItem('nb_fab_xy');localStorage.removeItem('nb_fab_until')}catch(e){}</script>
-    <script src="extras.js?v=20261222d" defer></script>
+    <script src="extras.js?v=20261224a" defer></script>
     <script src="yt.js?v=20261201a" defer></script>
     <script src="fx.js?v=20261107b" defer></script>
     <script src="motion.js?v=20261107c" defer></script>
@@ -235,7 +235,7 @@
     <link rel="stylesheet" href="community.css?v=20261103d">
     <link rel="stylesheet" href="dash2.css?v=20261104b">
     <link rel="stylesheet" href="planner.css?v=20261104e">
-    <link rel="stylesheet" href="classic.css?v=20261224b">
+    <link rel="stylesheet" href="classic.css?v=20261224d">
 <script>(function(){var R=document.documentElement;function open(){var a=document.getElementById('nbAuth');return a&&a.classList.contains('open')}function locked(){return R.classList.contains('nb-strict-on')&&open()&&!(window.NB&&NB.loggedIn&&NB.loggedIn())}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&locked()){e.preventDefault();e.stopImmediatePropagation()}},true);
 ['mousedown','click','pointerdown','touchstart'].forEach(function(t){document.addEventListener(t,function(e){if(e.target&&e.target.id==='nbAuth'&&locked()){e.preventDefault();e.stopImmediatePropagation()}},true)})})()</script>
@@ -382,27 +382,27 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
             <div class="hs-track" id="hsTrack">
                 <article class="hs-slide hs-s1 dynamic-bg" aria-roledescription="slide" aria-label="1 of 3">
                     <i class="fa-solid fa-graduation-cap hs-deco" aria-hidden="true"></i>
-                    <span class="hs-badge">Welcome to Notes Bazar</span>
-                    <h2 class="hs-h">Your Ultimate Student Study Hub</h2>
-                    <p class="hs-p">Free notes, books and PYQs for Class 1-12, all in one place.</p>
+                    <span class="hs-badge">Notes Bazar</span>
+                    <h2 class="hs-h">Class 1 se 12 ke notes, books aur PYQ</h2>
+                    <p class="hs-p">Zyada tar NCERT aur BSEB ka content hai. Pehle Notes ya PYQ kholo.</p>
                     <div class="hs-btns">
-                        <button type="button" onclick="switchView('notes')" class="hs-b1">Explore Notes</button>
-                        <button type="button" onclick="switchView('pyq')" class="hs-b2">View PYQs</button>
+                        <button type="button" onclick="switchView('notes')" class="hs-b1">Notes kholo</button>
+                        <button type="button" onclick="switchView('pyq')" class="hs-b2">PYQ kholo</button>
                     </div>
                 </article>
                 <article class="hs-slide hs-s2" aria-roledescription="slide" aria-label="2 of 3">
                     <i class="fa-solid fa-rocket hs-deco" aria-hidden="true"></i>
-                    <span class="hs-badge">Daily motivation</span>
-                    <h2 class="hs-h">Small steps, every single day.</h2>
-                    <p class="hs-p">One chapter today is one worry less on exam day.</p>
-                    <div class="hs-btns"><button type="button" onclick="switchView('notes')" class="hs-b1">Start studying</button></div>
+                    <span class="hs-badge">Bihar se</span>
+                    <h2 class="hs-h">BSEB aur Maithili bhi hai</h2>
+                    <p class="hs-p">Purane saal ke sawal PYQ section me milenge.</p>
+                    <div class="hs-btns"><button type="button" onclick="switchView('pyq')" class="hs-b1">PYQ dekho</button></div>
                 </article>
                 <article class="hs-slide hs-s3" aria-roledescription="slide" aria-label="3 of 3">
                     <i class="fa-solid fa-fire hs-deco" aria-hidden="true"></i>
-                    <span class="hs-badge">Keep the streak alive</span>
-                    <h2 class="hs-h">Consistency beats last-minute cramming.</h2>
-                    <p class="hs-p">Open Notes Bazar daily and watch your progress grow.</p>
-                    <div class="hs-btns"><button type="button" onclick="NB.openQuiz()" class="hs-b1">Take a quick test</button></div>
+                    <span class="hs-badge">Kuch nahi mila?</span>
+                    <h2 class="hs-h">Mujhe bata do, main daal dunga</h2>
+                    <p class="hs-p">Menu me &ldquo;What if you want?&rdquo; me likh do. Jo ho sakega main upload karunga.</p>
+                    <div class="hs-btns"><button type="button" onclick="switchView('notes')" class="hs-b1">Notes dekho</button></div>
                 </article>
             </div>
             <div class="hs-dots" role="tablist" aria-label="Choose slide"></div>
@@ -523,6 +523,10 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
             </div>
         </div>
         <!-- ===== Home: trending ===== -->
+        <section id="nbUpdates" class="nbup hidden" aria-label="Latest updates">
+            <h3 class="nbup-h">Kya naya aaya</h3>
+            <ul id="nbUpdList" class="nbup-l"></ul>
+        </section>
         <section id="homeTrendingSection" class="hidden">
             <h3 class="sec-title text-slate-800 dark:text-slate-100"><i class="fa-solid fa-fire text-orange-500 mr-2.5"></i><span>Trending Now</span></h3>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Most viewed and downloaded</p>
@@ -654,7 +658,7 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
         
         <div class="flex items-center justify-center gap-2 mb-2"><svg width="24" height="24" class="w-6 h-6" viewBox="0 0 64 64" aria-hidden="true"><use href="#nbLogo"/></svg><b class="dynamic-text text-sm">Notes Bazar</b></div>
         <p>© 2026 Notes Bazar. All rights reserved.</p>
-        <p class="mt-1"><a href="privacy.html" class="underline hover:opacity-80">Privacy Policy</a> &middot; <a href="terms.html" class="underline hover:opacity-80">Terms &amp; Conditions</a></p>
+        <p class="mt-1"><a href="about.html" class="underline hover:opacity-80">About</a> &middot; <a href="privacy.html" class="underline hover:opacity-80">Privacy Policy</a> &middot; <a href="terms.html" class="underline hover:opacity-80">Terms &amp; Conditions</a></p>
         <p class="mt-0.5"><a href="dmca.html" class="underline hover:opacity-80">DMCA Disclaimer</a> &middot; <a href="community-guidelines.html" class="underline hover:opacity-80">Community Guidelines</a></p>
         <p class="mt-0.5">Developed by <a href="https://www.instagram.com/_shailesh_136/" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-80 font-semibold">Shailesh Kumar</a>.</p>
     </footer>
@@ -715,6 +719,7 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
                 <button type="button" class="nbm-i" style="--nbm-ic:#3b82f6" onclick="closeModal('mobileMenuModal');openModal('supportModal')"><i class="fa-solid fa-headset"></i><span>Support</span></button>
                 <button type="button" class="nbm-i" style="--nbm-ic:#f43f5e" onclick="closeModal('mobileMenuModal');openModal('complainModal')"><i class="fa-solid fa-circle-exclamation"></i><span>Complain</span></button>
                 <button type="button" class="nbm-i" style="--nbm-ic:#14b8a6" onclick="closeModal('mobileMenuModal');openModal('wishModal')"><i class="fa-solid fa-lightbulb"></i><span>What if you want?</span></button>
+                <a class="nbm-i" style="--nbm-ic:#64748b" href="about.html"><i class="fa-solid fa-circle-info"></i><span>About Shailesh &amp; Notes Bazar</span></a>
                 <a class="nbm-i" style="--nbm-ic:#ec4899" href="https://www.instagram.com/_shailesh_136/" target="_blank" rel="noopener" onclick="closeModal('mobileMenuModal')"><i class="fa-brands fa-instagram"></i><span>Contact Us</span></a>
                     </div>
                 </details>
@@ -1534,5 +1539,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
 })();
 </script>
+    <script>(function(){try{fetch("updates.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():[]}).then(function(a){if(!Array.isArray(a)||!a.length)return;a.sort(function(x,y){return String(y.date).localeCompare(String(x.date))});var ul=document.getElementById("nbUpdList"),M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];a.slice(0,5).forEach(function(u){var d=new Date(u.date+"T00:00:00"),li=document.createElement("li"),b=document.createElement("b"),t=document.createElement("span");b.textContent=isNaN(d)?"":d.getDate()+" "+M[d.getMonth()];t.textContent=u.text||"";li.appendChild(b);li.appendChild(t);ul.appendChild(li)});document.getElementById("nbUpdates").classList.remove("hidden")}).catch(function(){})}catch(e){}})();</script>
 </body>
 </html>
