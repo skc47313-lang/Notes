@@ -1,0 +1,5 @@
+Third-party files stored on this site
+-------------------------------------
+Inter font (vendor/inter/)  - Copyright The Inter Project Authors. SIL Open Font License 1.1 (https://openfontlicense.org). Free for commercial use, may be self-hosted.
+Font Awesome Free 6.4.0 (vendor/fa/) - https://fontawesome.com  Icons: CC BY 4.0 | Fonts: SIL OFL 1.1 | Code: MIT.
+  Attribution: icons by Font Awesome (https://fontawesome.com), licensed CC BY 4.0.
