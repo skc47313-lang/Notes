@@ -134,8 +134,8 @@
         /* the newest 12 notes in ONE request, started right now while the big scripts are still downloading (app.js uses it; 13 = 12 + 1 to know if there are more) */
         (function () { try { var p = nbJson('https://notes-market-d309b-default-rtdb.firebaseio.com/notes_bazar_data.json?orderBy=%22%24key%22&limitToLast=13', 1500000, 15000); p.catch(function () {}); window.__nbFirst = { t: Date.now(), p: p }; } catch (e) {} })();
     </script>
-    <link rel="stylesheet" href="vendor/inter/inter.css?v=1">
-    <link rel="stylesheet" href="vendor/fa/css/all.min.css?v=1">
+    <link rel="stylesheet" href="inter.css?v=2">
+    <link rel="stylesheet" href="fa-all.min.css?v=2">
     <noscript></noscript>
     
     <link rel="stylesheet" href="style.css?v=20261118a">
