@@ -399,3 +399,9 @@ html.dark .nbm-app{background:#1e1b4b;border-color:#334155}html.dark .nbm-app-t 
 html.lite #mobileMenuModal .nbm{transition:transform .32s cubic-bezier(.22,.8,.3,1)!important}
 html.lite #mobileMenuModal{transition:background-color .3s ease,visibility 0s!important}
 html.lite #mobileMenuModal.hidden{transition:background-color .3s ease,visibility 0s linear .34s!important}
+
+/* v131: phone - Trending / Latest show only 2 items (no "See more") */
+@media (max-width:1023px),(pointer:coarse){
+  #homeTrending>:nth-child(n+3),#homeLatest>:nth-child(n+3),#homeTrending.open>:nth-child(n+3),#homeLatest.open>:nth-child(n+3){display:none!important}
+  #homeTrendingMore,#homeLatestMore{display:none!important}
+}
