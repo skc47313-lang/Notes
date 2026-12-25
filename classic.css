@@ -400,8 +400,8 @@ html.lite #mobileMenuModal .nbm{transition:transform .32s cubic-bezier(.22,.8,.3
 html.lite #mobileMenuModal{transition:background-color .3s ease,visibility 0s!important}
 html.lite #mobileMenuModal.hidden{transition:background-color .3s ease,visibility 0s linear .34s!important}
 
-/* v131: phone - Trending / Latest show only 2 items (no "See more") */
+/* v132: phone - Trending / Latest show 2 items, "See more" opens the rest (rules kept here so an old cached extras.css cannot override them) */
 @media (max-width:1023px),(pointer:coarse){
-  #homeTrending>:nth-child(n+3),#homeLatest>:nth-child(n+3),#homeTrending.open>:nth-child(n+3),#homeLatest.open>:nth-child(n+3){display:none!important}
-  #homeTrendingMore,#homeLatestMore{display:none!important}
+  #homeTrending:not(.open)>:nth-child(n+3),#homeLatest:not(.open)>:nth-child(n+3){display:none!important}
+  #homeTrendingSection.hm-m #homeTrendingMore,#homeLatestSection.hm-m #homeLatestMore{display:flex!important}
 }
