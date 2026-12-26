@@ -1,311 +1,362 @@
-/* Notes Bazar: winter snow.
-   - Small flakes fall all the time, in three depth layers (tiny/slow ... bigger/faster).
-   - A flake that meets the top edge of a card / box / header settles there and builds a soft cap.
-   - A flake that meets no box falls to the bottom of the screen and builds a snow bank (up to a level).
-   - Move the mouse (or drag a finger) over any snow to wipe it away.
-   - The admin can switch it off for everybody (Admin > Maintenance tab). State: notes_bazar_cfg/snow
-     (true = on, false = off, missing = automatic: on in Dec, Jan and Feb).
-   - Personal override: add ?snow=0 to the address to switch it off in that browser (?snow=1 to undo).
-   Pure canvas, no libraries. */
+/* Notes Bazar - winter snowfall (light version for low-end phones)
+
+   What it does
+   - White flakes fall on the page (one canvas, pointer-events:none, so clicks / scrolling are never blocked).
+   - Snow builds up slowly (25-40 seconds) in only 3 places: on top of the hero banner, as a thin lip under the
+     header, and on the ground (bottom of the screen, above the bottom bar). After a few minutes it melts away
+     slowly and starts again from zero.
+   - Snow is strongest over the hero, softer elsewhere, and only ~30% over reading areas (PDF lists, search results).
+   - Move the mouse (or finger) over a pile to wipe a little of it away. It slowly grows back.
+
+   Who sees it
+   - Automatic from 20 December to 5 January.
+   - A user can switch it on/off in Settings ("Snowfall"). The choice is remembered (localStorage: nb_snow_user).
+   - ?snow=0 / ?snow=1 in the address also sets that choice.
+   - The admin can switch it off for everybody (Admin > Maintenance tab). Firebase value: notes_bazar_cfg/snow
+     (false = off for all, true = on for all even out of season, missing = automatic). Checked at most every 8 minutes.
+   - Off automatically for: prefers-reduced-motion, Data Saver, animation mode "Off".
+   - Lite animation mode: only a few flakes, no piles.
+   - Paused while the tab is hidden, a menu / dialog is open, or the user is typing in a field.
+
+   No libraries, no shadowBlur (flakes are pre-drawn sprites), no periodic DOM scanning. */
 (function () {
   'use strict';
-  var d = document, w = window;
+  var d = document, w = window, de = d.documentElement;
   var DB = ((w.NB_SEC_CONFIG || {}).firebase || {}).databaseURL || 'https://notes-market-d309b-default-rtdb.firebaseio.com';
+  var USER_KEY = 'nb_snow_user', CFG_KEY = 'nb_snow_cfg', POLL_MS = 8 * 60 * 1000;
 
-  function seasonal() { var m = new Date().getMonth(); return m === 11 || m === 0 || m === 1; }
-  function personalOff() {
-    try {
-      var q = /[?&]snow=([01])/.exec(location.search);
-      if (q) localStorage.setItem('nb_snow_me', q[1]);
-      return localStorage.getItem('nb_snow_me') === '0';
-    } catch (e) { return false; }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+
+  /* ---------- should snow be on? ---------- */
+  function inSeason() {                                   /* 20 Dec - 5 Jan */
+    var n = new Date(), m = n.getMonth(), day = n.getDate();
+    return (m === 11 && day >= 20) || (m === 0 && day <= 5);
   }
-  try { if (w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) { }
-  var mePersonalOff = personalOff();
+  var q = /[?&]snow=([01])/.exec(location.search);
+  if (q) lsSet(USER_KEY, q[1]);
+  if (lsGet(USER_KEY) === null && lsGet('nb_snow_me') === '0') lsSet(USER_KEY, '0');   /* old setting from an earlier version */
 
+  var adminState = null;                                  /* true / false / null (= automatic) */
+  try { var cc = JSON.parse(lsGet(CFG_KEY) || 'null'); if (cc && (cc.v === true || cc.v === false)) adminState = cc.v; } catch (e) { }
+
+  function blocked() {                                    /* the device asks for less motion / less data */
+    try { if (w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches) return true; } catch (e) { }
+    var c = navigator.connection; if (c && c.saveData) return true;
+    return de.classList.contains('no-anim');
+  }
+  function want() {
+    if (blocked() || adminState === false) return false;
+    var u = lsGet(USER_KEY);
+    if (u === '0') return false;
+    if (u === '1') return true;
+    if (adminState === true) return true;
+    return inSeason();
+  }
+  function isLite() { return de.classList.contains('lite'); }
+
+  /* ---------- canvas ---------- */
   var cv = d.createElement('canvas');
   cv.id = 'nbSnow';
   cv.setAttribute('aria-hidden', 'true');
-  cv.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:49;display:none';
+  cv.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:40;display:none';
   var cx = cv.getContext('2d');
   if (!cx) return;
 
-  var W = 0, H = 0, DPR = 1, COL = 3;
-  var adminState = null;          /* true / false / null (= automatic) */
-  var enabled = false, running = false, rafId = 0, last = 0, started = false;
-  var flakes = [], bursts = [], ledges = [], piles = new WeakMap(), styleCache = new WeakMap();
-  var ground = { l: 0, r: 0, top: 0, ground: true, maxh: 30, pile: { h: new Float32Array(1) } };
-  var lastScan = 0, mx = -999, my = -999, pmx = -999, pmy = -999, moved = false;
-  var slow = 0, good = 0, scale = 1, wind = 0;
-
-  function want() { return !mePersonalOff && (adminState === null ? seasonal() : adminState === true); }
-
+  var W = 0, H = 0, DPR = 1;
+  var piles = [];
   function size() {
-    DPR = Math.min(w.devicePixelRatio || 1, 2);
+    DPR = Math.min(w.devicePixelRatio || 1, 1.5);
     W = w.innerWidth; H = w.innerHeight;
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     cx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    var n = Math.ceil(W / COL), old = ground.pile.h;
-    if (old.length !== n) {
-      var nh = new Float32Array(n);
-      for (var i = 0; i < n; i++) nh[i] = old[Math.min(old.length - 1, Math.floor(i * old.length / n))] || 0;
-      ground.pile.h = nh;
-    }
-    ground.l = 0; ground.r = W; ground.top = H; ground.maxh = W < 700 ? 9 : 12;
+    makeSprites();
+    for (var i = 0; i < piles.length; i++) { piles[i].grad = null; piles[i].dirty = true; }
   }
-  function count() { return Math.round(Math.min(260, Math.max(70, W * H / 5200)) * scale); }
 
+  /* ---------- flake sprites (drawn once, then copied with drawImage) ---------- */
+  var BUCKETS = [1, 1.5, 2, 2.5, 3, 3.5], sprites = [];
+  function makeSprites() {
+    sprites = [];
+    for (var i = 0; i < BUCKETS.length; i++) {
+      var r = BUCKETS[i], R = r * 2.2, S = Math.ceil(R * 2) + 2, c = d.createElement('canvas');
+      c.width = c.height = Math.ceil(S * DPR);
+      var g = c.getContext('2d'); g.scale(DPR, DPR);
+      var halo = g.createRadialGradient(S / 2, S / 2, r * 0.5, S / 2, S / 2, R);
+      halo.addColorStop(0, 'rgba(180,205,240,0.35)'); halo.addColorStop(1, 'rgba(180,205,240,0)');
+      g.fillStyle = halo; g.beginPath(); g.arc(S / 2, S / 2, R, 0, 6.2832); g.fill();      /* soft icy-blue halo */
+      g.fillStyle = 'rgba(255,255,255,0.85)'; g.beginPath(); g.arc(S / 2, S / 2, r, 0, 6.2832); g.fill();   /* white core */
+      sprites.push({ c: c, S: S, r: r });
+    }
+  }
+
+  /* ---------- flakes ---------- */
+  /* three depth layers: small = slow + faint, big = a bit faster + brighter */
   var LAYERS = [
-    { r0: 1.0, r1: 1.6, v0: 24, v1: 38, a: 0.7, p: 0.5 },
-    { r0: 1.6, r1: 2.4, v0: 40, v1: 58, a: 0.88, p: 0.35 },
-    { r0: 2.4, r1: 3.3, v0: 60, v1: 84, a: 1, p: 0.15 }
+    { r0: 1.0, r1: 1.7, v0: 25, v1: 32, a0: 0.35, a1: 0.5, p: 0.45 },
+    { r0: 1.7, r1: 2.6, v0: 32, v1: 43, a0: 0.5, a1: 0.7, p: 0.35 },
+    { r0: 2.6, r1: 3.5, v0: 43, v1: 55, a0: 0.7, a1: 0.9, p: 0.2 }
   ];
-  function newFlake(fromTop) {
-    var rnd = Math.random(), li = rnd < LAYERS[0].p ? 0 : (rnd < LAYERS[0].p + LAYERS[1].p ? 1 : 2), Ly = LAYERS[li];
+  var flakes = [], scale = 1;
+  function newFlake(anywhere) {
+    var rn = Math.random(), li = rn < LAYERS[0].p ? 0 : (rn < LAYERS[0].p + LAYERS[1].p ? 1 : 2), L = LAYERS[li];
+    var r = L.r0 + Math.random() * (L.r1 - L.r0), b = 0;
+    for (var i = 0; i < BUCKETS.length; i++) if (Math.abs(BUCKETS[i] - r) < Math.abs(BUCKETS[b] - r)) b = i;
     return {
-      x: Math.random() * (W + 80) - 40, y: fromTop ? -4 - Math.random() * 30 : Math.random() * H,
-      r: Ly.r0 + Math.random() * (Ly.r1 - Ly.r0), vy: Ly.v0 + Math.random() * (Ly.v1 - Ly.v0),
-      ph: Math.random() * 6.28, sw: 4 + Math.random() * 10, sp: 0.5 + Math.random() * 0.9, li: li, skip: null
+      bx: Math.random() * (W + 60) - 30, y: anywhere ? Math.random() * H : -8 - Math.random() * 40,
+      r: r, b: b, vy: L.v0 + Math.random() * (L.v1 - L.v0), a: L.a0 + Math.random() * (L.a1 - L.a0),
+      ph: Math.random() * 6.28, fq: 1.0 + Math.random() * 1.4, sw: 8 + Math.random() * 12, m: 0.6, x: 0
     };
   }
-
-  /* ---------- which elements are "boxes" that can hold snow ---------- */
-  function insideOverlay(el) { return !!(el.closest && el.closest('.fixed.inset-0, [id$="Modal"], .nbo, #nbMaint, #nbSnow')); }
-  function boxInfo(el) {
-    var c = styleCache.get(el);
-    if (c !== undefined) return c;
-    var cs = getComputedStyle(el), r = parseFloat(cs.borderTopLeftRadius) || 0, a = 0, m = /rgba?\(([^)]+)\)/.exec(cs.backgroundColor);
-    if (m) { var p = m[1].split(','); a = p.length > 3 ? parseFloat(p[3]) : 1; }
-    var hasBg = a > 0.35 || (cs.backgroundImage && cs.backgroundImage !== 'none');
-    var hasEdge = (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none') || (cs.boxShadow && cs.boxShadow !== 'none');
-    c = ((hasBg || hasEdge) && cs.visibility !== 'hidden' && cs.display !== 'inline') ? { r: Math.min(r, 28) } : null;
-    styleCache.set(el, c);
-    return c;
-  }
-  function scan() {
-    var out = [], els = d.querySelectorAll('div,section,article,a,li,header,nav,aside,form,label');
-    for (var i = 0; i < els.length; i++) {
-      var el = els[i], rc = el.getBoundingClientRect();
-      if (rc.width < 90 || rc.height < 40 || rc.top < 8 || rc.top > H - 8) continue;
-      if (rc.width > W * 1.02 && rc.height > H * 0.9) continue;
-      var info = boxInfo(el);
-      if (!info || insideOverlay(el)) continue;
-      var op = 1; try { op = parseFloat(getComputedStyle(el).opacity); } catch (e) { }
-      if (op < 0.4) continue;
-      var ins = Math.max(info.r, 6), n = Math.max(2, Math.floor((rc.width - ins * 2) / COL)), pr = piles.get(el);
-      if (!pr || pr.h.length !== n) { pr = { h: new Float32Array(n) }; piles.set(el, pr); }
-      out.push({ el: el, l: rc.left + ins, r: rc.right - ins, top: rc.top, ins: ins, pile: pr, kids: false, maxh: 6 });
-    }
-    for (var a = 0; a < out.length; a++) {            /* boxes that hold other boxes let some flakes through */
-      for (var b = 0; b < out.length; b++) {
-        if (a !== b && out[b].top > out[a].top + 10 && out[b].l >= out[a].l - 2 && out[b].r <= out[a].r + 2 && out[a].el.contains(out[b].el)) { out[a].kids = true; break; }
-      }
-    }
-    ledges = out;
-  }
-  function refreshRects() {
-    for (var i = 0; i < ledges.length; i++) {
-      var L = ledges[i], rc = L.el.getBoundingClientRect();
-      L.l = rc.left + L.ins; L.r = rc.right - L.ins; L.top = rc.top;
-    }
-  }
-  function modalOpen() {
-    var m = d.querySelector('.fixed.inset-0.z-50:not(.hidden)');
-    return !!m && getComputedStyle(m).visibility !== 'hidden';
+  function maxFlakes() {
+    var n = W < 768 ? 40 : 80, hc = navigator.hardwareConcurrency;
+    if (hc && hc <= 4) n = Math.min(n, 25);
+    if (isLite()) n = Math.min(n, 20);
+    return Math.max(10, Math.round(n * scale));
   }
 
-  /* ---------- piles ---------- */
-  function addSnow(L, x) {
-    var h = L.pile.h, n = h.length, c = Math.floor((x - L.l) / COL), mh = L.maxh, gr = L.ground;
-    if (c < 0 || c >= n) return false;
-    if (h[c] >= mh) {
-      var best = -1, bh = h[c];
-      for (var k = -4; k <= 4; k++) { var j = c + k; if (j >= 0 && j < n && h[j] < bh - 0.4) { bh = h[j]; best = j; } }
-      if (best < 0) return true;
-      c = best;
-    }
-    var R = gr ? 9 : 5, amt = gr ? 8 : 6.5, sg = gr ? 30 : 9;
-    for (var k2 = -R; k2 <= R; k2++) {
-      var j2 = c + k2; if (j2 < 0 || j2 >= n) continue;
-      h[j2] = Math.min(mh, h[j2] + amt * Math.exp(-(k2 * k2) / sg));
-    }
-    return true;
-  }
-  function settle(L) {
-    var h = L.pile.h, n = h.length, rate = L.ground ? 0.1 : 0.06;
-    for (var z = 1; z < n - 1; z++) {
-      var m = (h[z - 1] + h[z + 1]) / 2;
-      if (h[z] > m + 0.6) { var mv = (h[z] - m) * rate; h[z] -= mv; h[z - 1] += mv / 2; h[z + 1] += mv / 2; }
-    }
-  }
-  function wipe(x, y) {
-    var R = 42, all = ledges.concat([ground]);
-    for (var i = 0; i < all.length; i++) {
-      var L = all[i];
-      if (Math.abs(y - L.top) > R + 14 + (L.ground ? 30 : 0) || x < L.l - R || x > L.r + R) continue;
-      var h = L.pile.h, n = h.length;
-      for (var c = 0; c < n; c++) {
-        if (h[c] <= 0) continue;
-        var px = L.l + c * COL + COL / 2, dx = px - x, dy = (L.top - h[c] / 2) - y, dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < R) {
-          if (h[c] > 0.6 && bursts.length < 70 && Math.random() < 0.16) {
-            bursts.push({ x: px, y: L.top - h[c], vx: (dx / (dist + 1)) * 60 + (Math.random() - 0.5) * 50, vy: -30 - Math.random() * 60, life: 1, r: 0.8 + Math.random() * 1.4 });
-          }
-          h[c] = Math.max(0, h[c] - (5 * (1 - dist / R) + 0.7));
-        }
-      }
-    }
-  }
-  function onMove(e) {
-    var t = e.touches && e.touches[0] ? e.touches[0] : e;
-    mx = t.clientX; my = t.clientY; moved = true;
+  /* ---------- the page elements we care about (looked up on load / resize / route change, never by a timer) ---------- */
+  var heroEl = null, headEl = null, navEl = null, denseEls = [], heroRad = 20;
+  var DENSE_IDS = ['homeTrendingSection', 'homeLatestSection', 'homeResults', 'notesGrid', 'booksGrid', 'pyqGrid'];
+  function resolve() {
+    heroEl = d.getElementById('heroSlider'); headEl = d.getElementById('nbHeader'); navEl = d.getElementById('nbBottomNav');
+    denseEls = [];
+    for (var i = 0; i < DENSE_IDS.length; i++) { var e = d.getElementById(DENSE_IDS[i]); if (e) denseEls.push(e); }
+    heroRad = 20;
+    if (heroEl) { try { heroRad = Math.min(30, parseFloat(getComputedStyle(heroEl).borderTopLeftRadius) || 20); } catch (e) { } }
   }
 
-  function drawPile(L) {
-    var h = L.pile.h, n = h.length, any = false, i;
-    for (i = 0; i < n; i++) if (h[i] > 0.2) { any = true; break; }
-    if (!any) return;
-    if (!L.ground && (L.top < -20 || L.top > H + 2)) return;
-    settle(L);
-    var pts = [], prev = 0, base = L.top + (L.ground ? 2 : 1);
-    for (var c = 0; c < n; c++) {
-      var v = (h[c] * 2 + (c > 0 ? h[c - 1] : 0) + (c < n - 1 ? h[c + 1] : 0)) / 4;
-      pts.push(L.l + c * COL + COL / 2, L.top - v); prev = v;
+  /* ---------- piles (hero top / under header / ground) ---------- */
+  var STEP = 6, NMAX = 700;
+  function mkProfile(seed) {                         /* smooth, gentle unevenness 0.5 .. 1 */
+    var a = new Float32Array(NMAX), s1 = seed * 1.7, s2 = seed * 3.1, s3 = seed * 5.3;
+    for (var i = 0; i < NMAX; i++) {
+      var v = 0.5 * Math.sin(i * 0.17 + s1) + 0.3 * Math.sin(i * 0.06 + s2) + 0.2 * Math.sin(i * 0.41 + s3);
+      a[i] = Math.max(0.5, Math.min(1, 0.76 + 0.24 * v));
     }
-    cx.beginPath();
-    cx.moveTo(L.l, base);
-    cx.lineTo(L.l, L.top - (L.top - pts[1]) * 0.4);
-    for (var q = 0; q < pts.length; q += 2) cx.lineTo(pts[q], pts[q + 1]);
-    cx.lineTo(L.l + n * COL, L.top - prev * 0.4);
-    cx.lineTo(L.l + n * COL, base);
-    cx.closePath();
-    var top = L.top - L.maxh, g = cx.createLinearGradient(0, top, 0, base);
-    g.addColorStop(0, '#e9f2ff'); g.addColorStop(0.5, '#bcd7f7'); g.addColorStop(1, '#8fb9ee');
-    cx.fillStyle = g; cx.fill();
-    cx.beginPath();
-    for (var q2 = 0; q2 < pts.length; q2 += 2) { if (q2) cx.lineTo(pts[q2], pts[q2 + 1]); else cx.moveTo(pts[q2], pts[q2 + 1]); }
-    cx.lineWidth = 1.2; cx.strokeStyle = 'rgba(255,255,255,.9)'; cx.stroke();
+    return a;
+  }
+  function mkWipe() { var a = new Float32Array(NMAX); for (var i = 0; i < NMAX; i++) a[i] = 1; return a; }
+  function mkPile(id, type, max, maxS, build, hold, melt, rest, off, seed) {
+    return { id: id, type: type, max: max, maxS: maxS, build: build, hold: hold, melt: melt, rest: rest, off: off,
+      prof: mkProfile(seed), m: mkWipe(), dirty: true, path: null, grad: null, g: null, lastBuild: 0, fill: 0, wiped: false };
+  }
+  piles = [
+    mkPile('hero', 'rise', 9, 7, 30, 150, 90, 10, 0, 1),     /* top of the hero banner */
+    mkPile('head', 'hang', 7, 5, 25, 160, 80, 12, 4, 7),     /* thin lip under the header */
+    mkPile('ground', 'rise', 14, 12, 40, 180, 100, 15, 9, 13) /* bottom of the screen */
+  ];
+  function smooth(x) { x = x < 0 ? 0 : (x > 1 ? 1 : x); return x * x * (3 - 2 * x); }
+  function fillAt(p, t) {                             /* 0 -> 1 slowly, stays, melts slowly, rests, repeats */
+    var cyc = p.build + p.hold + p.melt + p.rest, a = (t + p.off) % cyc;
+    if (a < p.build) return smooth(a / p.build);
+    a -= p.build; if (a < p.hold) return 1;
+    a -= p.hold; if (a < p.melt) return 1 - smooth(a / p.melt);
+    return 0;
+  }
+  function maxOf(p) { return W < 768 ? p.maxS : p.max; }
+
+  /* where is each pile right now (screen coordinates) */
+  var hdrBottom = 0, groundY = 0, heroRect = null, denseRects = [];
+  function readLayout() {
+    var rc;
+    hdrBottom = 0;
+    if (headEl) { rc = headEl.getBoundingClientRect(); if (rc.height > 0 && rc.bottom > 0 && rc.bottom < 220) hdrBottom = rc.bottom; }
+    groundY = H;
+    if (navEl) { rc = navEl.getBoundingClientRect(); if (rc.height > 0 && rc.top > H * 0.5 && rc.top < H) groundY = rc.top; }   /* sit above a bottom bar, never on it */
+    heroRect = null;
+    if (heroEl) { rc = heroEl.getBoundingClientRect(); if (rc.width > 200 && rc.height > 60 && rc.top < H - 20 && rc.bottom > hdrBottom + 20) heroRect = rc; }
+    denseRects.length = 0;
+    for (var i = 0; i < denseEls.length; i++) { rc = denseEls[i].getBoundingClientRect(); if (rc.width > 50 && rc.height > 30 && rc.bottom > 0 && rc.top < H) denseRects.push(rc); }
+    piles[0].g = (heroRect && heroRect.top >= hdrBottom - 1) ? { x0: heroRect.left + heroRad, x1: heroRect.right - heroRad, y: heroRect.top, taper: 32 } : null;
+    piles[1].g = hdrBottom > 20 ? { x0: 0, x1: W, y: hdrBottom, taper: 0 } : null;
+    piles[2].g = { x0: 0, x1: W, y: groundY, taper: 0 };
+  }
+
+  function buildPath(p, f) {
+    var g = p.g, wd = g.x1 - g.x0, n = Math.max(2, Math.ceil(wd / STEP) + 1), hx = [], hy = [], mx = maxOf(p), i;
+    if (wd < 30) return null;
+    for (i = 0; i < n; i++) {
+      var px = Math.min(i * STEP, wd), h = mx * f * p.prof[i % NMAX] * p.m[i % NMAX];
+      if (g.taper) h *= smooth(Math.min(px, wd - px) / g.taper);          /* round the two ends so card corners are never cut */
+      hx.push(px); hy.push(h);
+    }
+    var path = new Path2D(), sg = p.type === 'rise' ? -1 : 1, mid;
+    if (p.type === 'rise') {
+      path.moveTo(0, 1); path.lineTo(0, sg * hy[0]);
+      for (i = 1; i < n; i++) { mid = (hx[i - 1] + hx[i]) / 2; path.quadraticCurveTo(hx[i - 1], sg * hy[i - 1], mid, sg * (hy[i - 1] + hy[i]) / 2); }
+      path.lineTo(hx[n - 1], sg * hy[n - 1]); path.lineTo(wd, 1); path.closePath();
+    } else {                                                                /* hanging lip under the header: flat top, soft bottom edge */
+      path.moveTo(0, -1); path.lineTo(wd, -1); path.lineTo(wd, hy[n - 1]);
+      for (i = n - 2; i >= 0; i--) { mid = (hx[i + 1] + hx[i]) / 2; path.quadraticCurveTo(hx[i + 1], hy[i + 1], mid, (hy[i + 1] + hy[i]) / 2); }
+      path.lineTo(0, hy[0]); path.closePath();
+    }
+    return path;
+  }
+  function gradFor(p) {                                                     /* made once, reused every frame */
+    var mx = maxOf(p), gr = p.type === 'rise' ? cx.createLinearGradient(0, -mx, 0, 1) : cx.createLinearGradient(0, -1, 0, mx);
+    gr.addColorStop(0, 'rgba(250,252,255,0.74)'); gr.addColorStop(1, 'rgba(214,230,250,0.55)');
+    return gr;
+  }
+  function drawPile(p, now, fillV) {
+    if (!p.g || fillV < 0.02) return;
+    if ((p.dirty || Math.abs(fillV - p.fill) > 0.012) && (p.dirty || now - p.lastBuild > 180)) {   /* rebuild the shape only ~5x a second */
+      p.path = buildPath(p, fillV); p.fill = fillV; p.dirty = false; p.lastBuild = now;
+      if (!p.grad) p.grad = gradFor(p);
+    }
+    if (!p.path) return;
+    cx.save();
+    if (p.id === 'hero') { cx.beginPath(); cx.rect(0, hdrBottom, W, H); cx.clip(); }   /* never draw over the header */
+    cx.translate(p.g.x0, p.g.y);
+    cx.fillStyle = p.grad; cx.fill(p.path);
+    cx.restore();
+  }
+
+  /* wipe a little snow where the pointer moves; it grows back slowly */
+  var px0 = -999, py0 = -999, pmoved = false;
+  function onMove(e) { var t = e.touches && e.touches[0] ? e.touches[0] : e; px0 = t.clientX; py0 = t.clientY; pmoved = true; }
+  function wipeAt(x, y) {
+    for (var k = 0; k < piles.length; k++) {
+      var p = piles[k], g = p.g; if (!g) continue;
+      if (Math.abs(y - g.y) > maxOf(p) + 30 || x < g.x0 - 30 || x > g.x1 + 30) continue;
+      var n = Math.ceil((g.x1 - g.x0) / STEP) + 1;
+      for (var i = 0; i < n; i++) { var xx = g.x0 + i * STEP; if (Math.abs(xx - x) < 34) { p.m[i] = Math.max(0, p.m[i] - 0.3); p.dirty = true; p.wiped = true; } }
+    }
   }
 
   /* ---------- main loop ---------- */
+  var running = false, rafId = 0, last = 0, activeT = 0, slow = 0, wind = 0;
   function frame(t) {
     if (!running) return;
     rafId = requestAnimationFrame(frame);
-    if (d.hidden) { last = t; return; }
     var dt = last ? Math.min((t - last) / 1000, 0.05) : 0.016; last = t;
+    activeT += dt;
+    if (dt > 0.04) { if (++slow > 60) { slow = 0; scale = Math.max(0.4, scale * 0.7); } } else if (slow > 0) slow--;   /* very slow phone: fewer flakes */
 
-    if (dt > 0.034) { slow++; good = 0; } else if (++good > 120) slow = Math.max(0, slow - 1);
-    if (slow > 50) { slow = 0; scale *= 0.55; if (scale < 0.25) { halt(); return; } }
+    readLayout();
+    var lite = isLite(), nF = maxFlakes();
+    while (flakes.length < nF) flakes.push(newFlake(false));
+    if (flakes.length > nF) flakes.length = nF;
+    wind = Math.sin(activeT / 9) * 5;                                   /* slight drift */
 
-    if (t - lastScan > 450) { lastScan = t; scan(); } else refreshRects();
-    var open = modalOpen(), n = count();
-    while (flakes.length < n) flakes.push(newFlake(true));
-    if (flakes.length > n) flakes.length = n;
-    wind = Math.sin(t / 5200) * 9;
-
-    if (moved) {
-      moved = false;
-      if (pmx > -900) {
-        var ddx = mx - pmx, ddy = my - pmy, st = Math.min(8, Math.ceil(Math.sqrt(ddx * ddx + ddy * ddy) / 18));
-        for (var s = 1; s <= st; s++) wipe(pmx + ddx * s / st, pmy + ddy * s / st);
-      } else wipe(mx, my);
-      pmx = mx; pmy = my;
-    }
-
+    if (pmoved) { pmoved = false; wipeAt(px0, py0); }
     cx.clearRect(0, 0, W, H);
-    cx.shadowColor = 'rgba(40,90,170,.45)'; cx.shadowBlur = 4; cx.shadowOffsetY = -1;
-    for (var i = 0; i < ledges.length; i++) drawPile(ledges[i]);
-    drawPile(ground);
-    cx.shadowBlur = 0; cx.shadowOffsetY = 0;
 
-    var gh = ground.pile.h, byLayer = [[], [], []];
-    for (var f = 0; f < flakes.length; f++) {
-      var p = flakes[f], y0 = p.y;
-      p.ph += p.sp * dt;
-      p.y += p.vy * dt;
-      p.x += (Math.sin(p.ph) * p.sw + wind * (0.4 + p.r / 4)) * dt;
-      var landed = false;
-      if (!open) {
-        for (var k = 0; k < ledges.length; k++) {
-          var L = ledges[k];
-          if (L.top >= y0 - 1 && L.top <= p.y + 1 && p.x > L.l && p.x < L.r) {
-            if (p.skip === L.el) continue;
-            if (L.kids && Math.random() < 0.5) { p.skip = L.el; continue; }
-            if (addSnow(L, p.x)) { landed = true; break; }
-          }
+    var heroP = piles[0], heroF = 0;
+    if (!lite) {
+      for (var k = 0; k < piles.length; k++) {
+        var p = piles[k], f = fillAt(p, activeT);
+        if (p.wiped) {                                                   /* wiped snow slowly grows back */
+          var all = true, nn = Math.ceil(W / STEP) + 2;
+          for (var i = 0; i < nn; i++) { if (p.m[i] < 1) { p.m[i] = Math.min(1, p.m[i] + dt * 0.012); all = false; } }
+          p.dirty = true; if (all) p.wiped = false;
         }
+        if (k === 0) heroF = f;
+        drawPile(p, t, f);
       }
-      if (!landed && p.y >= H - 1) {                       /* nothing caught it: it lands on the ground */
-        var gc = Math.floor(p.x / COL), gv = (gc >= 0 && gc < gh.length) ? gh[gc] : 0;
-        if (p.y >= H - gv - 1) { if (p.x > 0 && p.x < W) addSnow(ground, p.x); landed = true; }
-      }
-      if (landed || p.y > H + 10 || p.x < -50 || p.x > W + 50) { flakes[f] = newFlake(true); continue; }
-      byLayer[p.li].push(p);
-    }
-    for (var li = 0; li < 3; li++) {
-      var arr = byLayer[li]; if (!arr.length) continue;
-      cx.beginPath();
-      for (var a = 0; a < arr.length; a++) { cx.moveTo(arr[a].x + arr[a].r + 0.9, arr[a].y); cx.arc(arr[a].x, arr[a].y, arr[a].r + 0.9, 0, 6.2832); }
-      cx.fillStyle = 'rgba(255,255,255,0.55)'; cx.fill();                                   /* soft white rim: shows on dark/colored areas */
-      cx.beginPath();
-      for (var b = 0; b < arr.length; b++) { cx.moveTo(arr[b].x + arr[b].r, arr[b].y); cx.arc(arr[b].x, arr[b].y, arr[b].r, 0, 6.2832); }
-      cx.fillStyle = 'rgba(86,140,226,' + LAYERS[li].a + ')'; cx.fill();                    /* blue core: shows on white */
     }
 
-    for (var u = bursts.length - 1; u >= 0; u--) {
-      var q2 = bursts[u];
-      q2.life -= dt * 1.6; if (q2.life <= 0) { bursts.splice(u, 1); continue; }
-      q2.vy += 220 * dt; q2.x += q2.vx * dt; q2.y += q2.vy * dt;
-      cx.globalAlpha = q2.life; cx.fillStyle = '#fff';
-      cx.beginPath(); cx.arc(q2.x, q2.y, q2.r, 0, 6.2832); cx.fill();
+    for (var j = 0; j < flakes.length; j++) {
+      var s = flakes[j], y0 = s.y;
+      s.y += s.vy * dt;
+      s.bx += wind * (0.4 + s.r / 4) * dt;
+      s.ph += s.fq * dt;
+      s.x = s.bx + Math.sin(s.ph) * s.sw;
+      var gone = s.y > H + 6 || s.bx < -60 || s.bx > W + 60;
+      if (!gone && !lite) {
+        if (s.y >= groundY - 1 && piles[2].g) gone = true;               /* lands on the ground */
+        else if (heroF > 0.08 && heroP.g && y0 < heroP.g.y && s.y >= heroP.g.y && s.x > heroP.g.x0 && s.x < heroP.g.x1 && Math.random() < 0.2) gone = true;   /* some land on the hero */
+      }
+      if (gone) { flakes[j] = newFlake(false); continue; }
+      /* strongest over the hero, faint over reading areas */
+      var tgt = 0.6, X = s.x, Y = s.y;
+      if (heroRect && X > heroRect.left && X < heroRect.right && Y > heroRect.top && Y < heroRect.bottom) tgt = 1;
+      else for (var z = 0; z < denseRects.length; z++) { var dr = denseRects[z]; if (X > dr.left && X < dr.right && Y > dr.top && Y < dr.bottom) { tgt = 0.3; break; } }
+      s.m += (tgt - s.m) * Math.min(1, dt * 5);
+      var sp = sprites[s.b], sz = sp.S * (s.r / sp.r);
+      cx.globalAlpha = s.a * s.m;
+      cx.drawImage(sp.c, X - sz / 2, Y - sz / 2, sz, sz);
     }
     cx.globalAlpha = 1;
   }
 
-  function halt() { running = false; cancelAnimationFrame(rafId); cv.style.display = 'none'; }
-  function run() {
+  /* ---------- start / stop ---------- */
+  var started = false;
+  function startRun() {
     if (running) return;
-    if (!started) {
-      started = true; size();
-      d.body.appendChild(cv);
-      w.addEventListener('resize', function () { size(); lastScan = 0; });
-      w.addEventListener('mousemove', onMove, { passive: true });
-      w.addEventListener('touchstart', function (e) { pmx = -999; onMove(e); }, { passive: true });
-      w.addEventListener('touchmove', onMove, { passive: true });
-      w.addEventListener('touchend', function () { pmx = -999; }, { passive: true });
-      w.addEventListener('mouseleave', function () { pmx = -999; });
-    }
-    if (!flakes.length) for (var i = 0; i < Math.round(count() * 0.6); i++) flakes.push(newFlake(false));
+    if (!started) { started = true; size(); resolve(); d.body.appendChild(cv); }
+    if (!flakes.length) for (var i = 0; i < Math.round(maxFlakes() * 0.7); i++) flakes.push(newFlake(true));
     cv.style.display = 'block'; running = true; last = 0; rafId = requestAnimationFrame(frame);
   }
-  function apply() {
-    var on = want();
-    if (on === running) return;
-    enabled = on;
-    if (!d.body) return;
-    if (on) run(); else halt();
+  function stopRun() { running = false; cancelAnimationFrame(rafId); cv.style.display = 'none'; }
+
+  function typing() {
+    var a = d.activeElement, t = a && a.tagName;
+    return !!a && (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT' || a.isContentEditable === true);
+  }
+  function menuOpen() { return !!d.querySelector('.fixed.inset-0.z-50:not(.hidden), .nbo.open'); }
+  function check() {                                                       /* decides if the animation should run right now */
+    var go = !!d.body && want() && !d.hidden && !typing() && !menuOpen();
+    if (go && !running) startRun(); else if (!go && running) stopRun();
   }
 
-  /* ---------- admin switch (read) ---------- */
-  function load() {
-    return fetch(DB + '/notes_bazar_cfg/snow.json?t=' + Date.now(), { cache: 'no-store' })
+  /* ---------- Settings toggle (button id="togSnow", hint id="togSnowHint") ---------- */
+  function syncUI() {
+    var b = d.getElementById('togSnow'); if (!b) return;
+    b.setAttribute('aria-checked', want() ? 'true' : 'false');
+    var off = adminState === false || blocked();
+    b.disabled = off; b.style.opacity = off ? '.5' : '';
+    var h = d.getElementById('togSnowHint');
+    if (h) h.textContent = adminState === false ? 'Snowfall is paused by the site admin.' : (blocked() ? 'Off because your device asks for less motion or data saving.' : 'Falling snow on the home screen. Your choice is remembered.');
+  }
+  function toggle() {
+    var next = !want();
+    lsSet(USER_KEY, next ? '1' : '0');
+    check(); syncUI();
+    return next;
+  }
+
+  /* ---------- admin kill-switch (read at most every 8 minutes, cached) ---------- */
+  function load(force) {
+    var c = null; try { c = JSON.parse(lsGet(CFG_KEY) || 'null'); } catch (e) { }
+    if (!force && c && Date.now() - c.t < POLL_MS) return Promise.resolve();
+    return fetch(DB + '/notes_bazar_cfg/snow.json')
       .then(function (r) { return r.ok ? r.json() : undefined; })
-      .then(function (v) { if (v === undefined) return; adminState = (v === true || v === false) ? v : null; apply(); })
+      .then(function (v) {
+        if (v === undefined) return;
+        adminState = (v === true || v === false) ? v : null;
+        lsSet(CFG_KEY, JSON.stringify({ v: adminState, t: Date.now() }));
+        check(); syncUI();
+      })
       .catch(function () { });
   }
 
   w.NBSnow = {
-    seasonal: seasonal,
+    seasonal: inSeason,
     state: function () { return adminState; },
-    effective: function () { return adminState === null ? seasonal() : adminState === true; },
-    refresh: load
+    effective: want,
+    refresh: function () { return load(true); },
+    toggle: toggle,
+    sync: syncUI
   };
 
   function boot() {
-    apply();                       /* start at once with the automatic setting ... */
-    load();                        /* ... then follow the admin's switch */
-    setInterval(load, 60000);
-    d.addEventListener('visibilitychange', function () { if (!d.hidden) load(); });
+    resolve(); size(); check(); syncUI(); load(false);
+    setInterval(check, 500);
+    setInterval(function () { load(false); }, POLL_MS);
+    var rt = 0;
+    function later() { clearTimeout(rt); rt = setTimeout(function () { resolve(); if (started) size(); }, 250); }
+    w.addEventListener('resize', later);
+    w.addEventListener('hashchange', later);
+    w.addEventListener('popstate', later);
+    w.addEventListener('load', later);
+    d.addEventListener('click', later, true);                               /* the app changes pages on click */
+    d.addEventListener('visibilitychange', check);
+    d.addEventListener('focusin', check);
+    d.addEventListener('focusout', function () { setTimeout(check, 50); });
+    w.addEventListener('mousemove', onMove, { passive: true });
+    w.addEventListener('touchstart', onMove, { passive: true });
+    w.addEventListener('touchmove', onMove, { passive: true });
   }
   if (d.body) boot(); else d.addEventListener('DOMContentLoaded', boot);
 })();
