@@ -75,17 +75,18 @@
   }
 
   /* ---------- flake sprites (drawn once, then copied with drawImage) ---------- */
-  var BUCKETS = [1, 1.5, 2, 2.5, 3, 3.5], sprites = [];
+  var BUCKETS = [1.4, 1.8, 2.2, 2.7, 3.2, 3.7, 4], sprites = [];
   function makeSprites() {
     sprites = [];
     for (var i = 0; i < BUCKETS.length; i++) {
-      var r = BUCKETS[i] * 1.25, R = r * 2.2, S = Math.ceil(R * 2) + 2, c = d.createElement('canvas');
+      var r = BUCKETS[i], R = r * 2.2, S = Math.ceil(R * 2) + 2, c = d.createElement('canvas');
       c.width = c.height = Math.ceil(S * DPR);
       var g = c.getContext('2d'); g.scale(DPR, DPR);
       var halo = g.createRadialGradient(S / 2, S / 2, r * 0.5, S / 2, S / 2, R);
-      halo.addColorStop(0, 'rgba(120,165,230,0.6)'); halo.addColorStop(1, 'rgba(180,205,240,0)');
+      halo.addColorStop(0, 'rgba(130,175,240,0.6)'); halo.addColorStop(1, 'rgba(180,205,240,0)');
       g.fillStyle = halo; g.beginPath(); g.arc(S / 2, S / 2, R, 0, 6.2832); g.fill();      /* soft icy-blue halo */
-      g.fillStyle = 'rgba(255,255,255,0.85)'; g.beginPath(); g.arc(S / 2, S / 2, r, 0, 6.2832); g.fill();   /* white core */
+      g.fillStyle = 'rgba(255,255,255,0.95)'; g.beginPath(); g.arc(S / 2, S / 2, r, 0, 6.2832); g.fill();
+      g.fillStyle = 'rgba(120,170,240,0.95)'; g.beginPath(); g.arc(S / 2, S / 2, r * 0.68, 0, 6.2832); g.fill();   /* blue core, white rim */   /* white core */
       sprites.push({ c: c, S: S, r: r });
     }
   }
@@ -93,9 +94,9 @@
   /* ---------- flakes ---------- */
   /* three depth layers: small = slow + faint, big = a bit faster + brighter */
   var LAYERS = [
-    { r0: 1.0, r1: 1.7, v0: 25, v1: 32, a0: 0.35, a1: 0.5, p: 0.45 },
-    { r0: 1.7, r1: 2.6, v0: 32, v1: 43, a0: 0.5, a1: 0.7, p: 0.35 },
-    { r0: 2.6, r1: 3.5, v0: 43, v1: 55, a0: 0.7, a1: 0.9, p: 0.2 }
+    { r0: 1.4, r1: 2.2, v0: 38, v1: 52, a0: 0.55, a1: 0.75, p: 0.4 },
+    { r0: 2.2, r1: 3.2, v0: 52, v1: 68, a0: 0.7, a1: 0.9, p: 0.38 },
+    { r0: 3.2, r1: 4.0, v0: 68, v1: 85, a0: 0.85, a1: 1.0, p: 0.22 }
   ];
   var flakes = [], scale = 1;
   function newFlake(anywhere) {
@@ -109,8 +110,8 @@
     };
   }
   function maxFlakes() {
-    var n = W < 768 ? 40 : 80, hc = navigator.hardwareConcurrency;
-    if (hc && hc <= 4) n = Math.min(n, 25);
+    var n = W < 768 ? 95 : 170, hc = navigator.hardwareConcurrency;
+    if (hc && hc <= 4) n = Math.min(n, 65);
     if (isLite()) n = Math.min(n, 20);
     return Math.max(10, Math.round(n * scale));
   }
@@ -144,7 +145,7 @@
   piles = [
     mkPile('hero', 'rise', 9, 7, 30, 150, 90, 10, 0, 1),     /* top of the hero banner */
     mkPile('head', 'hang', 7, 5, 25, 160, 80, 12, 4, 7),     /* thin lip under the header */
-    mkPile('ground', 'rise', 14, 12, 40, 180, 100, 15, 9, 13) /* bottom of the screen */
+    mkPile('ground', 'rise', 12, 9, 40, 180, 100, 15, 9, 13) /* bottom of the screen */
   ];
   function smooth(x) { x = x < 0 ? 0 : (x > 1 ? 1 : x); return x * x * (3 - 2 * x); }
   function fillAt(p, t) {                             /* 0 -> 1 slowly, stays, melts slowly, rests, repeats */
@@ -168,7 +169,7 @@
     if (heroEl) { rc = heroEl.getBoundingClientRect(); if (rc.width > 200 && rc.height > 60 && rc.top < H - 20 && rc.bottom > hdrBottom + 20) heroRect = rc; }
     denseRects.length = 0;
     for (var i = 0; i < denseEls.length; i++) { rc = denseEls[i].getBoundingClientRect(); if (rc.width > 50 && rc.height > 30 && rc.bottom > 0 && rc.top < H) denseRects.push(rc); }
-    piles[0].g = (heroRect && heroRect.top >= hdrBottom - 1) ? { x0: heroRect.left + heroRad, x1: heroRect.right - heroRad, y: heroRect.top, taper: 32 } : null;
+    piles[0].g = null;   /* the hero is now one of the 'surfaces' below */
     piles[1].g = hdrBottom > 20 ? { x0: 0, x1: W, y: hdrBottom, taper: 0 } : null;
     piles[2].g = { x0: 0, x1: W, y: groundY, taper: 0 };
   }
@@ -224,6 +225,92 @@
     }
   }
 
+
+  /* ---------- snow on cards (small heaps that grow where flakes land; scroll shakes some off) ---------- */
+  var CS = 6, surfMap = (typeof WeakMap === 'function') ? new WeakMap() : null, surfs = [], grains = [], scanDue = true, lastScan = 0, lastY = 0, CAP = 6;
+  function scanSurfaces() {
+    lastScan = performance.now(); scanDue = false;
+    var list = d.querySelectorAll('#heroSlider, .rounded-2xl, .rounded-3xl, .qo-card'), out = [], i, el, rc;
+    for (i = 0; i < list.length && out.length < 60; i++) {
+      el = list[i];
+      if (el.closest('.fixed, .nbo, #nbHeader, #nbBottomNav, [role="dialog"], [id$="Modal"], .hidden')) continue;
+      rc = el.getBoundingClientRect();
+      if (rc.width < 140 || rc.height < 50 || rc.top < hdrBottom + 2 || rc.top > groundY - 24 || rc.left < -20 || rc.right > W + 20) continue;
+      out.push({ el: el, top: rc.top, l: rc.left, r: rc.right });
+    }
+    out.sort(function (a, b) { return a.top - b.top; });
+    var pick = [];
+    for (i = 0; i < out.length && pick.length < 20; i++) {              /* skip a card that starts at the same height as one already picked */
+      var o = out[i], dup = false;
+      for (var j = 0; j < pick.length; j++) if (Math.abs(pick[j].top - o.top) < 6 && o.l < pick[j].r && o.r > pick[j].l) { dup = true; break; }
+      if (!dup) pick.push(o);
+    }
+    surfs = [];
+    for (i = 0; i < pick.length; i++) {
+      var e = pick[i].el, sf = surfMap && surfMap.get(e);
+      if (!sf) { sf = { cols: new Float32Array(120), rad: 14 }; if (surfMap) surfMap.set(e, sf); try { sf.rad = Math.min(28, parseFloat(getComputedStyle(e).borderTopLeftRadius) || 14); } catch (x) { } }
+      sf.el = e; surfs.push(sf);
+    }
+  }
+  function surfRects() {                                               /* current screen position of every surface (cheap, <= 14 reads) */
+    for (var i = 0; i < surfs.length; i++) {
+      var sf = surfs[i], rc = sf.el.getBoundingClientRect();
+      sf.t = rc.top; sf.x = rc.left + sf.rad; sf.w = Math.max(0, rc.width - sf.rad * 2);
+      sf.n = Math.min(120, Math.floor(sf.w / CS)); sf.ok = sf.n > 8 && rc.top > hdrBottom && rc.top < groundY - 6;
+    }
+  }
+  function landOn(sf, x) {                                              /* a flake lands: a small round heap grows right there, neighbours share a little */
+    var c = Math.floor((x - sf.x) / CS); if (c < 0 || c >= sf.n) return;
+    var a = sf.cols; a[c] += 3.0;
+    if (c > 0) a[c - 1] += 1.2; if (c < sf.n - 1) a[c + 1] += 1.2;
+    for (var k = Math.max(0, c - 1); k <= Math.min(sf.n - 1, c + 1); k++) {   /* too steep: slide to the lower side */
+      if (a[k] > CAP) { var ex = a[k] - CAP; a[k] = CAP; var lo = (k > 0 && (k >= sf.n - 1 || a[k - 1] <= a[k + 1])) ? k - 1 : k + 1; if (lo >= 0 && lo < sf.n) a[lo] += ex; }
+    }
+  }
+  function shake(dy) {                                                  /* page scrolled: part of the snow falls off, the rest stays */
+    var amt = Math.min(0.6, Math.abs(dy) * 0.012), made = 0;
+    for (var i = 0; i < surfs.length; i++) {
+      var sf = surfs[i]; if (!sf.ok) continue;
+      for (var c = 0; c < sf.n; c++) {
+        var h = sf.cols[c]; if (h < 0.4 || Math.random() > 0.5) continue;
+        var drop = h * amt * (0.4 + Math.random() * 0.6);
+        sf.cols[c] = h - drop;
+        if (made < 8 && drop > 0.5) { made++; grains.push({ x: sf.x + c * CS + CS / 2, y: sf.t - h, vx: (Math.random() - 0.5) * 40, vy: -20 - Math.random() * 30, life: 1 }); }
+      }
+    }
+    if (grains.length > 60) grains.splice(0, grains.length - 60);
+  }
+  function drawSurfs(dt) {
+    var i, c, a, n, p;
+    for (i = 0; i < surfs.length; i++) {
+      var sf = surfs[i]; if (!sf.ok) continue;
+      a = sf.cols; n = sf.n;
+      for (c = 0; c < n; c++) if (a[c] > 0) a[c] = Math.max(0, a[c] - dt * 0.05);       /* very slow melt */
+      for (c = 1; c < n - 1; c++) { var dd = a[c] - a[c - 1]; if (dd > 2.2) { a[c] -= 0.25 * dt * 6; a[c - 1] += 0.25 * dt * 6; } dd = a[c] - a[c + 1]; if (dd > 2.2) { a[c] -= 0.25 * dt * 6; a[c + 1] += 0.25 * dt * 6; } }   /* settle: steep heaps slump a bit */
+      cx.beginPath(); var open = false, any = false;
+      for (c = 0; c < n; c++) {
+        var h = a[c], px = sf.x + c * CS + CS / 2, py = sf.t;
+        if (h < 0.45) { if (open) { cx.lineTo(px - CS / 2, py); cx.closePath(); open = false; } continue; }
+        any = true;
+        if (!open) { cx.moveTo(px - CS / 2, py); open = true; }
+        cx.quadraticCurveTo(px - CS / 4, py - h, px, py - h * 1.05);
+        cx.quadraticCurveTo(px + CS / 4, py - h, px + CS / 2, py - (c < n - 1 && a[c + 1] >= 0.45 ? (h + a[c + 1]) / 2 : 0));
+      }
+      if (open) { cx.lineTo(sf.x + n * CS, sf.t); cx.closePath(); }
+      if (any) { cx.fillStyle = 'rgba(184,210,247,0.95)'; cx.fill(); }
+    }
+    cx.fillStyle = 'rgba(225,238,255,0.9)';                              /* grains that were shaken off */
+    for (i = grains.length - 1; i >= 0; i--) {
+      p = grains[i]; p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * 1.1;
+      if (p.life <= 0 || p.y > H) { grains.splice(i, 1); continue; }
+      cx.globalAlpha = Math.min(1, p.life); cx.beginPath(); cx.arc(p.x, p.y, 1.6, 0, 6.2832); cx.fill();
+    }
+    cx.globalAlpha = 1;
+  }
+  function wipeSurfs(x, y) {
+    for (var i = 0; i < surfs.length; i++) { var sf = surfs[i]; if (!sf.ok || Math.abs(y - sf.t) > 24) continue; for (var c = 0; c < sf.n; c++) if (Math.abs(sf.x + c * CS - x) < 30) sf.cols[c] *= 0.5; }
+  }
+
   /* ---------- main loop ---------- */
   var running = false, rafId = 0, last = 0, activeT = 0, slow = 0, wind = 0;
   function frame(t) {
@@ -239,7 +326,11 @@
     if (flakes.length > nF) flakes.length = nF;
     wind = Math.sin(activeT / 9) * 5;                                   /* slight drift */
 
-    if (pmoved) { pmoved = false; wipeAt(px0, py0); }
+    if (pmoved) { pmoved = false; wipeAt(px0, py0); wipeSurfs(px0, py0); }
+    var sy = w.pageYOffset || de.scrollTop || 0, sdy = sy - lastY; lastY = sy;
+    if (scanDue && t - lastScan > 250) scanSurfaces();
+    surfRects();
+    if (Math.abs(sdy) > 2) shake(sdy);
     cx.clearRect(0, 0, W, H);
 
     var heroP = piles[0], heroF = 0;
@@ -256,6 +347,8 @@
       }
     }
 
+    if (!lite) drawSurfs(dt);
+
     for (var j = 0; j < flakes.length; j++) {
       var s = flakes[j], y0 = s.y;
       s.y += s.vy * dt;
@@ -265,7 +358,10 @@
       var gone = s.y > H + 6 || s.bx < -60 || s.bx > W + 60;
       if (!gone && !lite) {
         if (s.y >= groundY - 1 && piles[2].g) gone = true;               /* lands on the ground */
-        else if (heroF > 0.08 && heroP.g && y0 < heroP.g.y && s.y >= heroP.g.y && s.x > heroP.g.x0 && s.x < heroP.g.x1 && Math.random() < 0.2) gone = true;   /* some land on the hero */
+        else for (var u = 0; u < surfs.length; u++) {                    /* some flakes land on a card top */
+          var sf2 = surfs[u];
+          if (sf2.ok && y0 < sf2.t && s.y >= sf2.t && s.x > sf2.x && s.x < sf2.x + sf2.n * CS && Math.random() < 0.6) { landOn(sf2, s.x); gone = true; break; }
+        }
       }
       if (gone) { flakes[j] = newFlake(false); continue; }
       /* strongest over the hero, faint over reading areas */
@@ -273,7 +369,7 @@
       if (heroRect && X > heroRect.left && X < heroRect.right && Y > heroRect.top && Y < heroRect.bottom) tgt = 1;
       else for (var z = 0; z < denseRects.length; z++) { var dr = denseRects[z]; if (X > dr.left && X < dr.right && Y > dr.top && Y < dr.bottom) { tgt = 0.3; break; } }
       s.m += (tgt - s.m) * Math.min(1, dt * 5);
-      var sp = sprites[s.b], sz = sp.S * (s.r * 1.25 / sp.r);
+      var sp = sprites[s.b], sz = sp.S * (s.r / sp.r);
       cx.globalAlpha = s.a * s.m;
       cx.drawImage(sp.c, X - sz / 2, Y - sz / 2, sz, sz);
     }
@@ -337,7 +433,8 @@
     effective: want,
     refresh: function () { return load(true); },
     toggle: toggle,
-    sync: syncUI
+    sync: syncUI,
+    _dbg: function () { return { n: surfs.length, ok: surfs.filter(function (s) { return s.ok; }).length, mx: surfs.map(function (s) { return Math.max.apply(null, s.cols).toFixed(1) + '@' + Math.round(s.t || 0); }), fl: flakes.length, gy: groundY, hb: hdrBottom }; }
   };
 
   function boot() {
@@ -345,8 +442,9 @@
     setInterval(check, 500);
     setInterval(function () { load(false); }, POLL_MS);
     var rt = 0;
-    function later() { clearTimeout(rt); rt = setTimeout(function () { resolve(); if (started) size(); syncUI(); }, 250); }
+    function later() { scanDue = true; clearTimeout(rt); rt = setTimeout(function () { resolve(); if (started) size(); syncUI(); }, 250); }
     w.addEventListener('resize', later);
+    w.addEventListener('scroll', function () { scanDue = true; }, { passive: true });
     w.addEventListener('hashchange', later);
     w.addEventListener('popstate', later);
     w.addEventListener('load', later);
