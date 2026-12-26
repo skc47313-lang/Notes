@@ -48,16 +48,24 @@
   window.NBMaint = { adminRender: function (el2) {
     el2 = el2 || $('adminPanel-maint'); if (!el2) return;
     el2.innerHTML = '<div class="a-empty"><i class="fa-solid fa-spinner fa-spin"></i>Loading\u2026</div>';
-    load().then(function () {
+    Promise.all([load(), window.NBSnow && window.NBSnow.refresh ? window.NBSnow.refresh() : 0]).then(function () {
       var on = !!st.on;
+      var sOn = !!(window.NBSnow && window.NBSnow.effective()), sAuto = !!(window.NBSnow && window.NBSnow.state() === null);
+      var snowHtml = '<section class="a-card" style="margin-top:14px"><div class="a-row" style="align-items:center;gap:12px;flex-wrap:wrap"><div class="tx" style="flex:1;min-width:200px"><b>Winter snow: ' + (sOn ? '<span style="color:#059669">ON</span>' : '<span style="color:#64748b">OFF</span>') + '</b><span>' + (sOn ? 'Snow is falling for every visitor.' : 'No snow for anyone.') + (sAuto ? ' (Automatic: on in Dec, Jan and Feb. Press the switch to choose yourself.)' : '') + '</span></div>' +
+        '<button type="button" id="nbsSnowSw" role="switch" aria-checked="' + sOn + '" style="width:58px;height:32px;border-radius:999px;border:0;cursor:pointer;position:relative;background:' + (sOn ? '#10b981' : '#cbd5e1') + ';flex:none"><span style="position:absolute;top:4px;left:' + (sOn ? '30px' : '4px') + ';width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)"></span></button></div></section>';
       el2.innerHTML = '<div class="a-head"><h2>Maintenance Mode</h2><p>Turn this on and EVERYONE (visitors, students and you) sees only \u201cWe\u2019ll be back soon!\u201d. The website is fully shut down. To turn it OFF, open your site, add #admin at the end of the site address (example: .../Notes/#admin) and log in.</p></div>' +
         '<section class="a-card"><div class="a-row" style="align-items:center;gap:12px;flex-wrap:wrap"><div class="tx" style="flex:1;min-width:200px"><b>Site is: ' + (on ? '<span style="color:#dc2626">UNDER MAINTENANCE</span>' : '<span style="color:#059669">LIVE</span>') + '</b><span>' + (on ? 'The whole website is shut down for everyone right now.' : 'Everyone can use the site normally.') + '</span></div>' +
-        '<button type="button" id="nbmSw" role="switch" aria-checked="' + on + '" style="width:58px;height:32px;border-radius:999px;border:0;cursor:pointer;position:relative;background:' + (on ? '#ef4444' : '#cbd5e1') + ';flex:none"><span style="position:absolute;top:4px;left:' + (on ? '30px' : '4px') + ';width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)"></span></button></div></section>' ;
+        '<button type="button" id="nbmSw" role="switch" aria-checked="' + on + '" style="width:58px;height:32px;border-radius:999px;border:0;cursor:pointer;position:relative;background:' + (on ? '#ef4444' : '#cbd5e1') + ';flex:none"><span style="position:absolute;top:4px;left:' + (on ? '30px' : '4px') + ';width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)"></span></button></div></section>' + snowHtml;
       function save(next) {
         var A = window.NBA; if (!A || !A.sdk) return Promise.reject(new Error('no sdk'));
         return A.sdk().then ? A.sdk().then(go) : go(A.sdk());
         function go(s) { return s.set(s.ref(s.db, 'notes_bazar_cfg/maintenance'), { on: next, at: Date.now() }); }
       }
+      $('nbsSnowSw').onclick = function () {
+        var next = !sOn, A = window.NBA;
+        if (!A || !A.sdk) { alert('Admin session not ready. Reopen the admin panel and try again.'); return; }
+        Promise.resolve(A.sdk()).then(function (sd) { return sd.set(sd.ref(sd.db, 'notes_bazar_cfg/snow'), next); }).then(function () { return window.NBSnow && window.NBSnow.refresh(); }).then(function () { window.NBMaint.adminRender(el2); }, function () { alert('Could not save. Publish the new Database Rules first, then try again.'); });
+      };
       $('nbmSw').onclick = function () {
         var next = !on; if (!confirm(next ? 'Shut down the whole website for EVERYONE (including you) now?' : 'Open the site for everyone again?')) return;
         Promise.resolve(save(next)).then(function () { window.NBMaint.adminRender(el2); }, function () { alert('Could not save. Publish the new Database Rules first, then try again.'); });
