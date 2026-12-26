@@ -53,7 +53,7 @@
     if (adminState === true) return true;
     return inSeason();
   }
-  function isLite() { return de.classList.contains('lite') || de.classList.contains('no-anim'); }   /* site Lite mode (also the phone default) */
+  function isLite() { return false; }   /* phones default to site Lite mode, but snow has its own on/off switch, so it stays on (weak phones get fewer flakes) */
 
   /* ---------- canvas ---------- */
   var cv = d.createElement('canvas');
@@ -79,11 +79,11 @@
   function makeSprites() {
     sprites = [];
     for (var i = 0; i < BUCKETS.length; i++) {
-      var r = BUCKETS[i], R = r * 2.2, S = Math.ceil(R * 2) + 2, c = d.createElement('canvas');
+      var r = BUCKETS[i] * 1.25, R = r * 2.2, S = Math.ceil(R * 2) + 2, c = d.createElement('canvas');
       c.width = c.height = Math.ceil(S * DPR);
       var g = c.getContext('2d'); g.scale(DPR, DPR);
       var halo = g.createRadialGradient(S / 2, S / 2, r * 0.5, S / 2, S / 2, R);
-      halo.addColorStop(0, 'rgba(180,205,240,0.35)'); halo.addColorStop(1, 'rgba(180,205,240,0)');
+      halo.addColorStop(0, 'rgba(120,165,230,0.6)'); halo.addColorStop(1, 'rgba(180,205,240,0)');
       g.fillStyle = halo; g.beginPath(); g.arc(S / 2, S / 2, R, 0, 6.2832); g.fill();      /* soft icy-blue halo */
       g.fillStyle = 'rgba(255,255,255,0.85)'; g.beginPath(); g.arc(S / 2, S / 2, r, 0, 6.2832); g.fill();   /* white core */
       sprites.push({ c: c, S: S, r: r });
@@ -195,7 +195,7 @@
   }
   function gradFor(p) {                                                     /* made once, reused every frame */
     var mx = maxOf(p), gr = p.type === 'rise' ? cx.createLinearGradient(0, -mx, 0, 1) : cx.createLinearGradient(0, -1, 0, mx);
-    gr.addColorStop(0, 'rgba(244,249,255,0.75)'); gr.addColorStop(1, 'rgba(176,201,236,0.75)');   /* white top, icy-blue base so it shows on white pages too */
+    gr.addColorStop(0, 'rgba(244,249,255,0.75)'); gr.addColorStop(1, 'rgba(150,184,230,0.85)');   /* white top, icy-blue base so it shows on white pages too */
     return gr;
   }
   function drawPile(p, now, fillV) {
@@ -269,11 +269,11 @@
       }
       if (gone) { flakes[j] = newFlake(false); continue; }
       /* strongest over the hero, faint over reading areas */
-      var tgt = 0.6, X = s.x, Y = s.y;
+      var tgt = 0.85, X = s.x, Y = s.y;
       if (heroRect && X > heroRect.left && X < heroRect.right && Y > heroRect.top && Y < heroRect.bottom) tgt = 1;
       else for (var z = 0; z < denseRects.length; z++) { var dr = denseRects[z]; if (X > dr.left && X < dr.right && Y > dr.top && Y < dr.bottom) { tgt = 0.3; break; } }
       s.m += (tgt - s.m) * Math.min(1, dt * 5);
-      var sp = sprites[s.b], sz = sp.S * (s.r / sp.r);
+      var sp = sprites[s.b], sz = sp.S * (s.r * 1.25 / sp.r);
       cx.globalAlpha = s.a * s.m;
       cx.drawImage(sp.c, X - sz / 2, Y - sz / 2, sz, sz);
     }
