@@ -842,6 +842,7 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
                     <div><p class="font-bold text-sm">RGB hover glow</p><p class="text-slate-500 dark:text-slate-400 mt-0.5">Rotating RGB border and colour change on hover</p></div>
                     <button id="togRgb" type="button" role="switch" aria-checked="true" aria-label="RGB hover glow" onclick="toggleSetting('rgb')" class="nb-switch"></button>
                 </div>
+<div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700"><div><p class="font-bold text-sm">Snowfall ❄</p><p id="togSnowHint" class="text-slate-500 dark:text-slate-400 mt-0.5">Falling snow on the home screen.</p></div><button id="togSnow" type="button" role="switch" aria-checked="false" aria-label="Snowfall" onclick="window.NBSnow&&NBSnow.toggle()" class="nb-switch"></button></div>
                 <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
                     <div><p class="font-bold text-sm">Nebula purple theme</p><p class="text-slate-500 dark:text-slate-400 mt-0.5">Deep purple glass look with a floating glass blob (optional)</p></div>
                     <button id="togNebula" type="button" role="switch" aria-checked="false" aria-label="Nebula purple theme" onclick="NBFx.toggle('nebula')" class="nb-switch"></button>
@@ -1532,6 +1533,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
 })();
 </script>
-<script src="snow.js?v=3" defer></script>
+<script src="snow.js?v=5" defer></script>
 </body>
 </html>

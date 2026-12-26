@@ -14,7 +14,7 @@
    - ?snow=0 / ?snow=1 in the address also sets that choice.
    - The admin can switch it off for everybody (Admin > Maintenance tab). Firebase value: notes_bazar_cfg/snow
      (false = off for all, true = on for all even out of season, missing = automatic). Checked at most every 8 minutes.
-   - Off automatically for: prefers-reduced-motion, Data Saver, animation mode "Off".
+   - Off automatically for: prefers-reduced-motion, Data Saver, (Lite mode is allowed but minimal).
    - Lite animation mode: only a few flakes, no piles.
    - Paused while the tab is hidden, a menu / dialog is open, or the user is typing in a field.
 
@@ -43,7 +43,7 @@
   function blocked() {                                    /* the device asks for less motion / less data */
     try { if (w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches) return true; } catch (e) { }
     var c = navigator.connection; if (c && c.saveData) return true;
-    return de.classList.contains('no-anim');
+    return false;
   }
   function want() {
     if (blocked() || adminState === false) return false;
@@ -53,7 +53,7 @@
     if (adminState === true) return true;
     return inSeason();
   }
-  function isLite() { return de.classList.contains('lite'); }
+  function isLite() { return de.classList.contains('lite') || de.classList.contains('no-anim'); }   /* site Lite mode (also the phone default) */
 
   /* ---------- canvas ---------- */
   var cv = d.createElement('canvas');
@@ -195,7 +195,7 @@
   }
   function gradFor(p) {                                                     /* made once, reused every frame */
     var mx = maxOf(p), gr = p.type === 'rise' ? cx.createLinearGradient(0, -mx, 0, 1) : cx.createLinearGradient(0, -1, 0, mx);
-    gr.addColorStop(0, 'rgba(250,252,255,0.74)'); gr.addColorStop(1, 'rgba(214,230,250,0.55)');
+    gr.addColorStop(0, 'rgba(244,249,255,0.75)'); gr.addColorStop(1, 'rgba(176,201,236,0.75)');   /* white top, icy-blue base so it shows on white pages too */
     return gr;
   }
   function drawPile(p, now, fillV) {
@@ -345,7 +345,7 @@
     setInterval(check, 500);
     setInterval(function () { load(false); }, POLL_MS);
     var rt = 0;
-    function later() { clearTimeout(rt); rt = setTimeout(function () { resolve(); if (started) size(); }, 250); }
+    function later() { clearTimeout(rt); rt = setTimeout(function () { resolve(); if (started) size(); syncUI(); }, 250); }
     w.addEventListener('resize', later);
     w.addEventListener('hashchange', later);
     w.addEventListener('popstate', later);
