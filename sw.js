@@ -1,14 +1,36 @@
 /* Notes Bazar service worker – app shell + offline support */
-const VER = 'v137';
-const SHELL = 'nb-shell-' + VER;      // index.html, manifest, icons
-const STATIC = 'nb-static-' + VER;    // font-awesome, firebase sdk, fonts
-const DATA = 'nb-data-' + VER;        // lists + opened files (so they open offline)
+const VER = 'v138';
+const SHELL = 'nb-shell';      // index.html, manifest, icons
+const STATIC = 'nb-static';    // font-awesome, firebase sdk, fonts
+const DATA = 'nb-data';        // lists + opened files (so they open offline)
 const FILE_LIMIT = 25;                // max opened files kept offline
-const SHELL_FILES = ['./', './index.html', './inter.css?v=2', './fa-all.min.css?v=2', './fa-solid-900.woff2', './fa-regular-400.woff2', './fa-brands-400.woff2', './inter-latin-400-normal.woff2', './inter-latin-600-normal.woff2', './inter-latin-700-normal.woff2', './snow.js?v=2', './about.html', './manifest.json', './style.css', './extras.css', './app.js', './extras.js', './security.js', './security-config.js', './community.js', './community.css', './bseb-chapters.js', './admin.css', './admin.js', './maintenance.js', './covers.js', './layouts.css', './layouts.js', './dash2.css', './dash2.js', './planner.css', './planner.js', './drive.js', './sources.js', './contrib-admin.js', './contrib-boot.js', './folders-student.js', './concept.js', './resultcard.js', './classic.css', './contrib-user.js', './yt.js', './privacy.html', './terms.html', './dmca.html', './community-guidelines.html', './fx.js', './fx.css', './motion.js', './motion.css', './fx2.js', './plus.js', './plus.css', './fx2.css', './questions.json', './icon-192.png', './icon-512.png'];
+const SHELL_FILES = ['./', './index.html', './inter.css?v=2', './fa-all.min.css?v=2', './fa-solid-900.woff2', './fa-regular-400.woff2', './fa-brands-400.woff2', './inter-latin-400-normal.woff2', './inter-latin-600-normal.woff2', './inter-latin-500-normal.woff2', './inter-latin-700-normal.woff2', './inter-latin-800-normal.woff2', './snow.js?v=3', './about.html', './manifest.json', './style.css', './extras.css', './app.js', './extras.js', './security.js', './security-config.js', './community.js', './community.css', './bseb-chapters.js', './admin.css', './admin.js', './maintenance.js', './covers.js', './layouts.css', './layouts.js', './dash2.css', './dash2.js', './planner.css', './planner.js', './drive.js', './sources.js', './contrib-admin.js', './contrib-boot.js', './folders-student.js', './concept.js', './resultcard.js', './classic.css', './contrib-user.js', './yt.js', './privacy.html', './terms.html', './dmca.html', './community-guidelines.html', './fx.js', './fx.css', './motion.js', './motion.css', './fx2.js', './plus.js', './plus.css', './fx2.css', './questions.json', './icon-192.png', './icon-512.png'];
 const STATIC_HOSTS = ['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(SHELL).then(c => Promise.allSettled(SHELL_FILES.map(f => c.add(f)))).then(() => self.skipWaiting()));
+  // Save the app shell for offline use. The list of css/js files (with their ?v= numbers) is read from index.html itself,
+  // so a newly deployed version is always complete offline. Cache names do NOT change between versions, so nothing saved is lost on update.
+  e.waitUntil((async () => {
+    const c = await caches.open(SHELL), urls = new Set(SHELL_FILES);
+    try {
+      const r = await fetch('./index.html', { cache: 'reload' });
+      if (r && r.ok) {
+        const html = await r.clone().text();
+        await c.put('./index.html', r);
+        html.replace(/(?:src|href)="([^"]+)"/g, (m, u) => {
+          if (!/^(https?:|data:|#|mailto:|\/\/)/.test(u) && /\.(css|js|woff2|json|png|jpe?g|svg|webp)(\?|$)/.test(u)) urls.add(u.startsWith('./') ? u : './' + u);
+          return m;
+        });
+      }
+    } catch (err) { }
+    await Promise.allSettled([...urls].map(u => c.add(new Request(u, { cache: 'reload' }))));
+    // drop old versioned css/js copies that index.html no longer uses
+    try {
+      const keep = new Set([...urls].map(u => new URL(u, self.registration.scope).href));
+      for (const k of await c.keys()) if (/\.(css|js)$/.test(new URL(k.url).pathname) && k.url.indexOf('v=') > -1 && !keep.has(k.url)) await c.delete(k);
+    } catch (err) { }
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('nb-') && ![SHELL, STATIC, DATA].includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -54,7 +76,7 @@ self.addEventListener('fetch', e => {
   if (url.origin === location.origin && /\.(css|js)$/.test(url.pathname) && !url.pathname.endsWith('/sw.js') && url.search.indexOf('v=') > -1) {
     e.respondWith((async () => {
       const cache = await caches.open(SHELL);
-      const hit = await cache.match(req.url);
+      const hit = await cache.match(req.url) || await cache.match(req.url, { ignoreSearch: true });
       const net = fetch(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' })).then(res => { if (res && res.ok) cache.put(req.url, res.clone()); return res; }).catch(() => null);
       e.waitUntil(net);
       return hit || (await net) || Response.error();

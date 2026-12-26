@@ -51,14 +51,14 @@
       for (var i = 0; i < n; i++) nh[i] = old[Math.min(old.length - 1, Math.floor(i * old.length / n))] || 0;
       ground.pile.h = nh;
     }
-    ground.l = 0; ground.r = W; ground.top = H; ground.maxh = W < 700 ? 22 : 32;
+    ground.l = 0; ground.r = W; ground.top = H; ground.maxh = W < 700 ? 9 : 12;
   }
   function count() { return Math.round(Math.min(260, Math.max(70, W * H / 5200)) * scale); }
 
   var LAYERS = [
-    { r0: 0.8, r1: 1.4, v0: 24, v1: 38, a: 0.55, p: 0.5 },
-    { r0: 1.4, r1: 2.1, v0: 40, v1: 58, a: 0.8, p: 0.35 },
-    { r0: 2.1, r1: 3.0, v0: 60, v1: 84, a: 0.95, p: 0.15 }
+    { r0: 1.0, r1: 1.6, v0: 24, v1: 38, a: 0.7, p: 0.5 },
+    { r0: 1.6, r1: 2.4, v0: 40, v1: 58, a: 0.88, p: 0.35 },
+    { r0: 2.4, r1: 3.3, v0: 60, v1: 84, a: 1, p: 0.15 }
   ];
   function newFlake(fromTop) {
     var rnd = Math.random(), li = rnd < LAYERS[0].p ? 0 : (rnd < LAYERS[0].p + LAYERS[1].p ? 1 : 2), Ly = LAYERS[li];
@@ -94,7 +94,7 @@
       if (op < 0.4) continue;
       var ins = Math.max(info.r, 6), n = Math.max(2, Math.floor((rc.width - ins * 2) / COL)), pr = piles.get(el);
       if (!pr || pr.h.length !== n) { pr = { h: new Float32Array(n) }; piles.set(el, pr); }
-      out.push({ el: el, l: rc.left + ins, r: rc.right - ins, top: rc.top, ins: ins, pile: pr, kids: false, maxh: 7 });
+      out.push({ el: el, l: rc.left + ins, r: rc.right - ins, top: rc.top, ins: ins, pile: pr, kids: false, maxh: 6 });
     }
     for (var a = 0; a < out.length; a++) {            /* boxes that hold other boxes let some flakes through */
       for (var b = 0; b < out.length; b++) {
@@ -180,8 +180,11 @@
     cx.lineTo(L.l + n * COL, base);
     cx.closePath();
     var top = L.top - L.maxh, g = cx.createLinearGradient(0, top, 0, base);
-    g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, '#f4f8fd'); g.addColorStop(1, '#d3e1f2');
+    g.addColorStop(0, '#e9f2ff'); g.addColorStop(0.5, '#bcd7f7'); g.addColorStop(1, '#8fb9ee');
     cx.fillStyle = g; cx.fill();
+    cx.beginPath();
+    for (var q2 = 0; q2 < pts.length; q2 += 2) { if (q2) cx.lineTo(pts[q2], pts[q2 + 1]); else cx.moveTo(pts[q2], pts[q2 + 1]); }
+    cx.lineWidth = 1.2; cx.strokeStyle = 'rgba(255,255,255,.9)'; cx.stroke();
   }
 
   /* ---------- main loop ---------- */
@@ -210,7 +213,7 @@
     }
 
     cx.clearRect(0, 0, W, H);
-    cx.shadowColor = 'rgba(50,80,130,.28)'; cx.shadowBlur = 3; cx.shadowOffsetY = -1;
+    cx.shadowColor = 'rgba(40,90,170,.45)'; cx.shadowBlur = 4; cx.shadowOffsetY = -1;
     for (var i = 0; i < ledges.length; i++) drawPile(ledges[i]);
     drawPile(ground);
     cx.shadowBlur = 0; cx.shadowOffsetY = 0;
@@ -242,11 +245,11 @@
     for (var li = 0; li < 3; li++) {
       var arr = byLayer[li]; if (!arr.length) continue;
       cx.beginPath();
-      for (var a = 0; a < arr.length; a++) { cx.moveTo(arr[a].x + arr[a].r + 0.5, arr[a].y); cx.arc(arr[a].x, arr[a].y, arr[a].r + 0.5, 0, 6.2832); }
-      cx.fillStyle = 'rgba(55,85,135,' + (li === 0 ? 0 : 0.06) + ')'; cx.fill();           /* faint halo so flakes show on white */
+      for (var a = 0; a < arr.length; a++) { cx.moveTo(arr[a].x + arr[a].r + 0.9, arr[a].y); cx.arc(arr[a].x, arr[a].y, arr[a].r + 0.9, 0, 6.2832); }
+      cx.fillStyle = 'rgba(255,255,255,0.55)'; cx.fill();                                   /* soft white rim: shows on dark/colored areas */
       cx.beginPath();
       for (var b = 0; b < arr.length; b++) { cx.moveTo(arr[b].x + arr[b].r, arr[b].y); cx.arc(arr[b].x, arr[b].y, arr[b].r, 0, 6.2832); }
-      cx.fillStyle = 'rgba(255,255,255,' + LAYERS[li].a + ')'; cx.fill();
+      cx.fillStyle = 'rgba(86,140,226,' + LAYERS[li].a + ')'; cx.fill();                    /* blue core: shows on white */
     }
 
     for (var u = bursts.length - 1; u >= 0; u--) {
