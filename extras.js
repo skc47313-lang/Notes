@@ -145,7 +145,7 @@ startxref
     var sys=kind==='exp'?'You are a friendly teacher for Indian school students. Explain the given topic or line in simple language (Hindi-English mix is fine) in at most 8 short lines, with one easy example. Do not invent facts.':'You are a friendly teacher for Indian school students. The given text is a question. Give the correct answer with a short step-by-step explanation in simple language (Hindi-English mix is fine). If it is MCQ, say the correct option first. Do not invent facts; if unsure say so.';
     try{
       var r=await window.nbCallAi([{role:'system',content:sys+' Context: the student is reading "'+title+'" ('+meta+').'},{role:'user',content:txt.slice(0,600)}],{timeout:45000,temperature:.4,src:{q:txt.slice(0,200)}});
-      out.textContent=String(r||'').replace(/```/g,'').trim()||'No answer. Try again.';
+      var ans=String(r||'').replace(/```/g,'').replace(/\*\*/g,'').trim();out.textContent=ans||'No answer. Try again.';if(ans&&window.nbAiLog)window.nbAiLog('\uD83D\uDCD6 '+(kind==='exp'?'Explain':'Answer')+' ('+title.slice(0,60)+'): '+txt,ans);
     }catch(e){out.textContent='AI could not be reached. Check internet and try again.'}
   }
   /* hold-select inside the page: small chip opens the helper with the selected text */
@@ -161,6 +161,6 @@ startxref
     },500);
   });
   function tick(){var m=document.getElementById('previewModal');if(m&&!m.classList.contains('hidden')){build();paint()}}
-  setInterval(function(){var id=pid();if(id!==cur){cur=id;tick()}},700);
+  function wipe(){if(!bar)return;var o=bar.querySelector('.nbrd-out'),t=bar.querySelector('.nbrd-t');if(o){o.hidden=true;o.textContent=''}if(t)t.value='';var b=bar.querySelector('.nbrd-b');if(b)b.hidden=true}setInterval(function(){var m=document.getElementById('previewModal'),vis=m&&!m.classList.contains('hidden');if(!vis){if(cur){cur='';wipe()}return}var id=pid();if(id!==cur){if(cur)wipe();cur=id;tick()}},700);
   document.addEventListener('click',function(){setTimeout(tick,120)},true);
 })();
