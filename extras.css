@@ -161,3 +161,45 @@ html.dark #nbAuth .nba-tabs{background:#0f172a;border-color:#1e293b}
 /* v61 phone performance: stop decorative infinite animations and heavy blur on small screens */
 @media(max-width:768px){.watermark-book{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.watermark-book{animation:none!important}}
+
+/* Revision Bag + flashcards */
+.nbrv{background:var(--nb-surface,#fff);border:1px solid var(--nb-border,#e2e8f0);border-radius:18px;padding:14px;margin:0 0 20px;box-shadow:0 2px 10px rgba(15,23,42,.06)}
+.nbrv[hidden]{display:none}
+.nbrv-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;color:var(--nb-text,#0f172a)}
+.nbrv-h b{font-size:16px}.nbrv-h small{color:var(--nb-muted,#64748b);font-weight:600}
+.nbrv-t{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:9px 12px;margin:0 0 6px;border-radius:12px;border:1px solid var(--nb-border,#e2e8f0);background:var(--nb-surface-2,#f8fafc);color:var(--nb-text,#0f172a);cursor:pointer}
+.nbrv-t span{display:block;min-width:0}.nbrv-t b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nbrv-t small{color:var(--nb-muted,#64748b);font-size:11.5px}
+.nbrv-t em{font-style:normal;flex:none;font-weight:800;font-size:12px;color:#b91c1c;background:#fee2e2;border-radius:10px;padding:2px 9px}
+.nbrv-go{width:100%;min-height:44px;border:0;border-radius:12px;background:#4f46e5;color:#fff;font-weight:800;cursor:pointer;margin-top:2px}
+.nbrb-top{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}.nbrb-alt{background:#16a34a!important}
+.nbrb-r{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 11px;margin:0 0 7px;border:1px solid var(--nb-border,#e2e8f0);border-radius:12px;background:var(--nb-surface-2,#f8fafc);color:var(--nb-text,#0f172a)}
+.nbrb-r small{display:block;color:var(--nb-muted,#64748b)}
+.nbrb-bt{display:flex;gap:6px}.nbrb-bt button{min-height:34px;padding:0 11px;border-radius:9px;border:1px solid #c7d2fe;background:var(--nb-surface,#fff);color:#4338ca;font-weight:700;font-size:12px;cursor:pointer}
+.nbrc{border:1.5px solid var(--nb-border,#e2e8f0);border-radius:16px;padding:16px;margin:8px 0 12px;background:var(--nb-surface,#fff);color:var(--nb-text,#0f172a);min-height:200px}
+.nbrc-q{font-weight:700;font-size:15px;line-height:1.55;margin-bottom:12px}.nbrc-h{margin-bottom:4px}
+.nbrc-opt span{display:block;padding:6px 10px;margin:0 0 6px;border-radius:8px;background:var(--nb-surface-2,#f8fafc);border:1px solid var(--nb-border,#e2e8f0);font-size:13px}
+.nbrc-a{padding:10px 12px;border-left:4px solid #10b981;border-radius:0 10px 10px 0;background:rgba(16,185,129,.12);font-size:13.5px;line-height:1.55}
+.nbrc-a b{display:block;color:#059669;margin-bottom:4px}
+.nbrc-bt{display:flex;gap:8px}.nbrc-bt button{flex:1;min-height:46px;border-radius:12px;border:1.5px solid #c7d2fe;background:var(--nb-surface,#fff);color:#4338ca;font-weight:800;cursor:pointer}.nbrc-bt .pri{background:#4f46e5;border-color:#4f46e5;color:#fff}
+
+/* My Downloads list is not shown on the home page (it is still in Quick Options and the menu) */
+#homeDlSection{display:none!important}
+
+.nba-lnk{background:none;border:0;color:#6366f1;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;font:inherit;font-weight:700}
+
+.nbrd{margin:10px 0;border:1px solid #e2e8f0;border-radius:16px;background:#fff;overflow:hidden}
+.nbrd-h{width:100%;text-align:left;padding:10px 14px;font-weight:700;font-size:13px;background:#eef2ff;color:#4338ca;border:0}
+.nbrd-b{padding:10px 12px;display:grid;gap:8px}
+.nbrd-mute{color:#64748b;font-size:11px}
+.nbrd-t{width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:8px 10px;font-size:13px;background:#fff;color:#0f172a}
+.nbrd-r{display:flex;gap:6px;flex-wrap:wrap}
+.nbrd-r button{padding:7px 11px;border-radius:10px;font-size:12px;font-weight:700;background:#f1f5f9;color:#334155;border:0}
+.nbrd-r button.p{background:#6366f1;color:#fff}
+.nbrd-out{white-space:pre-wrap;font-size:13px;line-height:1.55;background:#f8fafc;border-radius:12px;padding:10px;color:#0f172a}
+.nbrd-hl{display:flex;gap:6px;align-items:flex-start;background:#fef9c3;color:#422006;border-radius:10px;padding:6px 8px;font-size:12px;margin-top:4px}
+.nbrd-hl span{flex:1;cursor:pointer}.nbrd-hl button{border:0;background:none;font-size:16px;line-height:1;color:#92400e}
+.nbrd-chip{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:99999;background:#6366f1;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:700;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.nbrd-chip[hidden]{display:none}
+html.dark .nbrd,.dark .nbrd{background:#1e293b;border-color:#334155}
+.dark .nbrd-h{background:#312e81;color:#c7d2fe}.dark .nbrd-t{background:#0f172a;color:#e2e8f0;border-color:#475569}
+.dark .nbrd-out{background:#0f172a;color:#e2e8f0}.dark .nbrd-r button{background:#334155;color:#e2e8f0}.dark .nbrd-r button.p{background:#6366f1;color:#fff}
