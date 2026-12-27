@@ -83,6 +83,12 @@
 .nbq-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
 .nbq-acts button{min-height:46px;border-radius:12px;border:1.5px solid #bfdbfe;background:#fff;font-weight:700;font-size:13px;cursor:pointer;color:#1d4ed8}
 .nbq-acts .pri{background:#0b2a6b;border-color:#0b2a6b;color:#fff}
+.nbq-acts .rv{grid-column:1/-1;background:#16a34a;border-color:#16a34a;color:#fff}
+.nbq-rvbox{border:1.5px solid #bbf7d0;background:#f0fdf4;border-radius:14px;padding:12px;margin-bottom:12px}
+.nbq-rvbox[hidden]{display:none}
+.nbq-rvbox small{display:block;color:#475569;margin:2px 0 8px}
+.nbq-rvbox textarea{width:100%;border:1px solid #bbf7d0;border-radius:10px;padding:10px;font-size:12.5px;line-height:1.45;background:#fff;color:#0f172a;resize:vertical;min-height:180px;font-family:inherit}
+.nbq-rvb{margin-top:8px}.nbq-rvb button{min-height:44px;border-radius:12px;padding:0 18px;font-weight:700;cursor:pointer}
 @media (max-width:820px){
  .nbq-wrap{grid-template-columns:1fr}
  .nbq-sum{grid-template-columns:1fr 1fr}.nbq-ring{grid-column:1/-1}

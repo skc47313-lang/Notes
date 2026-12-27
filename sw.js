@@ -1,5 +1,5 @@
 /* Notes Bazar service worker – app shell + offline support */
-const VER = 'v140';
+const VER = 'v141';
 const SHELL = 'nb-shell';      // index.html, manifest, icons
 const STATIC = 'nb-static';    // font-awesome, firebase sdk, fonts
 const DATA = 'nb-data';        // lists + opened files (so they open offline)
