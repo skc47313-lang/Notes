@@ -344,12 +344,14 @@
                 ? "This video has no captions. Paste the transcript below, or try another video."
                 : s && s.code === "social"
                   ? "This site does not share video text. Copy the caption or the text and paste it below."
-                  : (s && s.message) || "Something went wrong.";
+                  : /youtube said|403|blocked|forbidden|HTTP \d+/i.test((s && s.message) || "") || (s && s.code === "blocked")
+                    ? "YouTube is not letting our server read this video right now. Please paste the transcript below (video: tap \u22EF More \u2192 Show transcript \u2192 copy), or try another video."
+                    : (s && s.message) || "Something went wrong.";
         (u(c, !0),
           s &&
-            /^(noapi|nocaptions|net|social|blocked|empty|media|unsupported|short|unavailable|toobig)$/.test(
+            (/^(noapi|nocaptions|net|social|blocked|empty|media|unsupported|short|unavailable|toobig)$/.test(
               s.code,
-            ) &&
+            ) || /youtube said|403|forbidden/i.test(s.message || "")) &&
             (t("ytMan").open = !0));
       }
       b = !1;
