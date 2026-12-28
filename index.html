@@ -1961,5 +1961,26 @@ div:has(>#notesSearchInput) select,div:has(>#booksSearchInput) select,div:has(>#
 #aiModal .bz-tool{background:#f1f4e6!important;border-radius:50%!important;color:#1c2420!important}
 @media(min-width:900px){#aiModal .bz-drawer{position:relative!important;transform:none!important;visibility:visible!important;opacity:1!important;width:260px!important;flex:0 0 260px!important}#aiModal .bz-scrim{display:none!important}}
 </style>
+
+<style id="nb-fix-v3">
+/* AI page blank fix: drawer wapas overlay */
+@media(min-width:900px){#aiModal .bz-drawer{position:absolute!important;transform:translateX(-105%)!important;transition:transform .3s ease!important;z-index:30!important;height:100%!important}#aiModal .bz-drawer.open,#aiModal .bz-wrap.bz-open .bz-drawer{transform:none!important}}
+/* Trending/Latest pin dikhe: overflow khula */
+#homeTrendingSection,#homeLatestSection,#homeTrending,#homeLatest{overflow:visible!important}
+#homeTrending>*,#homeLatest>*{margin-top:16px!important}
+/* Search pura copy-paper wala + pin */
+section:has(#notesSearchInput),section:has(#booksSearchInput),section:has(#pyqSearchInput){position:relative}
+div:has(>#notesSearchInput),div:has(>#booksSearchInput),div:has(>#pyqSearchInput){background:repeating-linear-gradient(#fffdf7 0 30px,#e3ecf7 30px 31px)!important;border:2px solid #eadfc8!important;border-radius:14px!important;padding:18px 18px 18px 54px!important;position:relative;box-shadow:0 6px 20px rgba(22,39,27,.07)!important}
+div:has(>#notesSearchInput):before,div:has(>#booksSearchInput):before,div:has(>#pyqSearchInput):before{content:"";position:absolute;top:0;bottom:0;left:40px;width:2px;background:#f3a6a6}
+div:has(>#notesSearchInput):after,div:has(>#booksSearchInput):after,div:has(>#pyqSearchInput):after{content:"";position:absolute;top:-13px;left:50%;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#ffb3ab,#e63946 55%,#b91c2e);box-shadow:0 4px 8px rgba(0,0,0,.28),inset 0 -3px 5px rgba(0,0,0,.25);z-index:5}
+#notesSearchInput,#booksSearchInput,#pyqSearchInput{background:#fff!important}
+/* Folder aur professional */
+.nbfs-t{padding:20px!important}
+.nbfs-t .nb-folder-ico{width:58px;height:46px;border-radius:6px 12px 12px 12px;font-size:22px}
+.nbfs-t h3,.nbfs-t h4{font-size:16px!important;letter-spacing:-.2px}
+/* Neela-baingani button sab jagah gehra hara/lime */
+.dynamic-bg{background:#14231a!important;color:#d6fa53!important}
+button[class*="bg-indigo"],button[class*="bg-blue"],button[class*="bg-violet"],button[class*="bg-purple"]{background:#14231a!important;color:#d6fa53!important}
+</style>
 </body>
 </html>
