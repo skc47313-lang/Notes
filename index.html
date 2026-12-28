@@ -1982,5 +1982,43 @@ div:has(>#notesSearchInput):after,div:has(>#booksSearchInput):after,div:has(>#py
 .dynamic-bg{background:#14231a!important;color:#d6fa53!important}
 button[class*="bg-indigo"],button[class*="bg-blue"],button[class*="bg-violet"],button[class*="bg-purple"]{background:#14231a!important;color:#d6fa53!important}
 </style>
+
+<style id="nb-fix-v4">
+.nbfig-card{background:#f2f5e8!important;isolation:isolate!important}
+.nbfig-card:before{z-index:-1!important}
+#homeTrending>*,#homeLatest>*{opacity:1!important;visibility:visible!important}
+#homeTrending>*:after,#homeLatest>*:after{content:""!important;position:absolute!important;top:-13px!important;left:50%!important;width:24px!important;height:24px!important;margin-left:-12px!important;border-radius:50%!important;background:radial-gradient(circle at 35% 32%,#ffb3ab,#e63946 55%,#b91c2e)!important;box-shadow:0 4px 8px rgba(0,0,0,.3)!important;z-index:9!important;display:block!important}
+/* Login OTP wala popup bhi */
+div:has(>form#nbaForm),div:has(#nbaGo){background:#f7f9ef!important}
+button:has(+button){ }
+#nbaGo,.nbo-save{background:#d6fa53!important;color:#16271b!important}
+</style>
+
+<script id="nb-force-fix">
+(function(){
+ function fixLogin(){
+  document.querySelectorAll('div').forEach(function(el){
+   var t=el.textContent||'';
+   if(el.querySelector('input[type=password]')&&/Log in/.test(t)&&/Create account/.test(t)&&el.getBoundingClientRect().width>280&&el.getBoundingClientRect().width<560){
+    el.style.setProperty('background','#f7f9ef','important');
+    el.style.setProperty('border-radius','20px','important');
+    el.querySelectorAll('button').forEach(function(b){
+     var bt=b.textContent.trim();
+     if(/^(Log in|Create account|Log in with OTP)$/.test(bt)&&!b.disabled){b.style.setProperty('background','#d6fa53','important');b.style.setProperty('color','#16271b','important');b.style.setProperty('font-weight','900','important');b.style.setProperty('border','0','important')}
+    });
+    var wrap=el.parentElement;
+    if(wrap&&wrap.getBoundingClientRect().width>700)wrap.style.setProperty('background','radial-gradient(700px 460px at 85% 40%,rgba(34,60,40,.96),rgba(10,17,13,.97))','important');
+   }
+  });
+ }
+ function fixCards(){
+  document.querySelectorAll('#homeTrending>*,#homeLatest>*').forEach(function(c){c.style.setProperty('opacity','1','important');c.style.setProperty('visibility','visible','important')});
+ }
+ function run(){fixLogin();fixCards()}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+ new MutationObserver(function(){clearTimeout(window.__nbForce);window.__nbForce=setTimeout(run,250)}).observe(document.documentElement,{childList:true,subtree:true});
+ setInterval(run,3000);
+})();
+</script>
 </body>
 </html>
