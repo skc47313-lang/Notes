@@ -2020,5 +2020,24 @@ button:has(+button){ }
  setInterval(run,3000);
 })();
 </script>
+
+<style id="nb-fix-v5">
+/* Pin photo jaisa bada pushpin */
+#homeTrending>*:after,#homeLatest>*:after{content:"📌"!important;background:none!important;box-shadow:none!important;width:auto!important;height:auto!important;font-size:36px!important;top:-22px!important;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))!important}
+div:has(>#notesSearchInput):after,div:has(>#booksSearchInput):after,div:has(>#pyqSearchInput):after{content:"📌";background:none;box-shadow:none;width:auto;height:auto;font-size:32px;top:-20px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
+/* Search height purani jitni */
+div:has(>#notesSearchInput),div:has(>#booksSearchInput),div:has(>#pyqSearchInput){padding:10px 12px 10px 54px!important}
+#notesSearchInput,#booksSearchInput,#pyqSearchInput{padding:10px 14px 10px 40px!important;font-size:14px!important}
+/* Trending khaali fix */
+#homeTrending{display:grid!important;min-height:120px!important}
+#homeTrending>*{display:block!important;opacity:1!important;visibility:visible!important;transform:none!important;animation:none!important}
+#homeLatest>*{animation:none!important}
+/* Folder naya design */
+.nbfs-t{position:relative!important;border:1px solid #e7eae0!important;border-radius:18px!important;padding:22px 20px 18px!important;background:#fff!important;overflow:hidden!important;box-shadow:0 3px 14px rgba(20,35,26,.06)!important;transition:transform .25s ease,box-shadow .25s ease!important}
+.nbfs-t:before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:#2e7d4f}
+.nbfs-t:nth-child(6n+2):before{background:#c97b1e}.nbfs-t:nth-child(6n+3):before{background:#b84a72}.nbfs-t:nth-child(6n+4):before{background:#33679e}.nbfs-t:nth-child(6n+5):before{background:#8a6d1f}.nbfs-t:nth-child(6n+6):before{background:#b5502f}
+.nbfs-t:hover{transform:translateY(-4px)!important;box-shadow:0 14px 30px rgba(20,35,26,.12)!important}
+.nbfs-t .nb-folder-ico{width:64px!important;height:50px!important;font-size:26px!important;border-radius:7px 14px 14px 14px!important}
+</style>
 </body>
 </html>
