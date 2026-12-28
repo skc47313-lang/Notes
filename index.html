@@ -305,6 +305,22 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
   :is(#notesView,#booksView,#pyqView)>div:first-child button{min-height:44px;background:#fff!important;color:#252044!important;font-size:14px}
   .nb-page-eyebrow{display:inline-block;margin-bottom:6px;color:#fff}
 
+  /* Notebook banner (replaces blue-purple) */
+  :is(#notesView,#booksView,#pyqView)>div:first-child{color:#263238!important;border:2px solid rgba(38,50,56,.12)!important;border-radius:10px 26px 12px 24px!important;box-shadow:0 6px 0 rgba(38,50,56,.12)}
+  #notesView>div:first-child{background:repeating-linear-gradient(#fff3c4 0 30px,#f2d492 30px 31px)!important}
+  #booksView>div:first-child{background:repeating-linear-gradient(#dff2d2 0 30px,#b7ddb0 30px 31px)!important}
+  #pyqView>div:first-child{background:repeating-linear-gradient(#ffe2d6 0 30px,#f4bda6 30px 31px)!important}
+  :is(#notesView,#booksView,#pyqView)>div:first-child:before{content:"";position:absolute;top:0;bottom:0;left:46px;width:2px;background:#e88;pointer-events:none}
+  :is(#notesView,#booksView,#pyqView)>div:first-child h2{color:#263238!important}
+  :is(#notesView,#booksView,#pyqView)>div:first-child p{color:#5b4a35!important}
+  :is(#notesView,#booksView,#pyqView)>div:first-child .nb-cnt{color:#b7791f!important}
+  :is(#notesView,#booksView,#pyqView)>div:first-child .nb-page-eyebrow{background:#263238;color:#fff7e0;padding:5px 11px;border-radius:999px}
+  .nb-bn-cover{background:#fffdf7!important;border:2px solid #e5d9bd}
+  .nb-bn-page{background:repeating-linear-gradient(#fffdf7 0 9px,#dbeafe 9px 10px)!important}
+  .nb-bn-spine{background:#e9a13b!important}
+  .nb-bn-star{color:#e9a13b!important}
+  .nb-bn-halo{background:radial-gradient(circle,rgba(255,255,255,.65),transparent 65%)!important}
+
   /* Notebook style: class tiles, quick options, search, footer */
   #homeBrowseSection .class-tile{position:relative;border:2px solid rgba(38,50,56,.12)!important;border-radius:6px 18px 8px 16px!important;box-shadow:0 5px 0 rgba(38,50,56,.14);transition:transform .25s ease,box-shadow .25s ease}
   #homeBrowseSection .class-tile:nth-child(1){background:#ffe8a3!important;transform:rotate(-1deg)}
@@ -413,7 +429,7 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
   <path d="M32 30.5V53.3" stroke="#a5b4fc" stroke-width="1.6" stroke-linecap="round"/>
   <path d="M32 7.5 47 14.2 32 21 17 14.2z" fill="#fbbf24"/>
   <path d="M24 17.4v5.2c0 1.9 3.6 3.4 8 3.4s8-1.5 8-3.4v-5.2L32 21z" fill="#f59e0b"/>
-  <path d="M47 14.2v8" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round"/><circle cx="47" cy="24" r="1.7" fill="#fde68a"/>
+  <path d="M47 14.2v8" stroke="#b7791f" stroke-width="1.6" stroke-linecap="round"/><circle cx="47" cy="24" r="1.7" fill="#fde68a"/>
 </symbol></svg>
     <!-- Intro splash: logo pops, then the name slides out of it, then Home is shown -->
     <div id="splash" aria-hidden="true" onclick="skipSplash()">
@@ -775,7 +791,7 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
                 <h2 class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 flex items-center"><i class="fa-solid fa-book dynamic-text mr-3"></i> Class Notes <span class="nb-cnt">(<span id="notesCount">0</span>)</span></h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Browse all uploaded notes.</p>
             </div>
-            <div class="nb-bn-sticky" aria-hidden="true">padho, samjho, top karo! ✏️</div><span class="nb-bn-star nb-bn-s1" aria-hidden="true">✦</span><span class="nb-bn-star nb-bn-s2" aria-hidden="true">✦</span><span class="nb-bn-star nb-bn-s3" aria-hidden="true">✦</span><svg class="nb-bn-arrow" viewBox="0 0 110 50" fill="none" aria-hidden="true"><path d="M6 8 C45 44,78 40,98 16" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/><path d="M88 12 L99 14 L95 26" stroke="#fde68a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="nb-bn-scene" aria-hidden="true"><div class="nb-bn-halo"></div><div class="nb-bn-book"><div class="nb-bn-cover"></div><div class="nb-bn-lines"></div><div class="nb-bn-page nb-bn-p3"></div><div class="nb-bn-page nb-bn-p2"></div><div class="nb-bn-page nb-bn-p1"></div><div class="nb-bn-spine"></div></div><div class="nb-bn-pencil">✏️</div></div>
+            <div class="nb-bn-sticky" aria-hidden="true">padho, samjho, top karo! ✏️</div><span class="nb-bn-star nb-bn-s1" aria-hidden="true">✦</span><span class="nb-bn-star nb-bn-s2" aria-hidden="true">✦</span><span class="nb-bn-star nb-bn-s3" aria-hidden="true">✦</span><svg class="nb-bn-arrow" viewBox="0 0 110 50" fill="none" aria-hidden="true"><path d="M6 8 C45 44,78 40,98 16" stroke="#b7791f" stroke-width="3" stroke-linecap="round"/><path d="M88 12 L99 14 L95 26" stroke="#b7791f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="nb-bn-scene" aria-hidden="true"><div class="nb-bn-halo"></div><div class="nb-bn-book"><div class="nb-bn-cover"></div><div class="nb-bn-lines"></div><div class="nb-bn-page nb-bn-p3"></div><div class="nb-bn-page nb-bn-p2"></div><div class="nb-bn-page nb-bn-p1"></div><div class="nb-bn-spine"></div></div><div class="nb-bn-pencil">✏️</div></div>
             <button onclick="switchView('home')" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-xl text-slate-700 hover-rgb-glow transition">← Back to Home</button>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -803,7 +819,7 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
                 <h2 class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 flex items-center"><i class="fa-solid fa-book-bookmark text-emerald-500 mr-3"></i> Reference Books <span class="nb-cnt">(<span id="booksCount">0</span>)</span></h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Explore reference textbooks.</p>
             </div>
-            <div class="nb-bn-sticky" aria-hidden="true">ye wali book pakki! 📖</div><span class="nb-bn-star nb-bn-s1" aria-hidden="true">✦</span><span class="nb-bn-star nb-bn-s2" aria-hidden="true">✦</span><span class="nb-bn-star nb-bn-s3" aria-hidden="true">✦</span><svg class="nb-bn-arrow" viewBox="0 0 110 50" fill="none" aria-hidden="true"><path d="M6 8 C45 44,78 40,98 16" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/><path d="M88 12 L99 14 L95 26" stroke="#fde68a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="nb-bn-scene" aria-hidden="true"><div class="nb-bn-halo"></div><div class="nb-bn-book"><div class="nb-bn-cover"></div><div class="nb-bn-lines"></div><div class="nb-bn-page nb-bn-p3"></div><div class="nb-bn-page nb-bn-p2"></div><div class="nb-bn-page nb-bn-p1"></div><div class="nb-bn-spine"></div></div><div class="nb-bn-pencil">✏️</div></div>
+            <div class="nb-bn-sticky" aria-hidden="true">ye wali book pakki! 📖</div><span class="nb-bn-star nb-bn-s1" aria-hidden="true">✦</span><span class="nb-bn-star nb-bn-s2" aria-hidden="true">✦</span><span class="nb-bn-star nb-bn-s3" aria-hidden="true">✦</span><svg class="nb-bn-arrow" viewBox="0 0 110 50" fill="none" aria-hidden="true"><path d="M6 8 C45 44,78 40,98 16" stroke="#b7791f" stroke-width="3" stroke-linecap="round"/><path d="M88 12 L99 14 L95 26" stroke="#b7791f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="nb-bn-scene" aria-hidden="true"><div class="nb-bn-halo"></div><div class="nb-bn-book"><div class="nb-bn-cover"></div><div class="nb-bn-lines"></div><div class="nb-bn-page nb-bn-p3"></div><div class="nb-bn-page nb-bn-p2"></div><div class="nb-bn-page nb-bn-p1"></div><div class="nb-bn-spine"></div></div><div class="nb-bn-pencil">✏️</div></div>
             <button onclick="switchView('home')" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-xl text-slate-700 hover-rgb-glow transition">← Back to Home</button>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -831,7 +847,7 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
                 <h2 class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 flex items-center"><i class="fa-solid fa-file-lines text-amber-500 mr-3"></i> Previous Year Questions <span class="nb-cnt">(<span id="pyqCount">0</span>)</span></h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Practice with PYQ papers.</p>
             </div>
-            <div class="nb-bn-sticky" aria-hidden="true">exam me yahi aayega! 🎯</div><span class="nb-bn-star nb-bn-s1" aria-hidden="true">✦</span><span class="nb-bn-star nb-bn-s2" aria-hidden="true">✦</span><span class="nb-bn-star nb-bn-s3" aria-hidden="true">✦</span><svg class="nb-bn-arrow" viewBox="0 0 110 50" fill="none" aria-hidden="true"><path d="M6 8 C45 44,78 40,98 16" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/><path d="M88 12 L99 14 L95 26" stroke="#fde68a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="nb-bn-scene" aria-hidden="true"><div class="nb-bn-halo"></div><div class="nb-bn-book"><div class="nb-bn-cover"></div><div class="nb-bn-lines"></div><div class="nb-bn-page nb-bn-p3"></div><div class="nb-bn-page nb-bn-p2"></div><div class="nb-bn-page nb-bn-p1"></div><div class="nb-bn-spine"></div></div><div class="nb-bn-pencil">✏️</div></div>
+            <div class="nb-bn-sticky" aria-hidden="true">exam me yahi aayega! 🎯</div><span class="nb-bn-star nb-bn-s1" aria-hidden="true">✦</span><span class="nb-bn-star nb-bn-s2" aria-hidden="true">✦</span><span class="nb-bn-star nb-bn-s3" aria-hidden="true">✦</span><svg class="nb-bn-arrow" viewBox="0 0 110 50" fill="none" aria-hidden="true"><path d="M6 8 C45 44,78 40,98 16" stroke="#b7791f" stroke-width="3" stroke-linecap="round"/><path d="M88 12 L99 14 L95 26" stroke="#b7791f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="nb-bn-scene" aria-hidden="true"><div class="nb-bn-halo"></div><div class="nb-bn-book"><div class="nb-bn-cover"></div><div class="nb-bn-lines"></div><div class="nb-bn-page nb-bn-p3"></div><div class="nb-bn-page nb-bn-p2"></div><div class="nb-bn-page nb-bn-p1"></div><div class="nb-bn-spine"></div></div><div class="nb-bn-pencil">✏️</div></div>
             <button onclick="switchView('home')" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-xl text-slate-700 hover-rgb-glow transition">← Back to Home</button>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
