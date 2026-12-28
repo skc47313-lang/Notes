@@ -305,6 +305,37 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
   :is(#notesView,#booksView,#pyqView)>div:first-child button{min-height:44px;background:#fff!important;color:#252044!important;font-size:14px}
   .nb-page-eyebrow{display:inline-block;margin-bottom:6px;color:#fff}
 
+  /* 3D redesign: Notes desk, Books shelf, PYQ ticket */
+  :is(#notesView,#booksView,#pyqView){perspective:1000px}
+  :is(#notesGrid,#booksGrid,#pyqGrid)>*{border:2px solid rgba(38,50,56,.12)!important;border-radius:8px 20px 10px 18px!important;box-shadow:0 5px 0 rgba(38,50,56,.13);color:#263238;opacity:0;transform:rotateX(18deg) rotateY(-6deg) translateY(36px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.9,.3,1.15)}
+  :is(#notesGrid,#booksGrid,#pyqGrid)>*.nb-in{opacity:1;transform:none}
+  :is(#notesGrid,#booksGrid,#pyqGrid)>*.nb-in:hover{transform:translateY(-8px) rotate(-.6deg);box-shadow:0 18px 30px rgba(38,50,56,.2)}
+  #notesGrid>*{background:#fffdf7!important}
+  #notesGrid>*:nth-child(odd){transform:rotateX(18deg) rotate(-1.5deg) translateY(36px)}
+  #notesGrid>*.nb-in:nth-child(odd){transform:rotate(-1.2deg)}
+  #booksGrid>*{background:linear-gradient(90deg,#b45309 0 14px,#fffdf7 14px)!important;padding-left:2rem!important}
+  #booksGrid>*:nth-child(3n+2){background:linear-gradient(90deg,#15803d 0 14px,#fffdf7 14px)!important}
+  #booksGrid>*:nth-child(3n){background:linear-gradient(90deg,#be123c 0 14px,#fffdf7 14px)!important}
+  #pyqGrid>*{background:#fffdf7!important;border:2px dashed #c2410c!important}
+  :is(#notesGrid,#booksGrid,#pyqGrid) h3{color:#263238!important}
+  :is(#notesGrid,#booksGrid,#pyqGrid) .text-indigo-600,:is(#notesGrid,#booksGrid,#pyqGrid) .text-indigo-700{color:#b7791f!important}
+  :is(#notesGrid,#booksGrid,#pyqGrid) .bg-indigo-50{background:#263238!important;color:#fff7e0!important}
+  :is(#notesGrid,#booksGrid,#pyqGrid) .nb-aiask{background:#fffdf7!important;border:2px dashed #e9a13b!important;color:#92400e!important}
+  :is(#notesGrid,#booksGrid,#pyqGrid) .dynamic-btn{background:#263238!important;color:#ffd166!important}
+  @media(prefers-reduced-motion:reduce){:is(#notesGrid,#booksGrid,#pyqGrid)>*{opacity:1;transform:none;transition:none}}
+
+  /* Trending/Latest notebook cards */
+  :is(#homeTrending,#homeLatest)>*{border:2px solid rgba(38,50,56,.12)!important;border-radius:8px 20px 10px 18px!important;box-shadow:0 5px 0 rgba(38,50,56,.13);color:#263238}
+  :is(#homeTrending,#homeLatest)>*:nth-child(3n+1){background:repeating-linear-gradient(#fff3c4 0 28px,#f2d492 28px 29px)!important}
+  :is(#homeTrending,#homeLatest)>*:nth-child(3n+2){background:repeating-linear-gradient(#dff2d2 0 28px,#b7ddb0 28px 29px)!important}
+  :is(#homeTrending,#homeLatest)>*:nth-child(3n){background:repeating-linear-gradient(#ffe2d6 0 28px,#f4bda6 28px 29px)!important}
+  :is(#homeTrending,#homeLatest)>*:before{content:"";position:absolute;top:-8px;left:38%;width:48px;height:16px;background:rgba(255,255,255,.6);transform:rotate(-3deg);border-left:1px dashed rgba(0,0,0,.15);border-right:1px dashed rgba(0,0,0,.15);z-index:4;pointer-events:none}
+  :is(#homeTrending,#homeLatest) h3{color:#263238!important}
+  :is(#homeTrending,#homeLatest) .text-indigo-600,:is(#homeTrending,#homeLatest) .text-indigo-700{color:#b7791f!important}
+  :is(#homeTrending,#homeLatest) .bg-indigo-50{background:#263238!important;color:#fff7e0!important}
+  :is(#homeTrending,#homeLatest) .nb-aiask{background:#fffdf7!important;border:2px dashed #e9a13b!important;color:#92400e!important}
+  :is(#homeTrending,#homeLatest) .dynamic-btn{background:#263238!important;color:#ffd166!important}
+
   /* Notebook banner (replaces blue-purple) */
   :is(#notesView,#booksView,#pyqView)>div:first-child{color:#263238!important;border:2px solid rgba(38,50,56,.12)!important;border-radius:10px 26px 12px 24px!important;box-shadow:0 6px 0 rgba(38,50,56,.12)}
   #notesView>div:first-child{background:repeating-linear-gradient(#fff3c4 0 30px,#f2d492 30px 31px)!important}
@@ -1800,5 +1831,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 
+
+<script>
+(function(){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('nb-in');io.unobserve(e.target)}})},{threshold:.12});
+function watch(){document.querySelectorAll('#notesGrid>*,#booksGrid>*,#pyqGrid>*').forEach(function(el){if(!el.classList.contains('nb-in'))io.observe(el)})}
+new MutationObserver(watch).observe(document.body,{childList:true,subtree:true});watch();})();
+</script>
 </body>
 </html>
