@@ -306,7 +306,7 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
   .nb-page-eyebrow{display:inline-block;margin-bottom:6px;color:#fff}
 
   /* Figma intro (forest/lime) + clean folders */
-  #splash{position:fixed;inset:0;z-index:9999;background:radial-gradient(900px 520px at 82% 50%,#223c28,#16271b 52%,#0a110d);color:#f2f5e8;overflow:hidden;animation:nbFigOut .8s ease 3.4s both;cursor:pointer;font-family:Inter,system-ui,sans-serif}
+  #splash{position:fixed;inset:0;z-index:9999;background:radial-gradient(900px 520px at 82% 50%,#223c28,#16271b 52%,#0a110d)!important;color:#f2f5e8!important;overflow:hidden;animation:nbFigOut .8s ease 3.4s both!important;cursor:pointer;font-family:Inter,system-ui,sans-serif}
   #splash:before{content:"";position:absolute;inset:64px 48px;background-image:linear-gradient(rgba(196,204,179,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(196,204,179,.14) 1px,transparent 1px);background-size:32px 32px;border-top:1px solid rgba(196,204,179,.35);border-bottom:1px solid rgba(196,204,179,.35)}
   .nbfig-top{position:absolute;left:48px;right:48px;top:34px;display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:3px;font-weight:700}
   .nbfig-top .nb{background:#d6fa53;color:#101711;padding:5px 8px;border-radius:5px;letter-spacing:0;margin-right:12px}
@@ -318,7 +318,7 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
   .nbfig-chips{display:flex;gap:10px;margin-top:30px;flex-wrap:wrap}
   .nbfig-chips span{border:1px solid #405443;border-radius:8px;padding:10px 14px;font-size:12px;letter-spacing:2px;font-weight:800}
   .nbfig-chips b{color:#d6fa53;margin-right:8px}
-  .nbfig-card{position:absolute;right:9%;top:19%;width:min(330px,34vw);aspect-ratio:.78;background:#f2efdc;color:#101711;border-radius:18px;padding:30px;transform:rotate(6deg);box-shadow:0 34px 70px rgba(0,0,0,.45);animation:nbFigCard 1.1s cubic-bezier(.2,1.4,.4,1) .55s both}
+  .nbfig-card{isolation:isolate;position:absolute;right:9%;top:19%;width:min(330px,34vw);aspect-ratio:.78;background:#f2efdc;color:#101711;border-radius:18px;padding:30px;transform:rotate(6deg);box-shadow:0 34px 70px rgba(0,0,0,.45);animation:nbFigCard 1.1s cubic-bezier(.2,1.4,.4,1) .55s both}
   .nbfig-card:before{content:"";position:absolute;inset:18px -26px -18px 34px;background:#a89dfa;border-radius:18px;z-index:-1;transform:rotate(5deg)}
   .nbfig-card small{letter-spacing:3px;font-weight:800;font-size:11px;display:flex;justify-content:space-between;border-bottom:1px solid #b7bda4;padding-bottom:14px}
   .nbfig-card h2{font-size:clamp(42px,5vw,64px);line-height:1.02;margin:26px 0;letter-spacing:-2px}
@@ -335,7 +335,8 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
   @keyframes nbFigSpark{0%,100%{transform:scale(.75) rotate(0);opacity:.55}50%{transform:scale(1.2) rotate(25deg);opacity:1}}
   @keyframes nbFigLoad{to{width:100%}}
   @keyframes nbFigOut{to{opacity:0;visibility:hidden;transform:scale(1.06)}}
-  @media(max-width:760px){#splash:before{inset:56px 20px}.nbfig-top,.nbfig-bottom{left:22px;right:22px}.nbfig-left{left:24px;right:24px;top:15%}.nbfig-card{right:24px;top:auto;bottom:15%;width:210px;padding:20px}.nbfig-book{height:86px;font-size:46px}.nbfig-seal{width:88px;height:88px;right:18px;bottom:10%}.nbfig-bottom .nbfig-bar{display:none}}
+  @media(max-width:760px){#splash:before{inset:64px 18px}.nbfig-top,.nbfig-bottom{left:20px;right:20px;font-size:9px;letter-spacing:1.6px}.nbfig-top{top:24px}.nbfig-left{left:24px;right:24px;top:11%}.nbfig-title{font-size:76px;margin:16px 0}.nbfig-tag{font-size:19px}.nbfig-chips{position:fixed;left:20px;right:20px;bottom:86px;margin:0;justify-content:center}.nbfig-chips span{padding:9px 11px;font-size:10px}.nbfig-card{right:50%;transform:translateX(50%) rotate(5deg);top:auto;bottom:19%;width:250px;padding:22px;animation-name:nbFigCardM}.nbfig-card h2{font-size:44px;margin:18px 0}.nbfig-book{height:104px;font-size:56px}.nbfig-seal{width:92px;height:92px;right:22px;bottom:16%;font-size:12px}.nbfig-bottom{bottom:24px;flex-wrap:wrap;gap:12px}.nbfig-bottom .nbfig-bar{order:3;width:100%}}
+  @keyframes nbFigCardM{from{opacity:0;transform:translateX(50%) translateY(80px) rotate(15deg) scale(.82)}to{opacity:1;transform:translateX(50%) rotate(5deg)}}
   @media(prefers-reduced-motion:reduce){#splash{animation-delay:.4s}}
   .nbfs-t{background:#fff!important;border:1px solid #e6e8f0!important;border-radius:18px!important;box-shadow:0 4px 14px rgba(23,26,46,.05);position:relative;overflow:hidden;transition:transform .25s,box-shadow .25s!important}
   .nbfs-t:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:#ea580c}
@@ -1875,6 +1876,39 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('nb-in');io.unobserve(e.target)}})},{threshold:.12});
 function watch(){document.querySelectorAll('#notesGrid>*,#booksGrid>*,#pyqGrid>*').forEach(function(el){if(!el.classList.contains('nb-in'))io.observe(el)})}
 new MutationObserver(watch).observe(document.body,{childList:true,subtree:true});watch();})();
+</script>
+
+<style id="nb-auth-folder-qo">
+/* Login / Create account — seedha saaf design */
+.nb-auth-wrap{background:radial-gradient(700px 460px at 85% 40%,#223c28,#16271b 55%,#0a110d)!important}
+.nb-auth-card{background:#f7f9ef!important;border-radius:20px!important;box-shadow:0 24px 60px rgba(0,0,0,.4)!important;border:0!important}
+.nb-auth-card button[type=submit],.nb-auth-card .nb-auth-cta{background:#d6fa53!important;color:#16271b!important;font-weight:900!important;border:0!important;border-radius:12px!important}
+.nb-auth-card button[type=submit]:disabled{background:#ccd5bd!important;color:#71806f!important}
+.nb-auth-card input,.nb-auth-card select{border:1.5px solid #d8dfc9!important;border-radius:11px!important;background:#fff!important}
+.nb-auth-card input:focus,.nb-auth-card select:focus{border-color:#8fbf2f!important;box-shadow:0 0 0 3px rgba(214,250,83,.4)!important;outline:none!important}
+/* Folder icon redesign — bhara hua rang-biranga folder */
+.nbfs-t .nb-folder-ico{display:grid!important;place-items:center;width:54px;height:44px;border-radius:6px 12px 12px 12px;font-size:24px;color:#fff!important;position:relative;margin-bottom:6px;box-shadow:0 6px 14px rgba(22,39,27,.18);transition:transform .3s ease}
+.nbfs-t .nb-folder-ico:before{content:"";position:absolute;left:0;top:-7px;width:22px;height:9px;border-radius:6px 8px 0 0;background:inherit;filter:brightness(.88)}
+.nbfs-t:nth-child(6n+1) .nb-folder-ico{background:linear-gradient(135deg,#34c759,#1d9e4b)}
+.nbfs-t:nth-child(6n+2) .nb-folder-ico{background:linear-gradient(135deg,#ffb340,#f28c13)}
+.nbfs-t:nth-child(6n+3) .nb-folder-ico{background:linear-gradient(135deg,#ff6b9d,#e84393)}
+.nbfs-t:nth-child(6n+4) .nb-folder-ico{background:linear-gradient(135deg,#4da3ff,#2470d8)}
+.nbfs-t:nth-child(6n+5) .nb-folder-ico{background:linear-gradient(135deg,#c9a227,#9a7b12)}
+.nbfs-t:nth-child(6n+6) .nb-folder-ico{background:linear-gradient(135deg,#ff7a59,#e64a2e)}
+.nbfs-t:hover .nb-folder-ico{transform:translateY(-3px) scale(1.06)}
+/* Quick Options mobile See more */
+.nb-qo-more{display:none}
+@media(max-width:760px){.nb-qo-more{display:block;margin:14px auto 4px;border:0;border-radius:999px;padding:12px 26px;background:#16271b;color:#d6fa53;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 8px 20px rgba(22,39,27,.25)}}
+</style>
+<script>
+(function(){
+ function tagAuth(){document.querySelectorAll('div,section').forEach(function(el){if(el.children.length&&/Continue without an account|Create a free account/.test(el.textContent||'')&&el.querySelector('input[type=password]')){var card=el;while(card.parentElement&&card.getBoundingClientRect().width<520&&card.parentElement!==document.body){card=card.parentElement;if(card.getBoundingClientRect().width>=520)break}card.classList.add('nb-auth-card');var wrap=card.parentElement;if(wrap)wrap.classList.add('nb-auth-wrap');card.querySelectorAll('button').forEach(function(b){if(/^(Log in|Create account)$/.test(b.textContent.trim())&&b.closest('form')||/^(Log in|Create account)$/.test(b.textContent.trim())&&b.type==='submit')b.classList.add('nb-auth-cta')})}})}
+ function folderIcons(){document.querySelectorAll('.nbfs-t').forEach(function(t){var ico=t.querySelector('i,svg');if(ico&&!ico.classList.contains('nb-folder-ico')){ico.classList.add('nb-folder-ico');if(ico.tagName==='I'){ico.className=ico.className.replace('fa-regular','fa-solid')+' nb-folder-ico'}}})}
+ function qoMore(){var grid=document.querySelector('.qo-grid');if(!grid||grid.dataset.nbQo)return;var cards=[].slice.call(grid.querySelectorAll('.qo-card'));if(cards.length<=10)return;grid.dataset.nbQo='1';var btn=document.createElement('button');btn.type='button';btn.className='nb-qo-more';var open=false;function apply(){var mobile=window.innerWidth<=760;cards.forEach(function(c,i){c.style.display=(mobile&&!open&&i>=10)?'none':''});btn.textContent=open?'See less ↑':'See more ('+(cards.length-10)+' aur) ↓';btn.style.display=mobile?'block':'none'}btn.onclick=function(){open=!open;apply()};grid.after(btn);window.addEventListener('resize',apply);apply()}
+ function run(){tagAuth();folderIcons();qoMore()}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+ new MutationObserver(function(){clearTimeout(window.__nbAFQ);window.__nbAFQ=setTimeout(run,200)}).observe(document.documentElement,{childList:true,subtree:true});
+})();
 </script>
 </body>
 </html>
