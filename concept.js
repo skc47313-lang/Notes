@@ -13,8 +13,8 @@
   document.head.appendChild(css);
 
   function sys(topic, cls, short) {
-    return 'You are Bazar AI, a warm, funny big-brother style teacher for Indian school students' + (cls ? ' (' + cls + ')' : '') + '. Explain "' + topic + '" as a short animated video script in simple, friendly ENGLISH (no Hindi, no Hinglish). Be scientifically accurate and NCERT-correct. Reply with ONLY compact valid JSON, no markdown, no backticks, no comments: ' +
-      '{"title":"..","scenes":[{"say":"narration, ' + (short ? 'max 26' : 'max 34') + ' words, simple words","joke":"one clean school-friendly joke or witty line, max 16 words (or empty)","caption":"max 8 words","emoji":"one emoji","visual":{...}}]}. Use ' + (short ? '4 to 5' : '5 to 6') + ' scenes in this order: playful hook, the core idea, how it works, a real-life example, a memory trick for exams, a warm encouraging goodbye. ' +
+    return 'You are Bazar AI, a warm, funny big-brother style teacher for Indian school students' + (cls ? ' (' + cls + ')' : '') + '. Explain "' + topic + '" as a short animated video script in friendly HINGLISH, the way Indian students talk: Hindi sentences with common English science words kept in English. Write "say" and "joke" in Devanagari script for Hindi words but keep technical words in English letters (example: "चलो आज photosynthesis समझते हैं, plants का खाना बनाने का तरीका!"). Also give "sayr" and "jr" which are the same narration and joke written fully in Roman letters (Hinglish, example: "Chalo aaj photosynthesis samajhte hain"). Keep caption and all visual text in simple Roman letters (English or Hinglish). Be scientifically accurate and NCERT-correct. Reply with ONLY compact valid JSON, no markdown, no backticks, no comments: ' +
+      '{"title":"..","scenes":[{"say":"narration, ' + (short ? 'max 26' : 'max 34') + ' words, simple words","sayr":"same in Roman letters","joke":"one clean school-friendly joke or witty line, max 16 words (or empty)","jr":"same joke in Roman letters","caption":"max 8 words","emoji":"one emoji","visual":{...}}]}. Use ' + (short ? '4 to 5' : '5 to 6') + ' scenes in this order: playful hook, the core idea, how it works, a real-life example, a memory trick for exams, a warm encouraging goodbye. ' +
       'TONE: a funny best friend. Put a joke in at least 3 scenes (cricket, chai, exam stress, mobile recharge, canteen style). The final scene must be emotional and confidence-boosting ("you have got this"). Humour never replaces correct science. ' +
       'Visual must be one of: {"kind":"flow","items":["A","B","C"]} (2-5 short steps); {"kind":"cycle","items":["A","B","C","D"]} (3-6 stages in a loop); {"kind":"orbit","center":"Sun","items":["Earth","Mars"]} (1-4 things around a centre); {"kind":"compare","left":{"title":"..","points":["..",".."]},"right":{"title":"..","points":["..",".."]}}; {"kind":"bars","items":[{"label":"..","value":1}]} (2-6 bars); {"kind":"cube","faces":["..","..","..","..","..",".."]} (rotating 3D block with 3-6 short labels); {"kind":"formula","text":"short formula or key line"}. All visual text must be very short. Use different visuals in different scenes.';
   }
@@ -50,7 +50,7 @@
       else if (k === 'cube') { var f = list(v.faces, 22, 6); if (f.length >= 3) o = { kind: 'cube', faces: f }; }
       else if (k === 'formula') o = { kind: 'formula', text: cl(v.text, 90) || cl(s && s.caption, 80) };
       var em = cl(s && s.emoji, 8); if (!/[^\x00-\x7f]/.test(em)) em = '';
-      return { say: cl(s && s.say, 300), joke: cl(s && s.joke, 140), caption: cl(s && s.caption, 80), emoji: em, v: o };
+      return { say: cl(s && s.say, 400), sayr: cl(s && s.sayr, 400), joke: cl(s && s.joke, 200), jr: cl(s && s.jr, 200), caption: cl(s && s.caption, 80), emoji: em, v: o };
     }).filter(function (s) { return s.say; });
     if (sc.length < 2) throw new Error('bad');
     return { title: cl(j.title, 70) || 'Concept', scenes: sc };
@@ -89,21 +89,22 @@
   var VOICES = [], VI = 0;
   function loadVoices() {
     var vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
-    var en = vs.filter(function (x) { return /^en/i.test(x.lang); });
-    var score = function (x) { var n = x.name || '', sc = 0; if (/en[-_]IN/i.test(x.lang)) sc += 6; else if (/en[-_]GB/i.test(x.lang)) sc += 3; else if (/en[-_]US/i.test(x.lang)) sc += 2; if (/google|natural|neural|online|premium|enhanced/i.test(n)) sc += 5; if (/female|zira|aria|jenny|heera|neerja|samantha|sonia|libby/i.test(n)) sc += 2; if (x.localService === false) sc += 1; return sc; };
-    VOICES = en.sort(function (a, b) { return score(b) - score(a); }).slice(0, 8);
+    var en = vs.filter(function (x) { return /^en/i.test(x.lang); }), hi = vs.filter(function (x) { return /^hi/i.test(x.lang); });
+    var score = function (x) { var n = x.name || '', sc = 0; if (/^hi/i.test(x.lang)) sc += 6; if (/en[-_]IN/i.test(x.lang)) sc += 6; else if (/en[-_]GB/i.test(x.lang)) sc += 3; else if (/en[-_]US/i.test(x.lang)) sc += 2; if (/google|natural|neural|online|premium|enhanced/i.test(n)) sc += 5; if (/female|zira|aria|jenny|heera|neerja|samantha|sonia|libby/i.test(n)) sc += 2; if (x.localService === false) sc += 1; return sc; };
+    var byS = function (a, b) { return score(b) - score(a); }; VOICES = hi.sort(byS).slice(0, 4).concat(en.sort(byS).slice(0, 6));
   }
   try { if (window.speechSynthesis) { loadVoices(); speechSynthesis.addEventListener ? speechSynthesis.addEventListener('voiceschanged', loadVoices) : (speechSynthesis.onvoiceschanged = loadVoices); } } catch (e) {}
   function voice() { if (!VOICES.length) loadVoices(); return VOICES[VI % (VOICES.length || 1)] || null; }
   /* split into short chunks: phone speech engines cut off long utterances */
-  function chunks(text) { var parts = String(text).match(/[^.!?]+[.!?]*/g) || [text], out = [], cur = ''; parts.forEach(function (p) { p = p.trim(); if (!p) return; if ((cur + ' ' + p).length > 110 && cur) { out.push(cur); cur = p; } else cur = (cur ? cur + ' ' : '') + p; }); if (cur) out.push(cur); return out; }
+  function chunks(text) { var parts = String(text).match(/[^.!?।]+[.!?।]*/g) || [text], out = [], cur = ''; parts.forEach(function (p) { p = p.trim(); if (!p) return; if ((cur + ' ' + p).length > 110 && cur) { out.push(cur); cur = p; } else cur = (cur ? cur + ' ' : '') + p; }); if (cur) out.push(cur); return out; }
+  function speakText(s) { var v = voice(), hi = v && /^hi/i.test(v.lang); return hi ? s.say + (s.joke ? ' ' + s.joke : '') : (s.sayr || s.say) + ((s.jr || s.joke) ? ' ' + (s.jr || s.joke) : ''); }
   function say(text, done) {
     if (S.mute || !window.speechSynthesis) { S.timer = setTimeout(done, Math.max(3500, text.length * 62) / S.rate); return; }
     var list = chunks(text), idx = 0, tok = ++S.tok, finished = false;
     function fin(ms) { if (finished || tok !== S.tok) return; finished = true; S.timer = setTimeout(done, ms); }
     function next() {
       if (tok !== S.tok) return; if (idx >= list.length) return fin(700);
-      var u = new SpeechSynthesisUtterance(list[idx++]), v = voice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-IN';
+      var u = new SpeechSynthesisUtterance(list[idx++]), v = voice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'hi-IN';
       u.rate = 0.92 * S.rate; u.pitch = 1; u.volume = 1; u.onend = next; u.onerror = function () { if (tok === S.tok) fin(1200); };
       try { speechSynthesis.speak(u); } catch (e) { fin(3000); }
     }
@@ -122,7 +123,7 @@
     $('cxFill').style.width = ((S.i + 1) / S.scenes.length * 100) + '%';
     $('cxPlay').textContent = S.playing ? '❚❚ Pause' : '▶ Play';
     clearTimeout(S.timer);
-    if (S.playing) say(s.say + (s.joke ? ' ' + s.joke : ''), function () { if (!S.playing) return; if (S.i < S.scenes.length - 1) { S.i++; scene(); } else { S.playing = false; scene(); } });
+    if (S.playing) say(speakText(s), function () { if (!S.playing) return; if (S.i < S.scenes.length - 1) { S.i++; scene(); } else { S.playing = false; scene(); } });
   }
   function player() {
     var m = $('nbCx'); m.innerHTML = '<div class="cx-top"><button id="cxClose" aria-label="Close">✕</button><b>' + esc(S.title) + '</b><span id="cxNo" style="font-size:12px;opacity:.7"></span></div><div class="cx-prog"><i id="cxFill"></i></div><div class="cx-stage" id="cxStage"></div><div class="cx-cap" id="cxCap"></div><div class="cx-joke" id="cxJoke"></div><div class="cx-bar"><button id="cxPrev" aria-label="Previous">⏮</button><button class="p" id="cxPlay"></button><button id="cxNext" aria-label="Next">⏭</button><button id="cxMute">' + (S.mute ? '🔇 Voice off' : '🔊 Voice on') + '</button><button id="cxVoice">🎙 Voice</button><button id="cxSpd">' + S.rate + 'x</button></div>';
@@ -142,7 +143,7 @@
   function ask() {
     var m = $('nbCx'); if (!m) { m = document.createElement('div'); m.id = 'nbCx'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); document.body.appendChild(m); }
     var acc = window.NB && NB.profile && NB.profile(); var cls = acc && acc.cls || '';
-    m.innerHTML = '<div class="cx-top"><button id="cxClose" aria-label="Close">✕</button><b>Concept Visuals</b></div><div class="cx-in"><h2 style="font-size:21px;font-weight:800;margin:6px 0">See any topic come alive 🎬</h2><p style="opacity:.75;font-size:13px;margin:0">Type a topic. Bazar AI makes a short animated lesson (2D and 3D) with a friendly voice and a few jokes.</p><input id="cxTopic" maxlength="80" placeholder="e.g. Photosynthesis, Ohm\'s law, Atom" autocomplete="off"><input id="cxCls" maxlength="30" placeholder="Class (optional)" value="' + esc(cls) + '"><div id="cxErr" style="color:#fca5a5;font-size:12px;min-height:18px;margin-top:8px"></div><button class="p" id="cxGo" style="width:100%;margin-top:8px">Create ✨</button></div>';
+    m.innerHTML = '<div class="cx-top"><button id="cxClose" aria-label="Close">✕</button><b>Concept Visuals</b></div><div class="cx-in"><h2 style="font-size:21px;font-weight:800;margin:6px 0">See any topic come alive 🎬</h2><p style="opacity:.75;font-size:13px;margin:0">Type a topic. Bazar AI makes a short animated lesson (2D and 3D) in Hinglish with a friendly voice and a few jokes.</p><input id="cxTopic" maxlength="80" placeholder="e.g. Photosynthesis, Ohm\'s law, Atom" autocomplete="off"><input id="cxCls" maxlength="30" placeholder="Class (optional)" value="' + esc(cls) + '"><div id="cxErr" style="color:#fca5a5;font-size:12px;min-height:18px;margin-top:8px"></div><button class="p" id="cxGo" style="width:100%;margin-top:8px">Create ✨</button></div>';
     $('cxClose').onclick = close;
     $('cxTopic').onkeydown = function (e) { if (e.key === 'Enter') $('cxGo').click(); };
     $('cxGo').onclick = function () {
