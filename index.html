@@ -1878,37 +1878,88 @@ function watch(){document.querySelectorAll('#notesGrid>*,#booksGrid>*,#pyqGrid>*
 new MutationObserver(watch).observe(document.body,{childList:true,subtree:true});watch();})();
 </script>
 
-<style id="nb-auth-folder-qo">
-/* Login / Create account — seedha saaf design */
-.nb-auth-wrap{background:radial-gradient(700px 460px at 85% 40%,#223c28,#16271b 55%,#0a110d)!important}
-.nb-auth-card{background:#f7f9ef!important;border-radius:20px!important;box-shadow:0 24px 60px rgba(0,0,0,.4)!important;border:0!important}
-.nb-auth-card button[type=submit],.nb-auth-card .nb-auth-cta{background:#d6fa53!important;color:#16271b!important;font-weight:900!important;border:0!important;border-radius:12px!important}
-.nb-auth-card button[type=submit]:disabled{background:#ccd5bd!important;color:#71806f!important}
-.nb-auth-card input,.nb-auth-card select{border:1.5px solid #d8dfc9!important;border-radius:11px!important;background:#fff!important}
-.nb-auth-card input:focus,.nb-auth-card select:focus{border-color:#8fbf2f!important;box-shadow:0 0 0 3px rgba(214,250,83,.4)!important;outline:none!important}
-/* Folder icon redesign — bhara hua rang-biranga folder */
-.nbfs-t .nb-folder-ico{display:grid!important;place-items:center;width:54px;height:44px;border-radius:6px 12px 12px 12px;font-size:24px;color:#fff!important;position:relative;margin-bottom:6px;box-shadow:0 6px 14px rgba(22,39,27,.18);transition:transform .3s ease}
-.nbfs-t .nb-folder-ico:before{content:"";position:absolute;left:0;top:-7px;width:22px;height:9px;border-radius:6px 8px 0 0;background:inherit;filter:brightness(.88)}
-.nbfs-t:nth-child(6n+1) .nb-folder-ico{background:linear-gradient(135deg,#34c759,#1d9e4b)}
-.nbfs-t:nth-child(6n+2) .nb-folder-ico{background:linear-gradient(135deg,#ffb340,#f28c13)}
-.nbfs-t:nth-child(6n+3) .nb-folder-ico{background:linear-gradient(135deg,#ff6b9d,#e84393)}
-.nbfs-t:nth-child(6n+4) .nb-folder-ico{background:linear-gradient(135deg,#4da3ff,#2470d8)}
-.nbfs-t:nth-child(6n+5) .nb-folder-ico{background:linear-gradient(135deg,#c9a227,#9a7b12)}
-.nbfs-t:nth-child(6n+6) .nb-folder-ico{background:linear-gradient(135deg,#ff7a59,#e64a2e)}
-.nbfs-t:hover .nb-folder-ico{transform:translateY(-3px) scale(1.06)}
-/* Quick Options mobile See more */
-.nb-qo-more{display:none}
-@media(max-width:760px){.nb-qo-more{display:block;margin:14px auto 4px;border:0;border-radius:999px;padding:12px 26px;background:#16271b;color:#d6fa53;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 8px 20px rgba(22,39,27,.25)}}
+
+<style id="nb-pro-v2">
+/* ===== Login / Create account (asal classes) ===== */
+div:has(>#nbaForm),.nbo-card:has(#nbaForm){background:#f7f9ef!important;border-radius:20px!important;box-shadow:0 24px 60px rgba(0,0,0,.4)!important}
+body:has(#nbaForm:not(.nb-hide)) .nbo{background:radial-gradient(700px 460px at 85% 40%,rgba(34,60,40,.96),rgba(10,17,13,.97))!important}
+.nba-tabs{background:#e6ebda!important;border-radius:12px!important;padding:4px!important}
+.nba-tabs button{border-radius:9px!important;font-weight:800!important;color:#5b6b5d!important;background:transparent!important}
+.nba-tabs button[aria-selected="true"]{background:#16271b!important;color:#d6fa53!important}
+#nbaForm .nbo-in{border:1.5px solid #d8dfc9!important;border-radius:11px!important;background:#fff!important;padding:13px!important}
+#nbaForm .nbo-in:focus{border-color:#8fbf2f!important;box-shadow:0 0 0 3px rgba(214,250,83,.4)!important;outline:none!important}
+#nbaGo{background:#d6fa53!important;color:#16271b!important;font-weight:900!important;border:0!important;border-radius:12px!important;padding:15px!important;font-size:15px!important}
+#nbaGo:disabled{background:#ccd5bd!important;color:#71806f!important}
+.nbo-skip{color:#16271b!important;font-weight:900!important}
+.nba-consent{background:#eef2e2!important;border:1px solid #dbe2ca!important;border-radius:12px!important;padding:12px!important}
+.nba-brand b{color:#16271b!important}
+/* ===== Folder professional ===== */
+.nbfs-t{border:1px solid #e4e7de!important;border-radius:16px!important;box-shadow:0 2px 10px rgba(22,39,27,.05)!important;background:#fff!important}
+.nbfs-t:hover{box-shadow:0 10px 26px rgba(22,39,27,.1)!important;transform:translateY(-3px)}
+.nbfs-t .nb-folder-ico{display:grid!important;place-items:center;width:52px;height:42px;border-radius:5px 10px 10px 10px;font-size:20px;color:rgba(255,255,255,.95)!important;position:relative;margin-bottom:8px;box-shadow:inset 0 -8px 14px rgba(0,0,0,.12),0 4px 10px rgba(22,39,27,.14);transition:transform .25s ease}
+.nbfs-t .nb-folder-ico:before{content:"";position:absolute;left:0;top:-6px;width:20px;height:8px;border-radius:5px 7px 0 0;background:inherit;filter:brightness(.9)}
+.nbfs-t:nth-child(6n+1) .nb-folder-ico{background:#2e7d4f}
+.nbfs-t:nth-child(6n+2) .nb-folder-ico{background:#c97b1e}
+.nbfs-t:nth-child(6n+3) .nb-folder-ico{background:#b84a72}
+.nbfs-t:nth-child(6n+4) .nb-folder-ico{background:#33679e}
+.nbfs-t:nth-child(6n+5) .nb-folder-ico{background:#8a6d1f}
+.nbfs-t:nth-child(6n+6) .nb-folder-ico{background:#b5502f}
+.nbfs-t:hover .nb-folder-ico{transform:translateY(-2px)}
+/* ===== Notes/Books/PYQ search professional ===== */
+#notesSearchInput,#booksSearchInput,#pyqSearchInput{border:1.5px solid #d8dfc9!important;border-radius:14px!important;background:#f7f9ef!important;padding:15px 18px 15px 46px!important;font-size:15px!important;box-shadow:0 4px 16px rgba(22,39,27,.06)!important}
+#notesSearchInput:focus,#booksSearchInput:focus,#pyqSearchInput:focus{border-color:#8fbf2f!important;background:#fff!important;box-shadow:0 0 0 4px rgba(214,250,83,.35)!important;outline:none!important}
+div:has(>#notesSearchInput) select,div:has(>#booksSearchInput) select,div:has(>#pyqSearchInput) select,section:has(#pyqSearchInput) select,section:has(#notesSearchInput) select,section:has(#booksSearchInput) select{border:1.5px solid #d8dfc9!important;border-radius:14px!important;background:#f7f9ef!important;padding:14px!important;font-weight:700!important;color:#26332a!important}
 </style>
 <script>
 (function(){
- function tagAuth(){document.querySelectorAll('div,section').forEach(function(el){if(el.children.length&&/Continue without an account|Create a free account/.test(el.textContent||'')&&el.querySelector('input[type=password]')){var card=el;while(card.parentElement&&card.getBoundingClientRect().width<520&&card.parentElement!==document.body){card=card.parentElement;if(card.getBoundingClientRect().width>=520)break}card.classList.add('nb-auth-card');var wrap=card.parentElement;if(wrap)wrap.classList.add('nb-auth-wrap');card.querySelectorAll('button').forEach(function(b){if(/^(Log in|Create account)$/.test(b.textContent.trim())&&b.closest('form')||/^(Log in|Create account)$/.test(b.textContent.trim())&&b.type==='submit')b.classList.add('nb-auth-cta')})}})}
- function folderIcons(){document.querySelectorAll('.nbfs-t').forEach(function(t){var ico=t.querySelector('i,svg');if(ico&&!ico.classList.contains('nb-folder-ico')){ico.classList.add('nb-folder-ico');if(ico.tagName==='I'){ico.className=ico.className.replace('fa-regular','fa-solid')+' nb-folder-ico'}}})}
- function qoMore(){var grid=document.querySelector('.qo-grid');if(!grid||grid.dataset.nbQo)return;var cards=[].slice.call(grid.querySelectorAll('.qo-card'));if(cards.length<=10)return;grid.dataset.nbQo='1';var btn=document.createElement('button');btn.type='button';btn.className='nb-qo-more';var open=false;function apply(){var mobile=window.innerWidth<=760;cards.forEach(function(c,i){c.style.display=(mobile&&!open&&i>=10)?'none':''});btn.textContent=open?'See less ↑':'See more ('+(cards.length-10)+' aur) ↓';btn.style.display=mobile?'block':'none'}btn.onclick=function(){open=!open;apply()};grid.after(btn);window.addEventListener('resize',apply);apply()}
- function run(){tagAuth();folderIcons();qoMore()}
+ function folderIcons(){document.querySelectorAll('.nbfs-t').forEach(function(t){var ico=t.querySelector('i,svg');if(ico&&!ico.classList.contains('nb-folder-ico')){if(ico.tagName==='I')ico.className=ico.className.replace('fa-regular','fa-solid');ico.classList.add('nb-folder-ico')}})}
+ function qo(){var grid=document.querySelector('.qo-grid');if(!grid)return;var cards=[].slice.call(grid.querySelectorAll('.qo-card'));if(cards.length<=10)return;
+  if(!grid.dataset.nbQo2){grid.dataset.nbQo2='1';
+   var ai=cards.find(function(c){return /AI Question Maker/i.test(c.textContent)});var todo=cards.find(function(c){return /To-Do List/i.test(c.textContent)});
+   if(ai&&todo&&cards.indexOf(ai)>9){grid.insertBefore(ai,todo);cards=[].slice.call(grid.querySelectorAll('.qo-card'))}
+   var btn=document.createElement('button');btn.type='button';btn.className='nb-qo-more';var open=false;
+   function apply(){var m=window.innerWidth<=760;cards.forEach(function(c,i){c.style.display=(m&&!open&&i>=10)?'none':''});btn.textContent=open?'See less ↑':'See more ↓';btn.style.display=m?'block':'none'}
+   btn.onclick=function(){open=!open;apply()};grid.after(btn);window.addEventListener('resize',apply);apply();grid.__nbQoApply=apply}
+ }
+ function run(){folderIcons();qo()}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
- new MutationObserver(function(){clearTimeout(window.__nbAFQ);window.__nbAFQ=setTimeout(run,200)}).observe(document.documentElement,{childList:true,subtree:true});
+ new MutationObserver(function(){clearTimeout(window.__nbPro);window.__nbPro=setTimeout(run,200)}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
+
+<style id="nb-trending-pin">
+#homeTrending>*,#homeLatest>*{position:relative;transform-origin:50% -14px;animation:nbPinSwing 4.5s ease-in-out infinite}
+#homeTrending>*,#homeLatest>*:nth-child(2n){animation-delay:-1.4s}
+#homeTrending>*,#homeLatest>*:nth-child(3n){animation-delay:-2.6s}
+#homeTrending>*,#homeLatest>*:after{content:"";position:absolute;top:-13px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#ffb3ab,#e63946 55%,#b91c2e);box-shadow:0 4px 8px rgba(0,0,0,.28),inset 0 -3px 5px rgba(0,0,0,.25);z-index:5}
+#homeTrending>*,#homeLatest>*:hover{animation-play-state:paused}
+@keyframes nbPinSwing{0%,100%{transform:rotate(1.1deg)}50%{transform:rotate(-1.1deg)}}
+@media(prefers-reduced-motion:reduce){#homeTrending>*,#homeLatest>*{animation:none}}
+</style>
+
+<style id="nb-bazar-ai-v2">
+#aiModal .bz-wrap{background:#fbfbf7!important}
+#aiModal .bz-drawer{background:#14231a!important;color:#dfe7d8!important}
+#aiModal .bz-dh b{color:#fff!important}
+#aiModal .bz-new{background:#d6fa53!important;color:#14231a!important;font-weight:900!important;border:0!important;border-radius:12px!important}
+#aiModal .bz-srch{background:rgba(255,255,255,.08)!important;border-radius:11px!important}
+#aiModal .bz-srch input{background:transparent!important;color:#fff!important;border:0!important}
+#aiModal .bz-list>*{border-radius:11px!important;color:#dfe7d8!important}
+#aiModal .bz-list>*:hover{background:rgba(255,255,255,.07)!important}
+#aiModal .bz-clear{color:#f0a3a3!important;background:transparent!important;border:1px solid rgba(255,255,255,.15)!important;border-radius:11px!important}
+#aiModal .bz-head{background:#fbfbf7!important;border-bottom:1px solid #eceee2!important}
+#aiModal .bz-ttl h3{color:#1c2420!important}
+#aiModal .nb-livebtn{background:#14231a!important;color:#d6fa53!important;font-weight:900!important;border-radius:999px!important}
+#aiModal .bz-chat{background:#fbfbf7!important}
+#aiModal .bz-bot{background:#fff!important;border:1px solid #e6e8dc!important;border-radius:6px 20px 20px 20px!important;color:#1c2420!important;box-shadow:0 6px 20px rgba(20,35,26,.06)!important}
+#aiModal .bz-chips button{background:#fff!important;border:1.5px solid #e6e8dc!important;border-radius:999px!important;font-weight:700!important;color:#1c2420!important;padding:10px 16px!important}
+#aiModal .bz-chips button:hover{background:#14231a!important;color:#d6fa53!important}
+#aiModal .bz-modebar select{border:1.5px solid #e6e8dc!important;border-radius:999px!important;background:#fff!important;font-weight:700!important}
+#aiModal .bz-input{background:#fff!important;border:1.5px solid #dfe3d0!important;border-radius:999px!important;box-shadow:0 14px 34px rgba(20,35,26,.1)!important;margin:10px 14px 14px!important;padding:6px!important}
+#aiModal #aiInput{background:transparent!important;border:0!important;outline:none!important}
+#aiModal #aiSendBtn{background:#14231a!important;color:#d6fa53!important;border-radius:50%!important;width:46px!important;height:46px!important}
+#aiModal .bz-tool{background:#f1f4e6!important;border-radius:50%!important;color:#1c2420!important}
+@media(min-width:900px){#aiModal .bz-drawer{position:relative!important;transform:none!important;visibility:visible!important;opacity:1!important;width:260px!important;flex:0 0 260px!important}#aiModal .bz-scrim{display:none!important}}
+</style>
 </body>
 </html>
