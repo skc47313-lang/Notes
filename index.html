@@ -245,6 +245,87 @@ s.addEventListener('change',function(){var b=g.querySelector('[data-cls="'+s.val
 function sync(){var on=g.querySelector('[aria-pressed="true"]');s.value=on?on.dataset.cls:''}
 new MutationObserver(sync).observe(g,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});sync()}
 new MutationObserver(build).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',build)})()</script>
+<style id="nbStudyStyle">
+  #nbStudyHero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1fr);align-items:center;min-height:450px;overflow:hidden;border-radius:28px;background:radial-gradient(ellipse at 80% 40%,#6a5cf0,transparent 62%),linear-gradient(135deg,#3726a4,#4532c3 58%,#33258b);color:#fff7e5;box-shadow:0 12px 28px #25166d24}
+  #nbStudyHero::before{position:absolute;inset:0;z-index:-1;content:"";background-image:linear-gradient(#c3baff33 1px,transparent 1px),linear-gradient(90deg,#c3baff33 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(105deg,transparent,black 80%)}
+  .nb-study-copy{position:relative;z-index:1;padding:44px 0 44px clamp(24px,5vw,64px)}
+  .nb-study-kicker,.nb-study-hint,.nb-study-tag,.nb-page-eyebrow{font:800 13px/1.4 ui-monospace,monospace;letter-spacing:.11em;text-transform:uppercase}
+  .nb-study-kicker{display:inline-flex;gap:9px;align-items:center;border:1px solid #b9adff;border-radius:999px;padding:8px 12px;background:#3825a5}
+  .nb-study-kicker::before{content:"";width:8px;height:8px;border-radius:50%;background:#dcf787}
+  #nbStudyHero h1{margin:18px 0 20px;color:#fff7e5;font-size:clamp(3rem,7vw,6.2rem);font-weight:800;line-height:.97;letter-spacing:-.078em}
+  #nbStudyHero h1 span{position:relative;display:inline-block;color:#dcf787;white-space:nowrap}
+  #nbStudyHero h1 svg{position:absolute;bottom:-.16em;left:0;width:100%;height:.2em;overflow:visible}
+  #nbStudyHero p{max-width:370px;margin:24px 12px 0 0;color:#fff7e5;font-size:16px;line-height:1.65}
+  .nb-study-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+  #nbStudyHero .nb-study-action{display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:48px;padding:0 16px;border:1px solid #e9e2ff;border-radius:12px;color:#fff9ec;background:#3a289f;font-size:14px;font-weight:800;cursor:pointer}
+  #nbStudyHero .nb-study-action:hover{background:#2d1d88}
+  #nbStudyHero .nb-study-action--primary{border-color:#dcf787;background:#dcf787;color:#231b41;box-shadow:0 4px 0 #a6c147}
+  #nbStudyHero .nb-study-action--primary:hover{background:#edffb0}
+  #nbStudyHero :focus-visible,.nb-study-details summary:focus-visible,#homeSearchSection :is(input,select):focus-visible,:is(#notesView,#booksView,#pyqView) :is(button,input,select,a):focus-visible{outline:3px solid #7360f8;outline-offset:3px}
+  #nbStudyHero :focus-visible{outline-color:#fff7e5}
+  .nb-study-stage{position:relative;padding:0 14px 28px 0}
+  #nbStudyScene{position:relative;width:100%;max-width:570px;aspect-ratio:1.33;margin:auto;perspective:1050px;user-select:none}
+  .nb-study-orbit{position:absolute;top:8%;left:18%;width:65%;aspect-ratio:1;border:1px solid #afa2ff;border-radius:50%;background:#a699ff38;outline:1px dashed #bfb5ff;outline-offset:10px}
+  .nb-study-doodles{position:absolute;inset:0;width:100%;height:100%}
+  .nb-study-shadow{position:absolute;left:13%;bottom:16%;width:75%;height:15%;border-radius:50%;background:#151148a6;filter:blur(15px);transform:rotate(-10deg)}
+  .nb-study-book{position:absolute;left:12%;top:20%;width:73%;height:64%;transform-style:preserve-3d;transform:translateX(var(--nb-book-shift,0px)) rotateX(24deg) rotateZ(var(--nb-book-tilt,-12deg))}
+  .nb-study-cover{position:absolute;inset:-4px -7px;border-radius:7%;background:#f0855e;box-shadow:0 7px #aa4437,0 11px #26205b,0 19px 26px #140e50aa}
+  .nb-study-stack{position:absolute;inset:0;border-radius:6%;background:#ece0c8;box-shadow:0 3px #9c8a68,0 5px #f7ecd0,0 7px #9c8a68}
+  .nb-study-sheet{position:absolute;inset-block:0;width:50%;overflow:hidden;border:1px solid #aa9879;padding:4%;background-color:#fff5dc;color:#24215f;background-image:repeating-linear-gradient(transparent 0 16px,#c4b99a50 16px 17px)}
+  .nb-study-sheet--left{left:0;border-radius:7% 0 0 7%;box-shadow:inset -12px 0 14px -11px #796a4a}
+  .nb-study-sheet--right{right:0;border-radius:0 7% 7% 0;box-shadow:inset 12px 0 15px -10px #796a4a}
+  .nb-study-book small{display:block;font:800 clamp(9px,1.05vw,13px)/1.2 ui-monospace,monospace;letter-spacing:.06em}
+  .nb-study-book strong{display:block;margin-top:8%;font-size:clamp(18px,3.35vw,46px);line-height:.98;letter-spacing:-.065em;font-weight:800}
+  .nb-study-book .nb-study-sticky{margin:12% 4% 0;padding:9%;transform:rotate(5deg);background:#e0f68f;box-shadow:3px 5px 0 #57418d3b;font-size:clamp(13px,2vw,24px);line-height:1.12}
+  .nb-study-leaf{position:absolute;inset:0 0 0 50%;transform-origin:left center;transform-style:preserve-3d;transform:translateZ(2px) rotateY(var(--nb-page-turn,-8deg))}
+  .nb-study-face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;padding:9%;border:1px solid #ac9b7e;border-radius:0 7% 7% 0;background:#fff7e5 repeating-linear-gradient(transparent 0 16px,#c4b99a50 16px 17px);color:#24215f}
+  .nb-study-face strong{font-size:clamp(16px,2.65vw,37px)}
+  .nb-study-face--back{transform:rotateY(180deg);border-radius:7% 0 0 7%;background-color:#f9efd2}
+  .nb-study-formula{display:inline-block;background:#ffb487;color:#272054;padding:2% 7%;transform:rotate(-5deg);font:800 clamp(10px,1.55vw,20px)/1.2 ui-monospace,monospace}
+  .nb-study-plot{display:block;margin:6% 0 4%;width:100%;height:39%}
+  .nb-study-tag{position:absolute;top:12%;right:5%;padding:7px 10px;border-radius:4px;transform:rotate(9deg);background:#dcf787;color:#26214a;box-shadow:3px 4px #21185e}
+  .nb-study-pencil{position:absolute;right:3%;bottom:14%;width:30%;transform:rotate(-26deg);filter:drop-shadow(3px 5px 3px #19124c88)}
+  .nb-study-hint{position:absolute;inset:auto 0 17px;text-align:center;color:#fff7e5}
+  #homeSearchSection{scroll-margin-top:115px}
+  #homeSearchSection :is(input,select),:is(#notesView,#booksView,#pyqView) :is(input,select){min-height:44px;font-size:14px}
+  #homeQuickSection .nb-study-group{grid-column:1/-1;color:inherit;font-size:16px;font-weight:800;margin:14px 0 2px}
+  #homeQuickSection .qo-card{min-height:66px}
+  #homeQuickSection .qo-card .qo-tx p{font-size:14px}
+  #homeQuickSection .qo-grid>.nb-study-details{grid-column:1/-1}
+  .nb-study-details>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:6px 12px;border:1px solid #a9a0d780;border-radius:12px;font-size:14px;font-weight:750;cursor:pointer}
+  .nb-study-details>summary::after{content:"+";font-size:20px}
+  .nb-study-details[open]>summary::after{content:"−"}
+  .nb-study-details[open]>:not(summary){margin-top:12px}
+  .nb-study-details>summary::-webkit-details-marker{display:none}
+  .nb-study-details .qo-wide{grid-column:auto}
+  :is(#notesView,#booksView,#pyqView)>div:first-child{background:radial-gradient(ellipse at 90% 20%,#ffffff22,transparent 65%),var(--nb-view-color);color:#fff;border-color:transparent}
+  #notesView{--nb-view-color:#4835ba} #booksView{--nb-view-color:#115d53} #pyqView{--nb-view-color:#8a4223}
+  :is(#notesView,#booksView,#pyqView)>div:first-child :is(h2,p,i){color:#fff!important}
+  :is(#notesView,#booksView,#pyqView)>div:first-child .nb-cnt{color:#221942}
+  :is(#notesView,#booksView,#pyqView)>div:first-child button{min-height:44px;background:#fff!important;color:#252044!important;font-size:14px}
+  .nb-page-eyebrow{display:inline-block;margin-bottom:6px;color:#fff}
+  @media (prefers-reduced-motion:no-preference){
+    #booksView :is(#booksGrid>article,#booksGrid>div:not(:only-child),.nbfs-grid>*){transition:transform 170ms ease;transform-origin:left center}
+    #booksView :is(#booksGrid>article,#booksGrid>div:not(:only-child),.nbfs-grid>*):focus-within{transform:perspective(750px) rotateY(-5deg) translateY(-2px)}
+    body:has(#notesView:not(.hidden)) #previewModal:not(.hidden)>div{animation:nb-notes-in 180ms ease-out both}
+    body:has(#pyqView:not(.hidden)) #previewModal:not(.hidden)>div{animation:nb-paper-in 180ms ease-out both}
+  }
+  @media (hover:hover) and (prefers-reduced-motion:no-preference){
+    #booksView :is(#booksGrid>article,#booksGrid>div:not(:only-child),.nbfs-grid>*):hover{transform:perspective(750px) rotateY(-5deg) translateY(-2px)}
+  }
+  @keyframes nb-notes-in{from{opacity:0;translate:18px 0}to{opacity:1;translate:0}}
+  @keyframes nb-paper-in{from{opacity:0;translate:0 18px}to{opacity:1;translate:0}}
+  @media(max-width:767px){
+    #nbStudyHero{grid-template-columns:minmax(0,1fr);min-height:0;border-radius:21px}
+    .nb-study-copy{padding:26px 18px 0}
+    #nbStudyHero h1{font-size:clamp(2.65rem,10.8vw,5rem)}
+    .nb-study-stage{padding:0 5px 25px}
+    .nb-study-tag,.nb-study-hint{font-size:12px}
+    .nb-study-hint{bottom:10px}
+  }
+  @media(prefers-reduced-motion:reduce){.nb-study-hint{display:none}}
+</style>
+
 </head>
 <body class="max-w-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-300 relative overflow-x-hidden">
 <noscript><div style="max-width:760px;margin:24px auto;padding:16px;font-family:system-ui,sans-serif;line-height:1.6"><h1>Notes Bazar &ndash; Class 1-12 Notes, Books &amp; PYQ</h1><p>Notes Bazar is a free student study hub with Class 1&ndash;12 notes, reference books and previous year questions (PYQ) in Science, Math, Hindi, English, SST and Maithili, plus tests, quizzes and an AI study helper. Please turn on JavaScript to use the site.</p><p><a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms &amp; Conditions</a></p></div></noscript>
@@ -374,60 +455,52 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
 
     <!-- ================= VIEW 1: HOME PAGE ================= -->
     <main id="homeView" class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full space-y-10">
-        <!-- ===== Home: hero slider (slides right to left) ===== -->
-        <section id="heroSlider" class="hs" aria-roledescription="carousel" aria-label="Notes Bazar highlights">
-            <div class="hs-track" id="hsTrack">
-                <article class="hs-slide hs-s1 dynamic-bg" aria-roledescription="slide" aria-label="1 of 3">
-                    <i class="fa-solid fa-graduation-cap hs-deco" aria-hidden="true"></i>
-                    <span class="hs-badge">Notes Bazar</span>
-                    <h2 class="hs-h">Class 1 se 12 ke notes, books aur PYQ</h2>
-                    <p class="hs-p">Zyada tar NCERT aur BSEB ka content hai. Pehle Notes ya PYQ kholo.</p>
-                    <div class="hs-btns">
-                        <button type="button" onclick="switchView('notes')" class="hs-b1">Notes kholo</button>
-                        <button type="button" onclick="switchView('pyq')" class="hs-b2">PYQ kholo</button>
-                    </div>
-                </article>
-                <article class="hs-slide hs-s2" aria-roledescription="slide" aria-label="2 of 3">
-                    <i class="fa-solid fa-rocket hs-deco" aria-hidden="true"></i>
-                    <span class="hs-badge">Board ke liye</span>
-                    <h2 class="hs-h">BSEB aur Maithili bhi hai</h2>
-                    <p class="hs-p">Purane saal ke sawal PYQ section me milenge.</p>
-                    <div class="hs-btns"><button type="button" onclick="switchView('pyq')" class="hs-b1">PYQ dekho</button></div>
-                </article>
-                <article class="hs-slide hs-s3" aria-roledescription="slide" aria-label="3 of 3">
-                    <i class="fa-solid fa-fire hs-deco" aria-hidden="true"></i>
-                    <span class="hs-badge">Kuch nahi mila?</span>
-                    <h2 class="hs-h">Mujhe bata do, main daal dunga</h2>
-                    <p class="hs-p">Menu me &ldquo;What if you want?&rdquo; me likh do. Jo ho sakega main upload karunga.</p>
-                    <div class="hs-btns"><button type="button" onclick="switchView('notes')" class="hs-b1">Notes dekho</button></div>
-                </article>
-            </div>
-            <div class="hs-dots" role="tablist" aria-label="Choose slide"></div>
-        </section>
-
-
-        <!-- ===== Home: browse by class ===== -->
-        <section id="homeBrowseSection">
-            <h3 class="sec-title text-slate-800 dark:text-slate-100"><i class="fa-solid fa-graduation-cap dynamic-text mr-2.5"></i><span>Browse by Class</span></h3>
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
-                <div role="button" tabindex="0" data-cls="Class 9" aria-pressed="false" onclick="setHomeClass('Class 9')" onkeydown="if(event.key==='Enter')setHomeClass('Class 9')" class="class-tile bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md cursor-pointer hover-rgb-glow transition flex items-center space-x-4">
-                    <div class="dynamic-bg text-white w-12 h-12 rounded-2xl flex items-center justify-center text-lg font-extrabold shadow shrink-0"><i class="fa-solid fa-seedling"></i></div>
-                    <div><h4 class="font-bold text-base text-slate-800 dark:text-slate-100">Class 9</h4></div>
-                </div>
-                <div role="button" tabindex="0" data-cls="Class 10" aria-pressed="false" onclick="setHomeClass('Class 10')" onkeydown="if(event.key==='Enter')setHomeClass('Class 10')" class="class-tile bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md cursor-pointer hover-rgb-glow transition flex items-center space-x-4">
-                    <div class="dynamic-bg text-white w-12 h-12 rounded-2xl flex items-center justify-center text-lg font-extrabold shadow shrink-0"><i class="fa-solid fa-flask"></i></div>
-                    <div><h4 class="font-bold text-base text-slate-800 dark:text-slate-100">Class 10</h4></div>
-                </div>
-                <div role="button" tabindex="0" data-cls="Class 11" aria-pressed="false" onclick="setHomeClass('Class 11')" onkeydown="if(event.key==='Enter')setHomeClass('Class 11')" class="class-tile bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md cursor-pointer hover-rgb-glow transition flex items-center space-x-4">
-                    <div class="dynamic-bg text-white w-12 h-12 rounded-2xl flex items-center justify-center text-lg font-extrabold shadow shrink-0"><i class="fa-solid fa-atom"></i></div>
-                    <div><h4 class="font-bold text-base text-slate-800 dark:text-slate-100">Class 11</h4></div>
-                </div>
-                <div role="button" tabindex="0" data-cls="Class 12" aria-pressed="false" onclick="setHomeClass('Class 12')" onkeydown="if(event.key==='Enter')setHomeClass('Class 12')" class="class-tile bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md cursor-pointer hover-rgb-glow transition flex items-center space-x-4">
-                    <div class="dynamic-bg text-white w-12 h-12 rounded-2xl flex items-center justify-center text-lg font-extrabold shadow shrink-0"><i class="fa-solid fa-user-graduate"></i></div>
-                    <div><h4 class="font-bold text-base text-slate-800 dark:text-slate-100">Class 12</h4></div>
-                </div>
-            </div>
-        </section>
+<section id="nbStudyHero" aria-labelledby="nbStudyTitle">
+  <div class="nb-study-copy">
+    <span class="nb-study-kicker">Notes Bazar · Class 1–12</span>
+    <h1 id="nbStudyTitle" lang="hi-Latn">Padhai ka<br><span>next page.<svg viewBox="0 0 440 30" preserveAspectRatio="none" aria-hidden="true"><path d="M4 20Q205 -7 435 13M62 25q155-14 310-10" fill="none" stroke="#ffad76" stroke-width="4" stroke-linecap="round"/></svg></span></h1>
+    <p>Chapter notes, reference books aur previous year papers. Apni class chuno aur seedha padhna shuru karo.</p>
+    <div class="nb-study-actions">
+      <button id="nbStudyFind" type="button" class="nb-study-action nb-study-action--primary">Find my notes <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+      <button type="button" class="nb-study-action" onclick="switchView('pyq')">Practice PYQs</button>
+    </div>
+  </div>
+  <div class="nb-study-stage" aria-hidden="true">
+    <div id="nbStudyScene">
+      <div class="nb-study-orbit"></div>
+      <svg class="nb-study-doodles" viewBox="0 0 520 400" fill="none">
+        <path d="M49 93c-25 43-19 88 9 109m-18-5 18 5 4-17M412 69c41 7 67 37 77 65m-19-10 19 10 4-21" stroke="#e8e0ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 7"/>
+        <path d="M74 76v27m-13-13h27m375 198v34m-17-17h34m-375 24v17m-8-8h16" stroke="#e5ff97" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M420 30q0 17 17 17-17 0-17 17 0-17-17-17 17 0 17-17Z" fill="#ffae78"/>
+        <circle cx="98" cy="140" r="4" fill="#ffae78"/>
+      </svg>
+      <div class="nb-study-shadow"></div>
+      <div class="nb-study-book">
+        <div class="nb-study-cover"></div><div class="nb-study-stack"></div>
+        <div class="nb-study-sheet nb-study-sheet--left">
+          <small>NOTES BAZAR</small><strong>Study<br>Club.</strong>
+          <svg viewBox="0 0 110 30" width="82%" aria-hidden="true"><path d="M4 18C40 3 88 2 108 9M24 24c26-7 59-10 78-9" fill="none" stroke="#de6945" stroke-width="3" stroke-linecap="round"/></svg>
+        </div>
+        <div class="nb-study-sheet nb-study-sheet--right">
+          <small>CH. 02 / REVISE</small><strong class="nb-study-sticky">Little steps,<br>big scores.</strong>
+        </div>
+        <div class="nb-study-leaf">
+          <div class="nb-study-face">
+            <small>CH. 01 / PHYSICS</small><strong>In motion.</strong>
+            <svg class="nb-study-plot" viewBox="0 0 150 91" fill="none" stroke="#4b3caa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 75h122m-112 8V10m-5 7 5-7 5 7m99 52 8 6-8 6M31 69q36-1 54-28t44-22"/><path d="M34 60c20-26 44-23 58-15m19-22 18-4-5 15" stroke="#d66544"/><circle cx="85" cy="41" r="3" fill="#ffb180"/>
+            </svg>
+            <span class="nb-study-formula">F = ma</span>
+          </div>
+          <div class="nb-study-face nb-study-face--back"><small>QUICK RECAP</small><strong>Learn it.<br>Try it.<br>Own it.</strong></div>
+        </div>
+      </div>
+      <div class="nb-study-tag">Exam mode</div>
+      <svg class="nb-study-pencil" viewBox="0 0 158 28" fill="none"><path d="M0 14 24 3h118a11 11 0 0 1 0 22H24Z" fill="#ffab73" stroke="#422b62" stroke-width="1.5"/><path d="M1 14 24 4v20Z" fill="#ffe0ae"/><path d="m1 14 9-4v8Z" fill="#211b4e"/><path d="M26 9h104" stroke="#ffe0ae" stroke-width="2"/><path d="M134 4h8a10 10 0 0 1 0 20h-8Z" fill="#f9829c"/><path d="M128 4h8v20h-8Z" fill="#efe1ff"/></svg>
+    </div>
+    <div class="nb-study-hint">↓ Scroll to turn the page</div>
+  </div>
+</section>
 
         <!-- ===== Home: smart search ===== -->
         <section id="homeSearchSection" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-md p-5 sm:p-7 space-y-4">
@@ -465,62 +538,79 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
 
         <section id="nbRvHome" class="nbrv" hidden></section>
 
-        <div id="homeQuickSection">
-            <h3 class="text-xl font-bold text-slate-800 dark:text-slate-100 mb-6 inline-flex items-center bg-white/80 dark:bg-slate-900/80 px-4 py-2 rounded-2xl shadow-sm"><i class="fa-solid fa-compass dynamic-text mr-2"></i> Quick Options</h3>
-            <div class="qo-grid">
-                <div onclick="switchView('notes')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">
+<section id="homeQuickSection" aria-labelledby="nbStudyQuickTitle">
+<h3 id="nbStudyQuickTitle" class="sec-title text-slate-800 dark:text-slate-100"><i class="fa-solid fa-compass dynamic-text mr-2.5" aria-hidden="true"></i> Quick Options</h3>
+<div class="qo-grid">
+<h4 class="nb-study-group">Study library</h4><div onclick="switchView('notes')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
                     <div class="qo-ico dynamic-bg"><i class="fa-solid fa-book"></i></div>
                     <div class="qo-tx"><h4>Notes</h4><p>Class notes &amp; study PDFs</p></div>
                     <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
-                <div onclick="switchView('books')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">
+<div onclick="switchView('books')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
                     <div class="qo-ico bg-emerald-500"><i class="fa-solid fa-book-bookmark"></i></div>
                     <div class="qo-tx"><h4>Books</h4><p>Reference books &amp; guides</p></div>
                     <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
-                <div onclick="switchView('pyq')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">
+<div onclick="switchView('pyq')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
                     <div class="qo-ico bg-amber-500"><i class="fa-solid fa-file-lines"></i></div>
                     <div class="qo-tx"><h4>PYQ</h4><p>Previous year questions</p></div>
                     <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
-                <div onclick="NB.openQuiz()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">
+<h4 class="nb-study-group">Study tools</h4><div onclick="NB.openQuiz()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
                     <div class="qo-ico bg-orange-500"><i class="fa-solid fa-list-check"></i></div>
                     <div class="qo-tx"><h4>Tests &amp; Quiz</h4><p>MCQ practice and timed mock tests</p></div>
                     <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
-                <div onclick="NB.openCalc()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">
+<div onclick="NB.openCalc()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
                     <div class="qo-ico bg-sky-500"><i class="fa-solid fa-calculator"></i></div>
                     <div class="qo-tx"><h4>Scientific Calculator</h4><p>Trigonometry, logs, dates &amp; more</p></div>
                     <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
-                <div onclick="openDownloads()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">
+<div onclick="NB.openExam()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><div class="qo-ico bg-violet-500"><i class="fa-solid fa-hourglass-half"></i></div><div class="qo-tx"><h4>Exam Countdown</h4><p>Count the days to your exam</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
+<h4 id="nbStudyShare" class="nb-study-group">Community &amp; downloads</h4><div onclick="openDownloads()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
                     <div class="qo-ico bg-emerald-500"><i class="fa-solid fa-circle-down"></i></div>
                     <div class="qo-tx"><h4>My Downloads</h4><p>Offline library &amp; download history</p></div>
                     <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
-                <div onclick="NB.openTodo()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">
+<details class="nb-study-details"><summary>All tools</summary><div class="qo-grid"><div onclick="NB.openTodo()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
                     <div class="qo-ico bg-fuchsia-500"><i class="fa-solid fa-clipboard-check"></i></div>
                     <div class="qo-tx"><h4>To-Do List</h4><p>Daily study targets &amp; reminders</p></div>
                     <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
-                <div onclick="NB.openPdfMaker()" class="qo-card qo-wide" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">
+<div onclick="NB.openPdfMaker()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
                     <div class="qo-ico bg-violet-500"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
                     <div class="qo-tx"><h4>AI Questions Maker</h4><p>Generate practice questions instantly</p></div>
                     <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
+                </div></div></details>
+<details class="nb-study-details"><summary>Help &amp; feedback</summary><div class="qo-grid"><div onclick="openModal('aiModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><div class="qo-ico bg-purple-500"><i class="fa-solid fa-robot"></i></div><div class="qo-tx"><h4>Help &amp; AI</h4><p>24/7 AI chatbot assistant</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
+<div onclick="openModal('supportModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><div class="qo-ico bg-blue-500"><i class="fa-solid fa-headset"></i></div><div class="qo-tx"><h4>Support</h4><p>Customer support center</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
+<div onclick="openModal('complainModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><div class="qo-ico bg-rose-500"><i class="fa-solid fa-circle-exclamation"></i></div><div class="qo-tx"><h4>Complain</h4><p>Report issues &amp; feedback</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
+<div onclick="openModal('wishModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><div class="qo-ico bg-teal-500"><i class="fa-solid fa-lightbulb"></i></div><div class="qo-tx"><h4>What if you want?</h4><p>Tell us what you need</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
+<a href="https://www.instagram.com/_shailesh_136/" target="_blank" rel="noopener" class="qo-card"><div class="qo-ico bg-pink-500"><i class="fa-brands fa-instagram"></i></div><div class="qo-tx"><h4>Contact Us</h4><p>Message us on Instagram</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></a></div></details>
+</div></section>
+        <!-- ===== Home: browse by class ===== -->
+        <section id="homeBrowseSection">
+            <h3 class="sec-title text-slate-800 dark:text-slate-100"><i class="fa-solid fa-graduation-cap dynamic-text mr-2.5"></i><span>Browse by Class</span></h3>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
+                <div role="button" tabindex="0" data-cls="Class 9" aria-pressed="false" onclick="setHomeClass('Class 9')" onkeydown="if(event.key==='Enter')setHomeClass('Class 9')" class="class-tile bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md cursor-pointer hover-rgb-glow transition flex items-center space-x-4">
+                    <div class="dynamic-bg text-white w-12 h-12 rounded-2xl flex items-center justify-center text-lg font-extrabold shadow shrink-0"><i class="fa-solid fa-seedling"></i></div>
+                    <div><h4 class="font-bold text-base text-slate-800 dark:text-slate-100">Class 9</h4></div>
                 </div>
-<div class="qo-extra" id="qoExtra"><div class="qo-extra-in">
-<div onclick="NB.openExam()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"><div class="qo-ico bg-violet-500"><i class="fa-solid fa-hourglass-half"></i></div><div class="qo-tx"><h4>Exam Countdown</h4><p>Count the days to your exam</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
-<div onclick="openModal('aiModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"><div class="qo-ico bg-purple-500"><i class="fa-solid fa-robot"></i></div><div class="qo-tx"><h4>Help & AI</h4><p>24/7 AI chatbot assistant</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
-<div onclick="openModal('supportModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"><div class="qo-ico bg-blue-500"><i class="fa-solid fa-headset"></i></div><div class="qo-tx"><h4>Support</h4><p>Customer support center</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
-<div onclick="openModal('complainModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"><div class="qo-ico bg-rose-500"><i class="fa-solid fa-circle-exclamation"></i></div><div class="qo-tx"><h4>Complain</h4><p>Report issues & feedback</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
-<div onclick="openModal('wishModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter')this.click()"><div class="qo-ico bg-teal-500"><i class="fa-solid fa-lightbulb"></i></div><div class="qo-tx"><h4>What if you want?</h4><p>Tell us what you need</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
-<a href="https://www.instagram.com/_shailesh_136/" target="_blank" rel="noopener" class="qo-card"><div class="qo-ico bg-pink-500"><i class="fa-brands fa-instagram"></i></div><div class="qo-tx"><h4>Contact Us</h4><p>Message us on Instagram</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></a>
-</div></div>
-                <button type="button" id="qoMoreBtn" class="qo-more" aria-expanded="false" aria-controls="qoExtra" onclick="NB.toggleQuickHelp()">
-                    <span class="qo-more-t">See more</span><i class="fa-solid fa-chevron-down qo-more-ar" aria-hidden="true"></i>
-                </button>
+                <div role="button" tabindex="0" data-cls="Class 10" aria-pressed="false" onclick="setHomeClass('Class 10')" onkeydown="if(event.key==='Enter')setHomeClass('Class 10')" class="class-tile bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md cursor-pointer hover-rgb-glow transition flex items-center space-x-4">
+                    <div class="dynamic-bg text-white w-12 h-12 rounded-2xl flex items-center justify-center text-lg font-extrabold shadow shrink-0"><i class="fa-solid fa-flask"></i></div>
+                    <div><h4 class="font-bold text-base text-slate-800 dark:text-slate-100">Class 10</h4></div>
+                </div>
+                <div role="button" tabindex="0" data-cls="Class 11" aria-pressed="false" onclick="setHomeClass('Class 11')" onkeydown="if(event.key==='Enter')setHomeClass('Class 11')" class="class-tile bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md cursor-pointer hover-rgb-glow transition flex items-center space-x-4">
+                    <div class="dynamic-bg text-white w-12 h-12 rounded-2xl flex items-center justify-center text-lg font-extrabold shadow shrink-0"><i class="fa-solid fa-atom"></i></div>
+                    <div><h4 class="font-bold text-base text-slate-800 dark:text-slate-100">Class 11</h4></div>
+                </div>
+                <div role="button" tabindex="0" data-cls="Class 12" aria-pressed="false" onclick="setHomeClass('Class 12')" onkeydown="if(event.key==='Enter')setHomeClass('Class 12')" class="class-tile bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md cursor-pointer hover-rgb-glow transition flex items-center space-x-4">
+                    <div class="dynamic-bg text-white w-12 h-12 rounded-2xl flex items-center justify-center text-lg font-extrabold shadow shrink-0"><i class="fa-solid fa-user-graduate"></i></div>
+                    <div><h4 class="font-bold text-base text-slate-800 dark:text-slate-100">Class 12</h4></div>
+                </div>
             </div>
-        </div>
+        </section>
+
         <!-- ===== Home: trending ===== -->
         <section id="homeTrendingSection" class="hidden">
             <h3 class="sec-title text-slate-800 dark:text-slate-100"><i class="fa-solid fa-fire text-orange-500 mr-2.5"></i><span>Trending Now</span></h3>
@@ -540,6 +630,39 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
                 <span class="hm-more-t">See more</span><i class="fa-solid fa-chevron-down hm-more-ar" aria-hidden="true"></i>
             </button>
         </section>
+
+        <details class="nb-study-details"><summary>More announcements</summary>
+<!-- ===== Home: hero slider (slides right to left) ===== -->
+        <section id="heroSlider" class="hs" aria-roledescription="carousel" aria-label="Notes Bazar highlights">
+            <div class="hs-track" id="hsTrack">
+                <article class="hs-slide hs-s1 dynamic-bg" aria-roledescription="slide" aria-label="1 of 3">
+                    <i class="fa-solid fa-graduation-cap hs-deco" aria-hidden="true"></i>
+                    <span class="hs-badge">Notes Bazar</span>
+                    <h2 class="hs-h">Class 1 se 12 ke notes, books aur PYQ</h2>
+                    <p class="hs-p">Zyada tar NCERT aur BSEB ka content hai. Pehle Notes ya PYQ kholo.</p>
+                    <div class="hs-btns">
+                        <button type="button" onclick="switchView('notes')" class="hs-b1">Notes kholo</button>
+                        <button type="button" onclick="switchView('pyq')" class="hs-b2">PYQ kholo</button>
+                    </div>
+                </article>
+                <article class="hs-slide hs-s2" aria-roledescription="slide" aria-label="2 of 3">
+                    <i class="fa-solid fa-rocket hs-deco" aria-hidden="true"></i>
+                    <span class="hs-badge">Board ke liye</span>
+                    <h2 class="hs-h">BSEB aur Maithili bhi hai</h2>
+                    <p class="hs-p">Purane saal ke sawal PYQ section me milenge.</p>
+                    <div class="hs-btns"><button type="button" onclick="switchView('pyq')" class="hs-b1">PYQ dekho</button></div>
+                </article>
+                <article class="hs-slide hs-s3" aria-roledescription="slide" aria-label="3 of 3">
+                    <i class="fa-solid fa-fire hs-deco" aria-hidden="true"></i>
+                    <span class="hs-badge">Kuch nahi mila?</span>
+                    <h2 class="hs-h">Mujhe bata do, main daal dunga</h2>
+                    <p class="hs-p">Menu me &ldquo;What if you want?&rdquo; me likh do. Jo ho sakega main upload karunga.</p>
+                    <div class="hs-btns"><button type="button" onclick="switchView('notes')" class="hs-b1">Notes dekho</button></div>
+                </article>
+            </div>
+            <div class="hs-dots" role="tablist" aria-label="Choose slide"></div>
+        </section>
+        </details>
 
         <!-- ===== Home: my downloads (offline library) ===== -->
         <section id="homeDlSection" class="hidden">
@@ -574,6 +697,7 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
     <main id="notesView" class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full hidden space-y-6">
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
             <div style="width:100%;min-width:0">
+                <span class="nb-page-eyebrow">01 / Study library</span>
                 <h2 class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 flex items-center"><i class="fa-solid fa-book dynamic-text mr-3"></i> Class Notes <span class="nb-cnt">(<span id="notesCount">0</span>)</span></h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Browse all uploaded notes.</p>
             </div>
@@ -600,6 +724,7 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
     <main id="booksView" class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full hidden space-y-6">
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
             <div style="width:100%;min-width:0">
+                <span class="nb-page-eyebrow">02 / Reference shelf</span>
                 <h2 class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 flex items-center"><i class="fa-solid fa-book-bookmark text-emerald-500 mr-3"></i> Reference Books <span class="nb-cnt">(<span id="booksCount">0</span>)</span></h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Explore reference textbooks.</p>
             </div>
@@ -626,6 +751,7 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
     <main id="pyqView" class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full hidden space-y-6">
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
             <div style="width:100%;min-width:0">
+                <span class="nb-page-eyebrow">03 / Exam practice</span>
                 <h2 class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 flex items-center"><i class="fa-solid fa-file-lines text-amber-500 mr-3"></i> Previous Year Questions <span class="nb-cnt">(<span id="pyqCount">0</span>)</span></h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Practice with PYQ papers.</p>
             </div>
@@ -1536,5 +1662,49 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 <script src="snow.js?v=5" defer></script>
+<script id="nbStudyMotion">
+(() => {
+  const scene = document.getElementById('nbStudyScene');
+  const finder = document.getElementById('homeSearchSection');
+  const search = document.getElementById('homeSearchInput');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const narrow = window.matchMedia('(max-width: 767px)');
+  document.getElementById('nbStudyFind').addEventListener('click', () => {
+    finder.scrollIntoView({ behavior: motion.matches ? 'instant' : 'smooth', block: 'start' });
+    search.focus({ preventScroll: true });
+  });
+  let frame = 0;
+  function paint() {
+    frame = 0;
+    if (!scene.getClientRects().length) return;
+    const top = scene.getBoundingClientRect().top;
+    const start = narrow.matches ? Math.min(390, innerHeight * .56) : 124;
+    const distance = Math.max(135, Math.min(370, innerHeight * (narrow.matches ? .35 : .43)));
+    const p = motion.matches ? 0 : Math.min(1, Math.max(0, (start - top) / distance));
+    const turn = p * p * (3 - 2 * p);
+    scene.style.setProperty('--nb-page-turn', `${-8 - 163 * turn}deg`);
+    scene.style.setProperty('--nb-book-shift', `${p * (narrow.matches ? 17 : 30)}px`);
+    scene.style.setProperty('--nb-book-tilt', `${-12 + 20 * p}deg`);
+  }
+  function schedule() { if (!frame) frame = requestAnimationFrame(paint); }
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  document.addEventListener('visibilitychange', schedule);
+  motion.addEventListener('change', schedule);
+  new MutationObserver(schedule).observe(scene.closest('main'), { attributes: true, attributeFilter: ['class'] });
+  const quick = document.querySelector('#homeQuickSection > .qo-grid');
+  const shareHeading = document.getElementById('nbStudyShare');
+  function placeUploads() {
+    const upload = document.getElementById('nbCUq');
+    if (!upload || upload.parentElement !== quick) return;
+    const anchor = document.getElementById('nbCmTile') || shareHeading;
+    if (anchor.nextElementSibling !== upload) anchor.after(upload);
+  }
+  new MutationObserver(placeUploads).observe(quick, { childList: true });
+  placeUploads();
+  schedule();
+})();
+</script>
+
 </body>
 </html>
