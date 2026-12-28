@@ -298,12 +298,85 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
   .nb-study-details[open]>:not(summary){margin-top:12px}
   .nb-study-details>summary::-webkit-details-marker{display:none}
   .nb-study-details .qo-wide{grid-column:auto}
-  :is(#notesView,#booksView,#pyqView)>div:first-child{background:radial-gradient(ellipse at 90% 20%,#ffffff22,transparent 65%),var(--nb-view-color);color:#fff;border-color:transparent}
-  #notesView{--nb-view-color:#4835ba} #booksView{--nb-view-color:#115d53} #pyqView{--nb-view-color:#8a4223}
+  :is(#notesView,#booksView,#pyqView)>div:first-child{position:relative;overflow:hidden;background-image:linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px),radial-gradient(ellipse at 90% 20%,#ffffff2b,transparent 65%),var(--nb-view-gradient);background-size:34px 34px,34px 34px,auto,auto;color:#fff;border-color:transparent}
+  #notesView{--nb-view-gradient:linear-gradient(120deg,#1e3a8a,#4f46e5 58%,#9333ea)} #booksView{--nb-view-gradient:linear-gradient(120deg,#312e81,#4338ca 55%,#7c3aed)} #pyqView{--nb-view-gradient:linear-gradient(120deg,#1e1b4b,#3730a3 55%,#6366f1)}
   :is(#notesView,#booksView,#pyqView)>div:first-child :is(h2,p,i){color:#fff!important}
-  :is(#notesView,#booksView,#pyqView)>div:first-child .nb-cnt{color:#221942}
+  :is(#notesView,#booksView,#pyqView)>div:first-child .nb-cnt{color:#bfdbfe}
   :is(#notesView,#booksView,#pyqView)>div:first-child button{min-height:44px;background:#fff!important;color:#252044!important;font-size:14px}
   .nb-page-eyebrow{display:inline-block;margin-bottom:6px;color:#fff}
+
+  /* Notebook style: class tiles, quick options, search, footer */
+  #homeBrowseSection .class-tile{position:relative;border:2px solid rgba(38,50,56,.12)!important;border-radius:6px 18px 8px 16px!important;box-shadow:0 5px 0 rgba(38,50,56,.14);transition:transform .25s ease,box-shadow .25s ease}
+  #homeBrowseSection .class-tile:nth-child(1){background:#ffe8a3!important;transform:rotate(-1deg)}
+  #homeBrowseSection .class-tile:nth-child(2){background:#cdeac0!important;transform:rotate(1deg)}
+  #homeBrowseSection .class-tile:nth-child(3){background:#ffd6c9!important;transform:rotate(-1deg)}
+  #homeBrowseSection .class-tile:nth-child(4){background:#c9e4f6!important;transform:rotate(1deg)}
+  #homeBrowseSection .class-tile:hover{transform:translateY(-7px) rotate(0);box-shadow:0 14px 24px rgba(38,50,56,.18)}
+  #homeBrowseSection .class-tile:before{content:"";position:absolute;top:-9px;left:38%;width:44px;height:16px;background:rgba(255,255,255,.55);transform:rotate(-3deg);border-left:1px dashed rgba(0,0,0,.15);border-right:1px dashed rgba(0,0,0,.15);z-index:2}
+  #homeBrowseSection .class-tile h4{color:#263238!important}
+  #homeBrowseSection .class-tile h4:after{display:block;font-family:'Comic Sans MS','Segoe Print',cursive;font-weight:400;font-size:12px;color:#7a6a55;margin-top:2px}
+  #homeBrowseSection .class-tile:nth-child(1) h4:after{content:"shuruaat yahi se!"}
+  #homeBrowseSection .class-tile:nth-child(2) h4:after{content:"board wala saal"}
+  #homeBrowseSection .class-tile:nth-child(3) h4:after{content:"science pakki"}
+  #homeBrowseSection .class-tile:nth-child(4) h4:after{content:"final dhamaal!"}
+  .qo-card{background:#fffdf7!important;border:2px solid #eadfc8!important;border-radius:8px 18px 10px 16px!important;box-shadow:0 4px 0 #eadfc8;transition:transform .25s ease,border-color .25s ease}
+  .qo-card:hover{transform:translateY(-5px) rotate(-.5deg);border-color:#e9a13b!important}
+  .qo-ico{border-radius:50% 46% 52% 48%!important;transition:transform .35s ease}
+  .qo-card:hover .qo-ico{transform:rotate(-14deg) scale(1.14)}
+  #homeSearchSection{position:relative;background:repeating-linear-gradient(#fffdf7 0 30px,#dbeafe 30px 31px)!important;border:2px solid #eadfc8!important;border-radius:10px 24px 12px 22px!important;overflow:hidden}
+  #homeSearchSection:before{content:"";position:absolute;top:0;bottom:0;left:42px;width:2px;background:#f3a6a6;pointer-events:none}
+  .nb-search-sticky{position:absolute;right:18px;top:14px;z-index:3;background:#fef08a;color:#713f12;font-family:'Comic Sans MS','Segoe Print',cursive;font-weight:700;font-size:13px;padding:9px 11px;width:106px;transform:rotate(-6deg);border-radius:3px;box-shadow:0 8px 16px rgba(0,0,0,.2);animation:nbBnWiggle 2.6s ease-in-out infinite;pointer-events:none}
+  @media(max-width:640px){.nb-search-sticky{display:none}}
+  #nbFooter{background:#263238!important;color:#fff7e0!important;border-top:none!important;border-radius:12px 24px 10px 22px;position:relative;overflow:hidden}
+  #nbFooter a{color:#ffd166}
+  .nb-footer-hand{font-family:'Comic Sans MS','Segoe Print',cursive;font-size:20px;color:#ffd166;margin-bottom:6px}
+  .nb-footer-up{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50% 46% 52% 48%;background:#ffd166;color:#263238!important;font-weight:900;text-decoration:none;margin-top:10px;animation:nbFooterBounce 1.6s ease-in-out infinite}
+  @keyframes nbFooterBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  @media(prefers-reduced-motion:reduce){.nb-search-sticky,.nb-footer-up{animation:none}}
+
+  /* Trending / Latest card animation */
+  #homeTrendingSection .fa-fire{display:inline-block;animation:nbFlameFlick 1s ease-in-out infinite}
+  #homeLatestSection .fa-clock-rotate-left{display:inline-block;animation:nbClockTick 2.4s ease-in-out infinite}
+  :is(#homeTrending,#homeLatest)>*{position:relative;overflow:hidden;animation:nbCardRise .7s cubic-bezier(.2,.9,.3,1.2) both;transition:transform .25s ease,box-shadow .25s ease}
+  :is(#homeTrending,#homeLatest)>*:nth-child(2){animation-delay:.12s}
+  :is(#homeTrending,#homeLatest)>*:nth-child(3){animation-delay:.24s}
+  :is(#homeTrending,#homeLatest)>*:nth-child(4){animation-delay:.36s}
+  :is(#homeTrending,#homeLatest)>*:nth-child(5){animation-delay:.48s}
+  :is(#homeTrending,#homeLatest)>*:nth-child(6){animation-delay:.6s}
+  :is(#homeTrending,#homeLatest)>*:hover{transform:translateY(-8px) rotate(-.6deg);box-shadow:0 18px 34px rgba(79,70,229,.25)}
+  :is(#homeTrending,#homeLatest)>*::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-90px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-18deg);animation:nbCardShine 3.6s ease-in-out infinite;pointer-events:none;z-index:3}
+  @keyframes nbCardRise{from{opacity:0;transform:translateY(34px) scale(.96)}to{opacity:1;transform:none}}
+  @keyframes nbCardShine{0%,55%{left:-90px}85%,100%{left:115%}}
+  @keyframes nbFlameFlick{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.2) rotate(3deg)}}
+  @keyframes nbClockTick{0%,100%{transform:rotate(0)}50%{transform:rotate(-24deg)}}
+  @media(prefers-reduced-motion:reduce){#homeTrendingSection .fa-fire,#homeLatestSection .fa-clock-rotate-left,:is(#homeTrending,#homeLatest)>*, :is(#homeTrending,#homeLatest)>*::after{animation:none}}
+
+  /* Notes/Books/PYQ banner animation */
+  :is(#notesView,#booksView,#pyqView)>div:first-child{min-height:168px}
+  .nb-bn-sticky{position:absolute;right:238px;top:18px;z-index:4;background:#fef08a;color:#713f12;font-family:'Comic Sans MS','Segoe Print',cursive;font-size:14px;font-weight:700;padding:10px 12px;width:114px;border-radius:3px;box-shadow:0 10px 20px rgba(0,0,0,.28);animation:nbBnWiggle 2.6s ease-in-out infinite;pointer-events:none}
+  .nb-bn-sticky:before{content:"";position:absolute;top:-8px;left:42px;width:30px;height:14px;background:rgba(255,255,255,.55);transform:rotate(-3deg)}
+  .nb-bn-arrow{position:absolute;right:200px;bottom:14px;z-index:4;width:118px;pointer-events:none}
+  .nb-bn-arrow path{stroke-dasharray:6 7;animation:nbBnDash 1s linear infinite}
+  .nb-bn-scene{position:absolute;right:118px;top:34px;z-index:3;width:112px;height:104px;animation:nbBnFloat 3.4s ease-in-out infinite;pointer-events:none}
+  .nb-bn-halo{position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.42),transparent 65%);animation:nbBnPulse 2.2s ease-in-out infinite}
+  .nb-bn-book{position:absolute;left:8px;top:16px;width:96px;height:78px;perspective:560px;filter:drop-shadow(0 16px 18px rgba(0,0,0,.3))}
+  .nb-bn-cover{position:absolute;inset:0;background:linear-gradient(135deg,#fff,#dbeafe);border-radius:7px 13px 13px 7px}
+  .nb-bn-page{position:absolute;top:5px;bottom:5px;left:48px;width:43px;background:linear-gradient(90deg,#c7d2fe,#fff 30%);border-radius:2px 10px 10px 2px;transform-origin:left center;backface-visibility:hidden}
+  .nb-bn-p1{animation:nbBnFlip 2.8s ease-in-out infinite}.nb-bn-p2{animation:nbBnFlip 2.8s ease-in-out .7s infinite}.nb-bn-p3{animation:nbBnFlip 2.8s ease-in-out 1.4s infinite}
+  .nb-bn-spine{position:absolute;left:45px;top:0;bottom:0;width:7px;background:linear-gradient(#6366f1,#4338ca);border-radius:4px;z-index:2}
+  .nb-bn-lines{position:absolute;left:10px;top:15px;width:29px;height:46px;background:repeating-linear-gradient(#a5b4fc 0 3px,transparent 3px 10px)}
+  .nb-bn-pencil{position:absolute;right:-2px;bottom:2px;font-size:30px;animation:nbBnWrite 1.8s ease-in-out infinite;z-index:4}
+  .nb-bn-star{position:absolute;color:#fde68a;animation:nbBnTwinkle 1.8s ease-in-out infinite;z-index:3;pointer-events:none}
+  .nb-bn-s1{right:250px;top:104px;font-size:18px}.nb-bn-s2{right:136px;top:12px;font-size:14px;animation-delay:.6s}.nb-bn-s3{right:226px;bottom:12px;font-size:13px;animation-delay:1.1s}
+  @keyframes nbBnFlip{0%,18%{transform:rotateY(0)}55%,100%{transform:rotateY(-168deg)}}
+  @keyframes nbBnFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-9px) rotate(1.5deg)}}
+  @keyframes nbBnPulse{0%,100%{transform:scale(.9);opacity:.65}50%{transform:scale(1.12);opacity:1}}
+  @keyframes nbBnWiggle{0%,100%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(-2.5deg) translateY(-7px)}}
+  @keyframes nbBnDash{to{stroke-dashoffset:-26}}
+  @keyframes nbBnWrite{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(10deg) translate(-7px,-4px)}}
+  @keyframes nbBnTwinkle{0%,100%{opacity:.25;transform:scale(.75)}50%{opacity:1;transform:scale(1.25) rotate(25deg)}}
+  @media(max-width:900px){.nb-bn-sticky,.nb-bn-arrow,.nb-bn-s1,.nb-bn-s3{display:none}.nb-bn-scene{right:14px;top:auto;bottom:10px;transform:scale(.72);transform-origin:bottom right}}
+  @media(prefers-reduced-motion:reduce){.nb-bn-sticky,.nb-bn-arrow path,.nb-bn-scene,.nb-bn-halo,.nb-bn-page,.nb-bn-pencil,.nb-bn-star{animation:none}}
   @media (prefers-reduced-motion:no-preference){
     #booksView :is(#booksGrid>article,#booksGrid>div:not(:only-child),.nbfs-grid>*){transition:transform 170ms ease;transform-origin:left center}
     #booksView :is(#booksGrid>article,#booksGrid>div:not(:only-child),.nbfs-grid>*):focus-within{transform:perspective(750px) rotateY(-5deg) translateY(-2px)}
@@ -504,6 +577,7 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
 
         <!-- ===== Home: smart search ===== -->
         <section id="homeSearchSection" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-md p-5 sm:p-7 space-y-4">
+            <div class="nb-search-sticky" aria-hidden="true">kya dhundh rahe ho? 🔍</div>
             <h3 class="sec-title text-slate-800 dark:text-slate-100"><i class="fa-solid fa-magnifying-glass dynamic-text mr-2.5"></i><span>Find your notes</span></h3>
             <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
                 <div class="relative md:col-span-2">
@@ -541,7 +615,7 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
 <section id="homeQuickSection" aria-labelledby="nbStudyQuickTitle">
 <h3 id="nbStudyQuickTitle" class="sec-title text-slate-800 dark:text-slate-100"><i class="fa-solid fa-compass dynamic-text mr-2.5" aria-hidden="true"></i> Quick Options</h3>
 <div class="qo-grid">
-<h4 class="nb-study-group">Study library</h4><div onclick="switchView('notes')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+<div onclick="switchView('notes')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
                     <div class="qo-ico dynamic-bg"><i class="fa-solid fa-book"></i></div>
                     <div class="qo-tx"><h4>Notes</h4><p>Class notes &amp; study PDFs</p></div>
                     <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
@@ -556,7 +630,7 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
                     <div class="qo-tx"><h4>PYQ</h4><p>Previous year questions</p></div>
                     <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
-<h4 class="nb-study-group">Study tools</h4><div onclick="NB.openQuiz()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+<div onclick="NB.openQuiz()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
                     <div class="qo-ico bg-orange-500"><i class="fa-solid fa-list-check"></i></div>
                     <div class="qo-tx"><h4>Tests &amp; Quiz</h4><p>MCQ practice and timed mock tests</p></div>
                     <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
@@ -567,12 +641,12 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
                     <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
 <div onclick="NB.openExam()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><div class="qo-ico bg-violet-500"><i class="fa-solid fa-hourglass-half"></i></div><div class="qo-tx"><h4>Exam Countdown</h4><p>Count the days to your exam</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
-<h4 id="nbStudyShare" class="nb-study-group">Community &amp; downloads</h4><div onclick="openDownloads()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+<div onclick="openDownloads()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
                     <div class="qo-ico bg-emerald-500"><i class="fa-solid fa-circle-down"></i></div>
                     <div class="qo-tx"><h4>My Downloads</h4><p>Offline library &amp; download history</p></div>
                     <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
                 </div>
-<details class="nb-study-details"><summary>All tools</summary><div class="qo-grid"><div onclick="NB.openTodo()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+<div onclick="NB.openTodo()" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
                     <div class="qo-ico bg-fuchsia-500"><i class="fa-solid fa-clipboard-check"></i></div>
                     <div class="qo-tx"><h4>To-Do List</h4><p>Daily study targets &amp; reminders</p></div>
                     <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
@@ -581,12 +655,12 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
                     <div class="qo-ico bg-violet-500"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
                     <div class="qo-tx"><h4>AI Questions Maker</h4><p>Generate practice questions instantly</p></div>
                     <i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i>
-                </div></div></details>
-<details class="nb-study-details"><summary>Help &amp; feedback</summary><div class="qo-grid"><div onclick="openModal('aiModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><div class="qo-ico bg-purple-500"><i class="fa-solid fa-robot"></i></div><div class="qo-tx"><h4>Help &amp; AI</h4><p>24/7 AI chatbot assistant</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
+                </div>
+<div onclick="openModal('aiModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><div class="qo-ico bg-purple-500"><i class="fa-solid fa-robot"></i></div><div class="qo-tx"><h4>Help &amp; AI</h4><p>24/7 AI chatbot assistant</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
 <div onclick="openModal('supportModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><div class="qo-ico bg-blue-500"><i class="fa-solid fa-headset"></i></div><div class="qo-tx"><h4>Support</h4><p>Customer support center</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
 <div onclick="openModal('complainModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><div class="qo-ico bg-rose-500"><i class="fa-solid fa-circle-exclamation"></i></div><div class="qo-tx"><h4>Complain</h4><p>Report issues &amp; feedback</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
 <div onclick="openModal('wishModal')" class="qo-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><div class="qo-ico bg-teal-500"><i class="fa-solid fa-lightbulb"></i></div><div class="qo-tx"><h4>What if you want?</h4><p>Tell us what you need</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></div>
-<a href="https://www.instagram.com/_shailesh_136/" target="_blank" rel="noopener" class="qo-card"><div class="qo-ico bg-pink-500"><i class="fa-brands fa-instagram"></i></div><div class="qo-tx"><h4>Contact Us</h4><p>Message us on Instagram</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></a></div></details>
+<a href="https://www.instagram.com/_shailesh_136/" target="_blank" rel="noopener" class="qo-card"><div class="qo-ico bg-pink-500"><i class="fa-brands fa-instagram"></i></div><div class="qo-tx"><h4>Contact Us</h4><p>Message us on Instagram</p></div><i class="fa-solid fa-chevron-right qo-ch" aria-hidden="true"></i></a>
 </div></section>
         <!-- ===== Home: browse by class ===== -->
         <section id="homeBrowseSection">
@@ -701,6 +775,7 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
                 <h2 class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 flex items-center"><i class="fa-solid fa-book dynamic-text mr-3"></i> Class Notes <span class="nb-cnt">(<span id="notesCount">0</span>)</span></h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Browse all uploaded notes.</p>
             </div>
+            <div class="nb-bn-sticky" aria-hidden="true">padho, samjho, top karo! ✏️</div><span class="nb-bn-star nb-bn-s1" aria-hidden="true">✦</span><span class="nb-bn-star nb-bn-s2" aria-hidden="true">✦</span><span class="nb-bn-star nb-bn-s3" aria-hidden="true">✦</span><svg class="nb-bn-arrow" viewBox="0 0 110 50" fill="none" aria-hidden="true"><path d="M6 8 C45 44,78 40,98 16" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/><path d="M88 12 L99 14 L95 26" stroke="#fde68a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="nb-bn-scene" aria-hidden="true"><div class="nb-bn-halo"></div><div class="nb-bn-book"><div class="nb-bn-cover"></div><div class="nb-bn-lines"></div><div class="nb-bn-page nb-bn-p3"></div><div class="nb-bn-page nb-bn-p2"></div><div class="nb-bn-page nb-bn-p1"></div><div class="nb-bn-spine"></div></div><div class="nb-bn-pencil">✏️</div></div>
             <button onclick="switchView('home')" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-xl text-slate-700 hover-rgb-glow transition">← Back to Home</button>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -728,6 +803,7 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
                 <h2 class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 flex items-center"><i class="fa-solid fa-book-bookmark text-emerald-500 mr-3"></i> Reference Books <span class="nb-cnt">(<span id="booksCount">0</span>)</span></h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Explore reference textbooks.</p>
             </div>
+            <div class="nb-bn-sticky" aria-hidden="true">ye wali book pakki! 📖</div><span class="nb-bn-star nb-bn-s1" aria-hidden="true">✦</span><span class="nb-bn-star nb-bn-s2" aria-hidden="true">✦</span><span class="nb-bn-star nb-bn-s3" aria-hidden="true">✦</span><svg class="nb-bn-arrow" viewBox="0 0 110 50" fill="none" aria-hidden="true"><path d="M6 8 C45 44,78 40,98 16" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/><path d="M88 12 L99 14 L95 26" stroke="#fde68a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="nb-bn-scene" aria-hidden="true"><div class="nb-bn-halo"></div><div class="nb-bn-book"><div class="nb-bn-cover"></div><div class="nb-bn-lines"></div><div class="nb-bn-page nb-bn-p3"></div><div class="nb-bn-page nb-bn-p2"></div><div class="nb-bn-page nb-bn-p1"></div><div class="nb-bn-spine"></div></div><div class="nb-bn-pencil">✏️</div></div>
             <button onclick="switchView('home')" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-xl text-slate-700 hover-rgb-glow transition">← Back to Home</button>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -755,6 +831,7 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
                 <h2 class="text-2xl font-extrabold text-slate-800 dark:text-slate-100 flex items-center"><i class="fa-solid fa-file-lines text-amber-500 mr-3"></i> Previous Year Questions <span class="nb-cnt">(<span id="pyqCount">0</span>)</span></h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Practice with PYQ papers.</p>
             </div>
+            <div class="nb-bn-sticky" aria-hidden="true">exam me yahi aayega! 🎯</div><span class="nb-bn-star nb-bn-s1" aria-hidden="true">✦</span><span class="nb-bn-star nb-bn-s2" aria-hidden="true">✦</span><span class="nb-bn-star nb-bn-s3" aria-hidden="true">✦</span><svg class="nb-bn-arrow" viewBox="0 0 110 50" fill="none" aria-hidden="true"><path d="M6 8 C45 44,78 40,98 16" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/><path d="M88 12 L99 14 L95 26" stroke="#fde68a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="nb-bn-scene" aria-hidden="true"><div class="nb-bn-halo"></div><div class="nb-bn-book"><div class="nb-bn-cover"></div><div class="nb-bn-lines"></div><div class="nb-bn-page nb-bn-p3"></div><div class="nb-bn-page nb-bn-p2"></div><div class="nb-bn-page nb-bn-p1"></div><div class="nb-bn-spine"></div></div><div class="nb-bn-pencil">✏️</div></div>
             <button onclick="switchView('home')" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-xl text-slate-700 hover-rgb-glow transition">← Back to Home</button>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -778,10 +855,12 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
     <footer id="nbFooter" class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-6 mt-12 text-center text-xs text-slate-500">
         
         <div class="flex items-center justify-center gap-2 mb-2"><svg width="24" height="24" class="w-6 h-6" viewBox="0 0 64 64" aria-hidden="true"><use href="#nbLogo"/></svg><b class="dynamic-text text-sm">Notes Bazar</b></div>
+        <div class="nb-footer-hand">padhte raho, badhte raho! 🌱</div>
         <p>© 2026 Notes Bazar. All rights reserved.</p>
         <p class="mt-1"><a href="about.html" class="underline hover:opacity-80">About</a> &middot; <a href="privacy.html" class="underline hover:opacity-80">Privacy Policy</a> &middot; <a href="terms.html" class="underline hover:opacity-80">Terms &amp; Conditions</a></p>
         <p class="mt-0.5"><a href="dmca.html" class="underline hover:opacity-80">DMCA Disclaimer</a> &middot; <a href="community-guidelines.html" class="underline hover:opacity-80">Community Guidelines</a></p>
         <p class="mt-0.5">Developed by <a href="https://www.instagram.com/_shailesh_136/" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-80 font-semibold">Shailesh Kumar</a>.</p>
+        <a href="#" class="nb-footer-up" aria-label="Upar jao" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">↑</a>
     </footer>
 
 
@@ -1693,12 +1772,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   motion.addEventListener('change', schedule);
   new MutationObserver(schedule).observe(scene.closest('main'), { attributes: true, attributeFilter: ['class'] });
   const quick = document.querySelector('#homeQuickSection > .qo-grid');
-  const shareHeading = document.getElementById('nbStudyShare');
   function placeUploads() {
     const upload = document.getElementById('nbCUq');
     if (!upload || upload.parentElement !== quick) return;
-    const anchor = document.getElementById('nbCmTile') || shareHeading;
-    if (anchor.nextElementSibling !== upload) anchor.after(upload);
+    const anchor = document.getElementById('nbCmTile');
+    if (anchor && anchor.nextElementSibling !== upload) anchor.after(upload);
   }
   new MutationObserver(placeUploads).observe(quick, { childList: true });
   placeUploads();
