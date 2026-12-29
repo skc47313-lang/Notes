@@ -212,7 +212,7 @@
     <script src="concept.js?v=20261228a" defer></script>
     <script src="resultcard.js?v=20261207a" defer></script>
     <script>try{localStorage.removeItem('nb_fab_xy');localStorage.removeItem('nb_fab_until')}catch(e){}</script>
-    <script src="extras.js?v=20261227i" defer></script>
+    <script src="extras.js?v=20261229a" defer></script>
     <script src="yt.js?v=20261227a" defer></script>
     <script src="fx.js?v=20261107b" defer></script>
     <script src="motion.js?v=20261107c" defer></script>
@@ -335,6 +335,7 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
   @keyframes nbFigSpark{0%,100%{transform:scale(.75) rotate(0);opacity:.55}50%{transform:scale(1.2) rotate(25deg);opacity:1}}
   @keyframes nbFigLoad{to{width:100%}}
   @keyframes nbFigOut{to{opacity:0;visibility:hidden;transform:scale(1.06)}}
+  @media(max-width:760px){.nbfig-chips{display:none!important}}
   @media(max-width:760px){#splash:before{inset:64px 18px}.nbfig-top,.nbfig-bottom{left:20px;right:20px;font-size:9px;letter-spacing:1.6px}.nbfig-top{top:24px}.nbfig-left{left:24px;right:24px;top:11%}.nbfig-title{font-size:76px;margin:16px 0}.nbfig-tag{font-size:19px}.nbfig-chips{position:fixed;left:20px;right:20px;bottom:86px;margin:0;justify-content:center}.nbfig-chips span{padding:9px 11px;font-size:10px}.nbfig-card{right:50%;transform:translateX(50%) rotate(5deg);top:auto;bottom:19%;width:250px;padding:22px;animation-name:nbFigCardM}.nbfig-card h2{font-size:44px;margin:18px 0}.nbfig-book{height:104px;font-size:56px}.nbfig-seal{width:92px;height:92px;right:22px;bottom:16%;font-size:12px}.nbfig-bottom{bottom:24px;flex-wrap:wrap;gap:12px}.nbfig-bottom .nbfig-bar{order:3;width:100%}}
   @keyframes nbFigCardM{from{opacity:0;transform:translateX(50%) translateY(80px) rotate(15deg) scale(.82)}to{opacity:1;transform:translateX(50%) rotate(5deg)}}
   @media(prefers-reduced-motion:reduce){#splash{animation-delay:.4s}}
