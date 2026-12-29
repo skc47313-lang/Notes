@@ -212,7 +212,7 @@
     <script src="concept.js?v=20261228a" defer></script>
     <script src="resultcard.js?v=20261207a" defer></script>
     <script>try{localStorage.removeItem('nb_fab_xy');localStorage.removeItem('nb_fab_until')}catch(e){}</script>
-    <script src="extras.js?v=20261229a" defer></script>
+    <script src="extras.js?v=20261229b" defer></script>
     <script src="yt.js?v=20261227a" defer></script>
     <script src="fx.js?v=20261107b" defer></script>
     <script src="motion.js?v=20261107c" defer></script>
@@ -1919,7 +1919,7 @@ div:has(>#notesSearchInput) select,div:has(>#booksSearchInput) select,div:has(>#
    var ai=cards.find(function(c){return /AI Question Maker/i.test(c.textContent)});var todo=cards.find(function(c){return /To-Do List/i.test(c.textContent)});
    if(ai&&todo&&cards.indexOf(ai)>9){grid.insertBefore(ai,todo);cards=[].slice.call(grid.querySelectorAll('.qo-card'))}
    var btn=document.createElement('button');btn.type='button';btn.className='nb-qo-more';var open=false;
-   function apply(){var m=window.innerWidth<=760;cards.forEach(function(c,i){c.style.display=(m&&!open&&i>=10)?'none':''});btn.textContent=open?'See less ↑':'See more ↓';btn.style.display=m?'block':'none'}
+   function apply(){var m=window.innerWidth<=760;cards.forEach(function(c,i){if(m&&!open&&i>=10)c.style.setProperty('display','none','important');else c.style.removeProperty('display')});btn.textContent=open?'See less ↑':'See more ↓';btn.style.display=m?'block':'none'}
    btn.onclick=function(){open=!open;apply()};grid.after(btn);window.addEventListener('resize',apply);apply();grid.__nbQoApply=apply}
  }
  function run(){folderIcons();qo()}
@@ -1928,12 +1928,13 @@ div:has(>#notesSearchInput) select,div:has(>#booksSearchInput) select,div:has(>#
 })();
 </script>
 
+<style id="nb-qo-more-css">.nb-qo-more{display:block;margin:14px auto 0;padding:11px 26px;border-radius:999px;border:2px solid #eadfc8;background:#fffdf7;color:#26332a;font-weight:800;font-size:14px;box-shadow:0 3px 0 #eadfc8;cursor:pointer}.nb-qo-more:active{transform:translateY(2px);box-shadow:none}</style>
 <style id="nb-trending-pin">
 #homeTrending>*,#homeLatest>*{position:relative;transform-origin:50% -14px;animation:nbPinSwing 4.5s ease-in-out infinite}
-#homeTrending>*,#homeLatest>*:nth-child(2n){animation-delay:-1.4s}
-#homeTrending>*,#homeLatest>*:nth-child(3n){animation-delay:-2.6s}
-#homeTrending>*,#homeLatest>*:after{content:"";position:absolute;top:-13px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#ffb3ab,#e63946 55%,#b91c2e);box-shadow:0 4px 8px rgba(0,0,0,.28),inset 0 -3px 5px rgba(0,0,0,.25);z-index:5}
-#homeTrending>*,#homeLatest>*:hover{animation-play-state:paused}
+#homeTrending>*:nth-child(2n),#homeLatest>*:nth-child(2n){animation-delay:-1.4s}
+#homeTrending>*:nth-child(3n),#homeLatest>*:nth-child(3n){animation-delay:-2.6s}
+#homeTrending>*:after,#homeLatest>*:after{content:"";position:absolute;top:-13px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#ffb3ab,#e63946 55%,#b91c2e);box-shadow:0 4px 8px rgba(0,0,0,.28),inset 0 -3px 5px rgba(0,0,0,.25);z-index:5}
+#homeTrending>*:hover,#homeLatest>*:hover{animation-play-state:paused}
 @keyframes nbPinSwing{0%,100%{transform:rotate(1.1deg)}50%{transform:rotate(-1.1deg)}}
 @media(prefers-reduced-motion:reduce){#homeTrending>*,#homeLatest>*{animation:none}}
 </style>
