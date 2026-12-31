@@ -501,7 +501,36 @@ new MutationObserver(build).observe(document.documentElement,{childList:true,sub
 .nb-study-stage{padding:0!important;height:150px;width:150px;position:relative;overflow:visible}
 .nb-study-hint,.nb-study-tag{display:none!important}
 #nbStudyScene{position:absolute!important;left:-6px;top:50%;width:470px!important;max-width:none!important;margin:0!important;transform:translateY(-50%) scale(.36);transform-origin:left center}
-}</style></head>
+}</style><style id="nbAuthBlue">
+/* ===== Login / Create account: simple & clean (blue) ===== */
+body:has(#nbaForm) #nbAuth.nbo,body #nbAuth.nbo{background:#eef2f9!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+body #nbAuth .nbo-card,body #nbAuth div:has(>form#nbaForm),body #nbAuth .nbo-card:has(#nbaForm){background:#fff!important;border:1px solid #e1e7f0!important;border-radius:22px!important;box-shadow:0 10px 34px -12px rgba(30,64,140,.22)!important}
+body #nbAuth div:has(#nbaGo):not(.nbo){background:#fff!important}
+#nbAuth.open .nbo-card{animation:nbaIn .3s ease-out both}
+@keyframes nbaIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#nbAuth .nba-brand b{color:#14213d!important}
+body #nbAuth .nba-tabs{display:grid!important;grid-template-columns:1fr 1fr;background:#eef2f9!important;border-radius:12px!important;padding:4px!important;gap:4px!important}
+body #nbAuth .nba-tabs button{border-radius:9px!important;background:transparent!important;box-shadow:none!important;color:#5b6b85!important;font-weight:700!important}
+body #nbAuth .nba-tabs button[aria-selected=true]{background:#fff!important;color:#1a56db!important;box-shadow:0 1px 3px rgba(20,33,61,.18)!important}
+body #nbAuth #nbaForm .nbo-in{border:1px solid #cfd8e6!important;border-radius:12px!important;background:#fff!important;transition:border-color .15s,box-shadow .15s}
+body #nbAuth #nbaForm .nbo-in:focus{border-color:#1a56db!important;box-shadow:0 0 0 3px rgba(26,86,219,.15)!important;outline:none!important}
+body #nbAuth .nba-consent{background:#f5f8fd!important;border:1px solid #e1e7f0!important}
+body #nbAuth .nba-trust{background:#eaf1fd}
+body #nbAuth .nbo-skip,body #nbAuth #nbaSkip{color:#1a56db!important;font-weight:700!important}
+body #nbAuth a{color:#1a56db}
+body #nbAuth #nbaGo{width:100%;height:48px;border:0!important;border-radius:12px!important;background:#1a56db!important;color:#fff!important;font-weight:700!important;font-size:15px!important;padding:0!important;box-shadow:none!important;transition:background .15s,transform .1s}
+body #nbAuth #nbaGo:hover{background:#1648b8!important}
+body #nbAuth #nbaGo:active{transform:scale(.985)}
+body #nbAuth #nbaGo:disabled{background:#1a56db!important;opacity:.65;color:#fff!important}
+html.dark body #nbAuth.nbo{background:#0f172a!important}
+html.dark body #nbAuth .nbo-card,html.dark body #nbAuth div:has(>form#nbaForm),html.dark body #nbAuth div:has(#nbaGo):not(.nbo){background:#1e293b!important;border-color:#334155!important}
+html.dark #nbAuth .nba-brand b,html.dark #nbAuth .nbo-l{color:#e6edff!important}
+html.dark body #nbAuth .nba-tabs{background:#0f172a!important}
+html.dark body #nbAuth .nba-tabs button[aria-selected=true]{background:#334155!important;color:#8ab4f8!important}
+html.dark body #nbAuth #nbaForm .nbo-in{background:#0f172a!important;border-color:#334155!important;color:#fff}
+@media(prefers-reduced-motion:reduce){#nbAuth.open .nbo-card{animation:none}}
+</style>
+</head>
 <body class="max-w-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-300 relative overflow-x-hidden">
 <noscript><div style="max-width:760px;margin:24px auto;padding:16px;font-family:system-ui,sans-serif;line-height:1.6"><h1>Notes Bazar &ndash; Class 1-12 Notes, Books &amp; PYQ</h1><p>Notes Bazar is a free student study hub with Class 1&ndash;12 notes, reference books and previous year questions (PYQ) in Science, Math, Hindi, English, SST and Maithili, plus tests, quizzes and an AI study helper. Please turn on JavaScript to use the site.</p><p><a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms &amp; Conditions</a></p></div></noscript>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="nbLogo" viewBox="0 0 64 64">
@@ -2031,7 +2060,7 @@ button:has(+button){ }
  function fixCards(){
   document.querySelectorAll('#homeTrending>*,#homeLatest>*').forEach(function(c){c.style.setProperty('opacity','1','important');c.style.setProperty('visibility','visible','important')});
  }
- function run(){fixLogin();fixCards()}
+ function run(){fixCards()}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
  new MutationObserver(function(){clearTimeout(window.__nbForce);window.__nbForce=setTimeout(run,250)}).observe(document.documentElement,{childList:true,subtree:true});
  setInterval(run,3000);
@@ -2056,5 +2085,6 @@ div:has(>#notesSearchInput),div:has(>#booksSearchInput),div:has(>#pyqSearchInput
 .nbfs-t:hover{transform:translateY(-4px)!important;box-shadow:0 14px 30px rgba(20,35,26,.12)!important}
 .nbfs-t .nb-folder-ico{width:64px!important;height:50px!important;font-size:26px!important;border-radius:7px 14px 14px 14px!important}
 </style>
+
 </body>
 </html>
