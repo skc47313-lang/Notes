@@ -1862,7 +1862,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const top = scene.getBoundingClientRect().top;
     const start = narrow.matches ? Math.min(390, innerHeight * .56) : 124;
     const distance = Math.max(135, Math.min(370, innerHeight * (narrow.matches ? .35 : .43)));
-    const p = motion.matches ? 0 : Math.min(1, Math.max(0, (start - top) / distance));
+    const p = motion.matches ? 0 : (narrow.matches ? Math.min(1, Math.max(0, (window.scrollY || 0) / 150)) : Math.min(1, Math.max(0, (start - top) / distance)));
     const turn = p * p * (3 - 2 * p);
     scene.style.setProperty('--nb-page-turn', `${-8 - 163 * turn}deg`);
     scene.style.setProperty('--nb-book-shift', `${p * (narrow.matches ? 17 : 30)}px`);
